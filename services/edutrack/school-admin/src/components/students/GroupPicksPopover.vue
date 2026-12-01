@@ -14,6 +14,8 @@ const props = defineProps<{
   /** Shown on the button instead of the picks (e.g. "Apply to all"). */
   label?: string;
   invalid?: boolean;
+  /** Read-only (the user can't change subject choices). */
+  disabled?: boolean;
   ariaLabel?: string;
 }>();
 /** Every elective the student picked; only this group's are changed. */
@@ -33,11 +35,12 @@ const toggle = (id: string) => {
   <Popover>
     <PopoverTrigger as-child>
       <button
+        :disabled="disabled"
         type="button"
         :aria-label="ariaLabel ?? group.name"
         :class="
           cn(
-            'flex min-h-8 w-full items-center justify-between gap-1.5 rounded-md border bg-card px-2.5 py-1 text-left text-[13px] hover:bg-muted',
+            'flex min-h-8 w-full items-center justify-between gap-1.5 rounded-md border bg-card px-2.5 py-1 text-left text-[13px] hover:bg-muted disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:bg-card',
             invalid && 'border-warning-strong',
           )
         "

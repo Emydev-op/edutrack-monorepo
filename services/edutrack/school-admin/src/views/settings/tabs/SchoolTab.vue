@@ -110,60 +110,62 @@ const HINTS: Record<NumberingKind, string> = {
       description="How new admission numbers and staff IDs are written. Existing numbers never change."
     >
       <form class="flex flex-col gap-4" novalidate @submit.prevent="submit">
-        <div
-          v-for="n in data.numbering"
-          :key="n.kind"
-          class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,180px)] [&>*]:min-w-0"
-        >
-          <FieldShell
-            :id="`numbering-${n.kind}`"
-            :label="n.label"
-            required
-            :hint="HINTS[n.kind]"
-            :error="errors[n.kind]"
+        <fieldset :disabled="!can('settings.profile')" class="contents">
+          <div
+            v-for="n in data.numbering"
+            :key="n.kind"
+            class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,180px)] [&>*]:min-w-0"
           >
-            <Input
+            <FieldShell
               :id="`numbering-${n.kind}`"
-              :model-value="form[n.kind]"
-              :placeholder="n.kind === 'admission' ? 'STU-[YYYY]-[####]' : 'GFA-ST-[####]'"
-              autocomplete="off"
-              spellcheck="false"
-              class="font-mono"
-              :aria-invalid="!!errors[n.kind]"
-              @update:model-value="onInput(n.kind, $event)"
-            />
-          </FieldShell>
-          <div class="flex flex-col gap-1.5 text-[13px]">
-            <span class="font-medium">Next number</span>
-            <span
-              class="flex h-9 items-center rounded-md border border-dashed bg-muted px-3 font-mono text-sm"
-              aria-live="polite"
-              >{{ preview(n.kind) }}</span
+              :label="n.label"
+              required
+              :hint="HINTS[n.kind]"
+              :error="errors[n.kind]"
+            >
+              <Input
+                :id="`numbering-${n.kind}`"
+                :model-value="form[n.kind]"
+                :placeholder="n.kind === 'admission' ? 'STU-[YYYY]-[####]' : 'GFA-ST-[####]'"
+                autocomplete="off"
+                spellcheck="false"
+                class="font-mono"
+                :aria-invalid="!!errors[n.kind]"
+                @update:model-value="onInput(n.kind, $event)"
+              />
+            </FieldShell>
+            <div class="flex flex-col gap-1.5 text-[13px]">
+              <span class="font-medium">Next number</span>
+              <span
+                class="flex h-9 items-center rounded-md border border-dashed bg-muted px-3 font-mono text-sm"
+                aria-live="polite"
+                >{{ preview(n.kind) }}</span
+              >
+            </div>
+          </div>
+          <p class="text-xs text-muted-foreground">
+            Codes: <code class="font-mono">[YYYY]</code> year,
+            <code class="font-mono">[YY]</code> short year,
+            <code class="font-mono">[####]</code> running number (3 to 6 #s set the digits).
+          </p>
+          <InlineNotice
+            v-if="serverError"
+            tone="error"
+            title="Not saved"
+            :description="serverError"
+          />
+          <div v-if="can('settings.profile')" class="flex flex-wrap gap-2">
+            <Button
+              type="submit"
+              :disabled="!dirty || save.isPending.value || !!Object.keys(errors).length"
+            >
+              <Spinner v-if="save.isPending.value" /> Save formats
+            </Button>
+            <Button v-if="dirty" type="button" variant="outline" @click="reset"
+              >Discard changes</Button
             >
           </div>
-        </div>
-        <p class="text-xs text-muted-foreground">
-          Codes: <code class="font-mono">[YYYY]</code> year,
-          <code class="font-mono">[YY]</code> short year,
-          <code class="font-mono">[####]</code> running number (3 to 6 #s set the digits).
-        </p>
-        <InlineNotice
-          v-if="serverError"
-          tone="error"
-          title="Not saved"
-          :description="serverError"
-        />
-        <div v-if="can('settings.profile')" class="flex flex-wrap gap-2">
-          <Button
-            type="submit"
-            :disabled="!dirty || save.isPending.value || !!Object.keys(errors).length"
-          >
-            <Spinner v-if="save.isPending.value" /> Save formats
-          </Button>
-          <Button v-if="dirty" type="button" variant="outline" @click="reset"
-            >Discard changes</Button
-          >
-        </div>
+        </fieldset>
       </form>
     </SectionCard>
 

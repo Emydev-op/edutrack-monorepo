@@ -148,223 +148,237 @@ const timeClass = 'h-9 w-full rounded-md border bg-card px-2.5 text-sm';
   </p>
   <p v-else-if="isPending || !s" class="text-sm text-muted-foreground">Loading…</p>
   <div v-else class="flex flex-col gap-4">
-    <div class="grid items-start gap-4 lg:grid-cols-2 [&>*]:min-w-0">
-      <SectionCard title="SMS sender ID" description="The name parents see SMS come from.">
-        <template #actions
-          ><StatusBadge :label="s.senderId.status" :tone="commsTone(s.senderId.status)"
-        /></template>
-        <div class="flex flex-col gap-3 text-[13px]">
-          <p>
-            <template v-if="s.senderId.name"
-              >“{{ s.senderId.name }}”<template v-if="s.senderId.requestedAt">
-                · requested {{ fmtStamp(s.senderId.requestedAt) }}</template
-              >.
-            </template>
-            SMS currently goes out from <strong>{{ s.sender }}</strong>.
-          </p>
-          <p v-if="s.senderId.note" class="text-xs text-muted-foreground">{{ s.senderId.note }}</p>
-          <FieldShell
-            id="sender-id"
-            :label="s.senderId.name ? 'Request a different sender ID' : 'Request a sender ID'"
-            :error="senderError"
-            hint="3 to 11 letters or numbers, starting with a letter. Networks review it."
-          >
-            <div class="flex gap-2">
-              <Input
-                id="sender-id"
-                v-model="sender"
-                maxlength="11"
-                class="uppercase"
-                placeholder="e.g. GREENFIELD"
-              />
-              <Button
-                v-if="can('comms.school')"
-                variant="outline"
-                :disabled="!sender.trim() || requestSender.isPending.value"
-                @click="submitSender"
-                >Request</Button
-              >
-            </div>
-          </FieldShell>
-        </div>
-      </SectionCard>
-
-      <SectionCard
-        title="SMS units"
-        description="Prepaid: your plan's units each term, plus any top-ups. In-app and email are free."
-      >
-        <div class="flex flex-col gap-3 text-[13px]">
-          <div class="flex items-baseline gap-2">
-            <span class="text-2xl font-semibold tabular-nums">{{ fmtCount(s.credit.units) }}</span>
-            <span class="text-muted-foreground">units left</span>
-          </div>
-          <p class="text-muted-foreground">
-            {{ fmtCount(s.credit.usedThisTerm) }} units used this term. One unit sends one SMS page
-            (160 characters, or 70 with emoji) to one person.
-          </p>
-          <InlineNotice
-            v-if="s.credit.low"
-            tone="warning"
-            :title="s.credit.units ? 'SMS units are running low' : 'No SMS units left'"
-            description="Without units SMS isn’t sent (in-app and email still go). EduTrack can top up; then retry from Delivery logs."
-          />
-          <Button as-child variant="outline" class="self-start">
-            <RouterLink :to="buyCredit">Buy SMS units</RouterLink>
-          </Button>
-        </div>
-      </SectionCard>
-    </div>
-
-    <SectionCard
-      title="Channels per event"
-      description="Which automatic messages go out, and how. Announcements use the channels picked when writing them."
-    >
-      <template #actions>
-        <RouterLink
-          :to="{ name: routesPath.communication.delivery.name, query: { tab: 'templates' } }"
-          class="text-[13px] font-medium text-primary hover:underline"
-          >Edit wording</RouterLink
-        >
-      </template>
-      <InlineNotice
-        v-if="matrixError"
-        tone="error"
-        title="Couldn’t save"
-        :description="matrixError"
-        role="alert"
-        class="mb-3"
-      />
-      <div class="overflow-x-auto">
-        <table class="w-full min-w-[640px] text-[13px]">
-          <thead>
-            <tr class="border-b text-left text-xs text-muted-foreground">
-              <th class="py-2 pr-3 font-medium">Event</th>
-              <th class="w-20 py-2 font-medium">On</th>
-              <th v-for="ch in CHANNELS" :key="ch" class="w-20 py-2 text-center font-medium">
-                {{ ch }}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="r in rows" :key="r.key" class="border-b border-divider align-top">
-              <td class="py-2.5 pr-3">
-                <p class="font-medium">{{ r.label }}</p>
-                <p class="text-xs text-faint">{{ r.who }} · {{ r.trigger }}</p>
-                <p v-if="r.locked" class="text-xs text-muted-foreground">{{ r.locked }}</p>
-                <p v-if="rowErrors[r.key]" class="text-xs text-error-strong" role="alert">
-                  {{ rowErrors[r.key] }}
-                </p>
-              </td>
-              <td class="py-2.5">
-                <Switch
-                  v-if="matrix[r.key]"
-                  v-model="matrix[r.key]!.active"
-                  :disabled="!!r.locked"
-                  :aria-label="`${r.label} notifications`"
-                />
-              </td>
-              <td v-for="ch in CHANNELS" :key="ch" class="py-2.5 text-center">
-                <span
-                  v-if="!r.available.includes(ch)"
-                  class="text-faint"
-                  :title="`${r.label} can’t go by ${ch}`"
-                  >—</span
-                >
-                <input
-                  v-else-if="matrix[r.key]"
-                  type="checkbox"
-                  class="size-4 accent-primary"
-                  :checked="matrix[r.key]!.channels.includes(ch)"
-                  :disabled="!matrix[r.key]!.active"
-                  :aria-label="`${r.label} by ${ch}`"
-                  @change="toggle(r.key, ch)"
-                />
-              </td>
-            </tr>
-            <tr class="align-top">
-              <td class="py-2.5 pr-3">
-                <p class="font-medium">Announcement</p>
-                <p class="text-xs text-faint">Selected audience · Communication → Announcements</p>
-              </td>
-              <td class="py-2.5 text-xs text-muted-foreground">Always</td>
-              <td
-                v-for="ch in CHANNELS"
-                :key="ch"
-                class="py-2.5 text-center text-xs text-muted-foreground"
-              >
-                Per message
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <div v-if="can('comms.school')" class="mt-3 flex flex-wrap gap-2">
-        <Button
-          :disabled="!matrixDirty || saveEvents.isPending.value || !!Object.keys(rowErrors).length"
-          @click="submitMatrix"
-        >
-          <Spinner v-if="saveEvents.isPending.value" class="size-4" /> Save channels
-        </Button>
-        <Button v-if="matrixDirty" variant="outline" @click="load(s)">Discard changes</Button>
-      </div>
-    </SectionCard>
-
-    <div class="grid items-start gap-4 lg:grid-cols-2 [&>*]:min-w-0">
-      <SectionCard
-        title="SMS quiet hours"
-        description="Announcements, reminders and other non-urgent SMS wait until quiet hours end. Receipts and invitations still go straight away."
-      >
-        <div class="flex flex-col gap-3">
-          <label class="flex items-center gap-2 text-[13px]">
-            <Switch v-model="quiet.enabled" aria-label="Quiet hours" /> Hold non-urgent SMS
-            overnight
-          </label>
-          <div :class="cn('grid grid-cols-2 gap-3', !quiet.enabled && 'opacity-50')">
-            <FieldShell id="quiet-start" label="From" :error="quietError">
-              <input
-                id="quiet-start"
-                v-model="quiet.start"
-                type="time"
-                :disabled="!quiet.enabled"
-                :class="timeClass"
-              />
-            </FieldShell>
-            <FieldShell id="quiet-end" label="Until">
-              <input
-                id="quiet-end"
-                v-model="quiet.end"
-                type="time"
-                :disabled="!quiet.enabled"
-                :class="timeClass"
-              />
-            </FieldShell>
-          </div>
-          <Button
-            v-if="can('comms.school')"
-            class="self-start"
-            :disabled="
-              !quietDirty || !!quietError || !quiet.start || !quiet.end || saveQuiet.isPending.value
-            "
-            @click="submitQuiet"
-            >Save quiet hours</Button
-          >
-        </div>
-      </SectionCard>
-
-      <SectionCard
-        title="Change history"
-        description="Every change to these settings, newest first."
-      >
-        <p v-if="!s.history.length" class="text-sm text-muted-foreground">No changes yet.</p>
-        <ul v-else class="flex flex-col gap-2.5 text-[13px]">
-          <li v-for="h in s.history.slice(0, 12)" :key="h.id" class="flex flex-col">
-            <span class="font-medium">{{ h.what }}</span>
-            <span class="text-xs text-faint"
-              >{{ h.by }} · {{ h.atLabel }}{{ h.detail ? ` · ${h.detail}` : '' }}</span
+    <fieldset :disabled="!can('comms.school')" class="contents">
+      <div class="grid items-start gap-4 lg:grid-cols-2 [&>*]:min-w-0">
+        <SectionCard title="SMS sender ID" description="The name parents see SMS come from.">
+          <template #actions
+            ><StatusBadge :label="s.senderId.status" :tone="commsTone(s.senderId.status)"
+          /></template>
+          <div class="flex flex-col gap-3 text-[13px]">
+            <p>
+              <template v-if="s.senderId.name"
+                >“{{ s.senderId.name }}”<template v-if="s.senderId.requestedAt">
+                  · requested {{ fmtStamp(s.senderId.requestedAt) }}</template
+                >.
+              </template>
+              SMS currently goes out from <strong>{{ s.sender }}</strong>.
+            </p>
+            <p v-if="s.senderId.note" class="text-xs text-muted-foreground">
+              {{ s.senderId.note }}
+            </p>
+            <FieldShell
+              id="sender-id"
+              :label="s.senderId.name ? 'Request a different sender ID' : 'Request a sender ID'"
+              :error="senderError"
+              hint="3 to 11 letters or numbers, starting with a letter. Networks review it."
             >
-          </li>
-        </ul>
+              <div class="flex gap-2">
+                <Input
+                  id="sender-id"
+                  v-model="sender"
+                  maxlength="11"
+                  class="uppercase"
+                  placeholder="e.g. GREENFIELD"
+                />
+                <Button
+                  v-if="can('comms.school')"
+                  variant="outline"
+                  :disabled="!sender.trim() || requestSender.isPending.value"
+                  @click="submitSender"
+                  >Request</Button
+                >
+              </div>
+            </FieldShell>
+          </div>
+        </SectionCard>
+
+        <SectionCard
+          title="SMS units"
+          description="Prepaid: your plan's units each term, plus any top-ups. In-app and email are free."
+        >
+          <div class="flex flex-col gap-3 text-[13px]">
+            <div class="flex items-baseline gap-2">
+              <span class="text-2xl font-semibold tabular-nums">{{
+                fmtCount(s.credit.units)
+              }}</span>
+              <span class="text-muted-foreground">units left</span>
+            </div>
+            <p class="text-muted-foreground">
+              {{ fmtCount(s.credit.usedThisTerm) }} units used this term. One unit sends one SMS
+              page (160 characters, or 70 with emoji) to one person.
+            </p>
+            <InlineNotice
+              v-if="s.credit.low"
+              tone="warning"
+              :title="s.credit.units ? 'SMS units are running low' : 'No SMS units left'"
+              description="Without units SMS isn’t sent (in-app and email still go). EduTrack can top up; then retry from Delivery logs."
+            />
+            <Button as-child variant="outline" class="self-start">
+              <RouterLink :to="buyCredit">Buy SMS units</RouterLink>
+            </Button>
+          </div>
+        </SectionCard>
+      </div>
+
+      <SectionCard
+        title="Channels per event"
+        description="Which automatic messages go out, and how. Announcements use the channels picked when writing them."
+      >
+        <template #actions>
+          <RouterLink
+            :to="{ name: routesPath.communication.delivery.name, query: { tab: 'templates' } }"
+            class="text-[13px] font-medium text-primary hover:underline"
+            >Edit wording</RouterLink
+          >
+        </template>
+        <InlineNotice
+          v-if="matrixError"
+          tone="error"
+          title="Couldn’t save"
+          :description="matrixError"
+          role="alert"
+          class="mb-3"
+        />
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[640px] text-[13px]">
+            <thead>
+              <tr class="border-b text-left text-xs text-muted-foreground">
+                <th class="py-2 pr-3 font-medium">Event</th>
+                <th class="w-20 py-2 font-medium">On</th>
+                <th v-for="ch in CHANNELS" :key="ch" class="w-20 py-2 text-center font-medium">
+                  {{ ch }}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="r in rows" :key="r.key" class="border-b border-divider align-top">
+                <td class="py-2.5 pr-3">
+                  <p class="font-medium">{{ r.label }}</p>
+                  <p class="text-xs text-faint">{{ r.who }} · {{ r.trigger }}</p>
+                  <p v-if="r.locked" class="text-xs text-muted-foreground">{{ r.locked }}</p>
+                  <p v-if="rowErrors[r.key]" class="text-xs text-error-strong" role="alert">
+                    {{ rowErrors[r.key] }}
+                  </p>
+                </td>
+                <td class="py-2.5">
+                  <Switch
+                    v-if="matrix[r.key]"
+                    v-model="matrix[r.key]!.active"
+                    :disabled="!!r.locked"
+                    :aria-label="`${r.label} notifications`"
+                  />
+                </td>
+                <td v-for="ch in CHANNELS" :key="ch" class="py-2.5 text-center">
+                  <span
+                    v-if="!r.available.includes(ch)"
+                    class="text-faint"
+                    :title="`${r.label} can’t go by ${ch}`"
+                    >—</span
+                  >
+                  <input
+                    v-else-if="matrix[r.key]"
+                    type="checkbox"
+                    class="size-4 accent-primary"
+                    :checked="matrix[r.key]!.channels.includes(ch)"
+                    :disabled="!matrix[r.key]!.active"
+                    :aria-label="`${r.label} by ${ch}`"
+                    @change="toggle(r.key, ch)"
+                  />
+                </td>
+              </tr>
+              <tr class="align-top">
+                <td class="py-2.5 pr-3">
+                  <p class="font-medium">Announcement</p>
+                  <p class="text-xs text-faint">
+                    Selected audience · Communication → Announcements
+                  </p>
+                </td>
+                <td class="py-2.5 text-xs text-muted-foreground">Always</td>
+                <td
+                  v-for="ch in CHANNELS"
+                  :key="ch"
+                  class="py-2.5 text-center text-xs text-muted-foreground"
+                >
+                  Per message
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div v-if="can('comms.school')" class="mt-3 flex flex-wrap gap-2">
+          <Button
+            :disabled="
+              !matrixDirty || saveEvents.isPending.value || !!Object.keys(rowErrors).length
+            "
+            @click="submitMatrix"
+          >
+            <Spinner v-if="saveEvents.isPending.value" class="size-4" /> Save channels
+          </Button>
+          <Button v-if="matrixDirty" variant="outline" @click="load(s)">Discard changes</Button>
+        </div>
       </SectionCard>
-    </div>
+
+      <div class="grid items-start gap-4 lg:grid-cols-2 [&>*]:min-w-0">
+        <SectionCard
+          title="SMS quiet hours"
+          description="Announcements, reminders and other non-urgent SMS wait until quiet hours end. Receipts and invitations still go straight away."
+        >
+          <div class="flex flex-col gap-3">
+            <label class="flex items-center gap-2 text-[13px]">
+              <Switch v-model="quiet.enabled" aria-label="Quiet hours" /> Hold non-urgent SMS
+              overnight
+            </label>
+            <div :class="cn('grid grid-cols-2 gap-3', !quiet.enabled && 'opacity-50')">
+              <FieldShell id="quiet-start" label="From" :error="quietError">
+                <input
+                  id="quiet-start"
+                  v-model="quiet.start"
+                  type="time"
+                  :disabled="!quiet.enabled"
+                  :class="timeClass"
+                />
+              </FieldShell>
+              <FieldShell id="quiet-end" label="Until">
+                <input
+                  id="quiet-end"
+                  v-model="quiet.end"
+                  type="time"
+                  :disabled="!quiet.enabled"
+                  :class="timeClass"
+                />
+              </FieldShell>
+            </div>
+            <Button
+              v-if="can('comms.school')"
+              class="self-start"
+              :disabled="
+                !quietDirty ||
+                !!quietError ||
+                !quiet.start ||
+                !quiet.end ||
+                saveQuiet.isPending.value
+              "
+              @click="submitQuiet"
+              >Save quiet hours</Button
+            >
+          </div>
+        </SectionCard>
+
+        <SectionCard
+          title="Change history"
+          description="Every change to these settings, newest first."
+        >
+          <p v-if="!s.history.length" class="text-sm text-muted-foreground">No changes yet.</p>
+          <ul v-else class="flex flex-col gap-2.5 text-[13px]">
+            <li v-for="h in s.history.slice(0, 12)" :key="h.id" class="flex flex-col">
+              <span class="font-medium">{{ h.what }}</span>
+              <span class="text-xs text-faint"
+                >{{ h.by }} · {{ h.atLabel }}{{ h.detail ? ` · ${h.detail}` : '' }}</span
+              >
+            </li>
+          </ul>
+        </SectionCard>
+      </div>
+    </fieldset>
   </div>
 </template>

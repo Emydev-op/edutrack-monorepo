@@ -25,7 +25,7 @@ import {
   useRemoveVisitingDayMutation,
   useVisitingDaysQuery,
 } from '@/api/services/boarding-house';
-import { useCan } from '@/composables/useCan';
+import { useBoardingCan, useCan } from '@/composables/useCan';
 import { routesPath } from '@/router/routes-path';
 import type { Incident, VisitingDay } from '@/types';
 
@@ -44,6 +44,8 @@ const TABS: { value: Tab; label: string }[] = [
 ];
 const confirm = useConfirm();
 const can = useCan();
+/** Exeats and roll call also go to house staff posted to the hostel. */
+const bcan = useBoardingCan();
 
 /* ---------------- Visiting days ---------------- */
 
@@ -125,7 +127,7 @@ function close(i: Incident) {
 }
 
 const incidentActions = (i: Incident): RowAction[] => [
-  ...(i.status === 'Open' && can('boarding.rollcall')
+  ...(i.status === 'Open' && bcan('rollcall')
     ? [{ label: 'Close', icon: CheckIcon, onSelect: () => close(i) }]
     : []),
   {
@@ -152,9 +154,7 @@ const incidentColumns: Column[] = [
       <Button v-if="tab === 'visiting' && can('boarding.manage')" @click="dayOpen = true"
         ><PlusIcon />Add visiting day</Button
       >
-      <Button
-        v-else-if="tab === 'incidents' && can('boarding.rollcall')"
-        @click="incidentOpen = true"
+      <Button v-else-if="tab === 'incidents' && bcan('rollcall')" @click="incidentOpen = true"
         ><PlusIcon />Record incident</Button
       >
     </template>

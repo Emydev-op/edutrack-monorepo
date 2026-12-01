@@ -180,6 +180,15 @@ abstract class ExeatRoutes {
     return this.house.dashboard(auth);
   }
 
+  @ResponseMessage('Boarding access loaded.')
+  @Get('access')
+  @ApiOperation({
+    summary: 'What you may do in boarding: your permissions, plus what a house staff post adds',
+  })
+  access(@CurrentUser() auth: AuthUserContext) {
+    return this.house.access(auth);
+  }
+
   @ResponseMessage('Students loaded.')
   @Get('students')
   @ApiOperation({

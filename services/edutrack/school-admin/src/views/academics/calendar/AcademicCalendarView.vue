@@ -403,11 +403,13 @@ const chip = (t: AcadEventType) =>
             <div class="grid grid-cols-2 gap-2">
               <Input
                 v-model="termEdits[t.id]!.start"
+                :disabled="!can('academics.configure')"
                 type="date"
                 :aria-label="`${t.name} starts at ${data.branch}`"
               />
               <Input
                 v-model="termEdits[t.id]!.end"
+                :disabled="!can('academics.configure')"
                 type="date"
                 :aria-label="`${t.name} ends at ${data.branch}`"
               />

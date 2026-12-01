@@ -7,7 +7,7 @@ import { RouterLink } from 'vue-router';
 import SideDrawer from '@edutrack/app-kit/components/overlays/SideDrawer.vue';
 
 import { useExeatQuery } from '@/api/services/boarding-house';
-import { useCan } from '@/composables/useCan';
+import { useBoardingCan, useCan } from '@/composables/useCan';
 import { routesPath } from '@/router/routes-path';
 import type { Exeat } from '@/types';
 
@@ -22,6 +22,8 @@ const { data: fresh } = useExeatQuery(() => (open.value ? (props.exeat?.id ?? ''
 const e = computed(() => (fresh.value?.id === props.exeat?.id ? fresh.value : props.exeat));
 const actions = useExeatActions();
 const can = useCan();
+/** Exeats and roll call also go to house staff posted to the hostel. */
+const bcan = useBoardingCan();
 
 const badge = computed(() => (e.value ? exeatBadge(e.value) : null));
 const rows = computed<[string, string][]>(() => {
@@ -111,7 +113,7 @@ const history = computed<[string, string][]>(() => {
     <template
       v-if="
         e &&
-        ((['Requested', 'Approved'].includes(e.status) && can('boarding.exeats')) ||
+        ((['Requested', 'Approved'].includes(e.status) && bcan('exeats')) ||
           (e.status === 'Out' && can('boarding.gate')))
       "
       #footer
