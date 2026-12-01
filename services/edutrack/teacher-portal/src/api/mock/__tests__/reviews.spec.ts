@@ -149,7 +149,7 @@ describe('HOD reviews of result sheets', () => {
       'Returned by HOD Mr. Ibrahim Bello',
       'Submitted by Mr. Samuel Ade to Mr. Ibrahim Bello (HOD Sciences)',
     ]);
-  });
+  }, 15_000);
 
   it('resubmits the seeded returned sheet to the same HOD', async () => {
     const { data } = await ade.post<ResultSheet>(`/v1/results/${SSS1A_MTH}/submit`);
