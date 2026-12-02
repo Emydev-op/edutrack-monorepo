@@ -204,6 +204,9 @@ function toggleLevel(arms: { label: string }[]) {
     ? form.classes.filter((c) => !labels.includes(c))
     : [...new Set([...form.classes, ...labels])];
 }
+/** No SMS provider is connected yet (production until Termii is set up). */
+const smsOff = computed(() => options.value?.smsAvailable === false);
+
 function toggleChannel(ch: Channel) {
   form.channels = form.channels.includes(ch)
     ? form.channels.filter((c) => c !== ch)
@@ -614,12 +617,19 @@ const selectClass = 'h-9 w-full rounded-md border bg-card px-2.5 text-sm';
                     type="checkbox"
                     class="accent-primary"
                     :checked="form.channels.includes(ch.value)"
+                    :disabled="ch.value === 'SMS' && smsOff && !form.channels.includes('SMS')"
                     @change="toggleChannel(ch.value)"
                   />
                   {{ ch.value }}
                 </span>
                 <span class="text-xs text-muted-foreground">
-                  {{ pv ? `Reaches ${fmtCount(pv.reach[ch.value])}` : ch.hint }}
+                  {{
+                    ch.value === 'SMS' && smsOff
+                      ? 'Not connected yet'
+                      : pv
+                        ? `Reaches ${fmtCount(pv.reach[ch.value])}`
+                        : ch.hint
+                  }}
                 </span>
               </label>
             </div>

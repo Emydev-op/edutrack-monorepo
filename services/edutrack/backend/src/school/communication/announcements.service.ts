@@ -123,6 +123,8 @@ export class AnnouncementsService {
         students,
       })),
       hostels,
+      /** False until an SMS provider is connected: the SMS channel can't be chosen. */
+      smsAvailable: this.dispatch.smsAvailable,
       events: EVENTS.map((e) => ({ key: e.key, label: e.label })),
     };
   }
@@ -426,6 +428,8 @@ export class AnnouncementsService {
         'You can send announcements to classes only. Ask an admin with school-wide messaging to send this.',
       );
     const smsText = (dto.smsText ?? '').trim();
+    if (channels.includes('SMS') && !this.dispatch.smsAvailable)
+      throw fail('channels', 'SMS isn’t connected yet. Send it by in-app and email for now.');
     if (channels.includes('SMS')) {
       if (final && !smsText) throw fail('smsText', 'Write the SMS version of the message.');
       if (smsLength(smsSafe(smsText)).pages > MAX_SMS_PAGES)

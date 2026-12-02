@@ -30,3 +30,31 @@ describe('portal link templates', () => {
     expect(() => validateEnv({ ...base, [key]: value })).toThrow(key);
   });
 });
+
+describe('production settings', () => {
+  const production = {
+    ...base,
+    NODE_ENV: 'production',
+    JWT_SECRET: 'x'.repeat(48),
+    APP_BASE_DOMAIN: 'edutrack.ng',
+    TRUST_PROXY: '2',
+    PLATFORM_PORTAL_URL: 'https://console.edutrack.ng',
+    SCHOOL_ADMIN_PORTAL_URL: 'https://admin.edutrack.ng',
+    TEACHER_PORTAL_URL_TEMPLATE: 'https://{slug}.edutrack.ng/teacher',
+    PARENT_PORTAL_URL_TEMPLATE: 'https://{slug}.edutrack.ng/parent',
+    STUDENT_PORTAL_URL_TEMPLATE: 'https://{slug}.edutrack.ng/student',
+    SMTP_HOST: 'smtp.example.com',
+  };
+
+  it('boots with real values', () => {
+    expect(() => validateEnv(production)).not.toThrow();
+  });
+
+  it.each([
+    ['TRUST_PROXY', 'loopback'],
+    ['SMTP_HOST', 'localhost'],
+    ['APP_BASE_DOMAIN', 'localhost'],
+  ])('refuses the development default %s=%s', (key, value) => {
+    expect(() => validateEnv({ ...production, [key]: value })).toThrow(key);
+  });
+});

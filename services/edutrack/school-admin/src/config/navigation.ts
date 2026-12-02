@@ -77,18 +77,10 @@ export const navigation: NavGroup[] = [
       item('Payments', r.finance.payments),
       item('Expenses', r.finance.expenses),
       item('Vendors', r.finance.vendors),
-      item('Payroll', r.finance.payroll),
     ],
   },
-  {
-    label: 'Inventory',
-    items: [
-      item('Items & Stock', r.inventory.items),
-      item('Requests & Transfers', r.inventory.requests),
-      item('Stock Count', r.inventory.count),
-    ],
-  },
-  { label: 'Resources', items: [item('Learning Materials', r.materials)] },
+  // Payroll, Inventory and Learning Materials aren't built yet, so they stay out of the menu
+  // (their addresses still open the "planned" screen).
   {
     label: 'Communication',
     items: [

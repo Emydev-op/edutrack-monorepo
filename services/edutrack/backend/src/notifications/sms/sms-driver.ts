@@ -13,10 +13,18 @@ export class LogSmsDriver implements SmsDriver {
   readonly name = 'log';
   private readonly logger = new Logger('SMS');
 
+  /** `showBody`: locally only. SMS carry reset and invitation links, which never go in real logs. */
+  constructor(private readonly showBody = false) {}
+
   send(message: { to: string; body: string; senderId: string }) {
     // Mask the middle of the number; the body is shown so links can be clicked locally.
     const to = message.to.replace(/^(\+\d{4})\d+(\d{3})$/, '$1•••$2');
-    this.logger.log({ msg: 'SMS (log driver)', to, from: message.senderId, body: message.body });
+    this.logger.log({
+      msg: 'SMS (log driver)',
+      to,
+      from: message.senderId,
+      ...(this.showBody ? { body: message.body } : { length: message.body.length }),
+    });
     return Promise.resolve({});
   }
 }

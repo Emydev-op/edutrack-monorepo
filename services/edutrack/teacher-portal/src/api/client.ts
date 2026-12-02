@@ -67,7 +67,9 @@ const network = axios.getAdapter(axios.defaults.adapter);
 
 if (env.useMocks) {
   apiClient.defaults.adapter = async (config) => (await loadMock()).mockAdapter(config);
-} else {
+} else if (!import.meta.env.PROD) {
+  // A production build always calls the real API: a call missing from real-routes.ts must fail
+  // loudly there, never show mock data.
   // Sections already on the backend call it; the rest stay on the mock until their phase is
   // built (see real-routes.ts). The mock knows teachers by its own tokens, so mock calls carry the
   // token of the mock teacher with the signed-in teacher's email.

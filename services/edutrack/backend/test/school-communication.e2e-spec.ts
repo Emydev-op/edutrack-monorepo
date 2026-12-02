@@ -179,6 +179,18 @@ describe('Communication (e2e)', () => {
       const noSms = await announce({ channels: ['SMS'] });
       expect(noSms.status).toBe(422);
       expect(noSms.body.message).toBe('Write the SMS version of the message.');
+      t.notifications.smsAvailable = false;
+      try {
+        const off = await announce({ channels: ['SMS'], smsText: 'Hello' });
+        expect(off.status).toBe(422);
+        expect(off.body.message).toBe(
+          'SMS isn’t connected yet. Send it by in-app and email for now.',
+        );
+        const opts = await admin.get(`${C}/options`);
+        expect(opts.body.data.smsAvailable).toBe(false);
+      } finally {
+        t.notifications.smsAvailable = true;
+      }
       const students = await announce({
         audience: { kind: 'students', classes: [], branchId: null },
         channels: ['Email'],

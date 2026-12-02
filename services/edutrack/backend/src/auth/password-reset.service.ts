@@ -77,9 +77,15 @@ export class PasswordResetService {
       link: this.links.resetPassword(portal, client.hostSchool?.slug, token),
       expiresInMinutes: this.ttlMinutes,
     };
-    if (identifier.kind === 'phone' && user.phone)
+    // By SMS when they asked with their phone number (and SMS is connected); otherwise by email.
+    if (identifier.kind === 'phone' && user.phone && this.notifications.smsAvailable)
       await this.notifications.sms(user.phone, 'password-reset', data);
     else if (user.email) await this.notifications.email(user.email, 'password-reset', data);
+    else
+      this.logger.warn({
+        msg: 'Password reset not sent: no email and SMS unavailable',
+        userId: user.id,
+      });
     this.logger.log({ msg: 'Password reset requested', userId: user.id });
   }
 

@@ -40,6 +40,8 @@ export interface CommsOptions {
   classes: { label: string; level: string; branchId: string; students: number }[];
   /** Hostels and their boarders this session (empty when the school has no boarding). */
   hostels?: { id: string; name: string; branchId: string; boarders: number }[];
+  /** False until an SMS provider is connected: SMS can't be chosen. */
+  smsAvailable?: boolean;
   events: { key: CommsEvent; label: string }[];
 }
 

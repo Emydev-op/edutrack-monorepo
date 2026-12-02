@@ -121,6 +121,11 @@ export class CommsDispatchService {
     private readonly clock: Clock,
   ) {}
 
+  /** Whether SMS really goes out (false in production until an SMS provider is connected). */
+  get smsAvailable() {
+    return this.notifications.smsAvailable;
+  }
+
   /** An event's switch, channels and wording for a school (its settings over the defaults). */
   async eventConfig(db: Db, schoolId: string, key: CommsEventKey) {
     const def = eventDef(key)!;
@@ -311,6 +316,9 @@ export class CommsDispatchService {
           d.address = phone ?? r.phone ?? '';
           if (!r.phone) Object.assign(d, failed(now, 'No phone number on record'));
           else if (!phone) Object.assign(d, failed(now, `Invalid phone number: ${r.phone}`));
+          else if (!this.notifications.smsAvailable)
+            // No SMS provider yet: nothing goes out, so no units are used.
+            Object.assign(d, failed(now, 'SMS isn’t connected yet'));
           else if (releaseAt)
             Object.assign(d, {
               releaseAt,

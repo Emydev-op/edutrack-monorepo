@@ -100,8 +100,7 @@ serve them there (`infrastructure/docker/nginx/spa-subpath.conf.template`); rout
 
 ```bash
 docker build -f services/edutrack/backend/Dockerfile -t edutrack/backend .
-docker build -f services/edutrack/school-admin/Dockerfile \
-  --build-arg VITE_API_URL=https://api.staging.example.com/api -t edutrack/school-admin .
+docker build -f services/edutrack/school-admin/Dockerfile -t edutrack/school-admin .
 ```
 
 Health checks: backend `GET /api/health/live` (liveness) and `GET /api/health` (readiness: database, Redis, storage). Web and portal images: `GET /healthz`.
@@ -125,22 +124,54 @@ docker run --rm -e DATABASE_URL=postgresql://... edutrack/backend npx prisma mig
 
 ### Backend
 
-| Variable               | Required | Example                                      | Notes                          |
-| ---------------------- | -------- | -------------------------------------------- | ------------------------------ |
-| `NODE_ENV`             | no       | `production`                                 |                                |
-| `PORT`                 | no       | `8000`                                       |                                |
-| `CORS_ORIGINS`         | yes      | `https://admin.example.com,https://...`      | Comma-separated portal origins |
-| `DATABASE_URL`         | yes      | `postgresql://user:pass@host:5432/edutrack`  |                                |
-| `REDIS_URL`            | yes      | `rediss://:pass@host:6379`                   | `rediss://` enables TLS        |
-| `S3_ENDPOINT`          | no       | `https://<account>.r2.cloudflarestorage.com` | Leave unset for AWS S3         |
-| `S3_REGION`            | yes      | `eu-west-1`                                  |                                |
-| `S3_BUCKET`            | yes      | `edutrack-prod`                              |                                |
-| `S3_ACCESS_KEY_ID`     | yes      |                                              | Store in a secret manager      |
-| `S3_SECRET_ACCESS_KEY` | yes      |                                              | Store in a secret manager      |
-| `S3_FORCE_PATH_STYLE`  | no       | `false`                                      | `true` for MinIO/RustFS        |
-| `S3_CREATE_BUCKET`     | no       | `false`                                      | Local development only         |
+| Variable                      | Required | Example                                      | Notes                                                                                |
+| ----------------------------- | -------- | -------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `NODE_ENV`                    | no       | `production`                                 |                                                                                      |
+| `PORT`                        | no       | `8000`                                       |                                                                                      |
+| `CORS_ORIGINS`                | yes      | `https://admin.example.com,https://...`      | Comma-separated portal origins                                                       |
+| `DATABASE_URL`                | yes      | `postgresql://user:pass@host:5432/edutrack`  |                                                                                      |
+| `REDIS_URL`                   | yes      | `rediss://:pass@host:6379`                   | `rediss://` enables TLS                                                              |
+| `S3_ENDPOINT`                 | no       | `https://<account>.r2.cloudflarestorage.com` | Leave unset for AWS S3                                                               |
+| `S3_REGION`                   | yes      | `eu-west-1`                                  |                                                                                      |
+| `S3_BUCKET`                   | yes      | `edutrack-prod`                              |                                                                                      |
+| `S3_ACCESS_KEY_ID`            | yes      |                                              | Store in a secret manager                                                            |
+| `S3_SECRET_ACCESS_KEY`        | yes      |                                              | Store in a secret manager                                                            |
+| `S3_FORCE_PATH_STYLE`         | no       | `false`                                      | `true` for MinIO/RustFS                                                              |
+| `S3_CREATE_BUCKET`            | no       | `false`                                      | Local development only                                                               |
+| `JWT_SECRET`                  | yes      | 48 random characters                         | Store in a secret manager                                                            |
+| `APP_BASE_DOMAIN`             | yes      | `edutrack.ng`                                | Schools live at `<slug>.` it                                                         |
+| `TRUST_PROXY`                 | yes      | `2`, or `10.0.0.0/8`                         | Hops in front of the API (load balancer + gateway); sign-in limits are per client IP |
+| `PLATFORM_PORTAL_URL`         | yes      | `https://console.edutrack.ng`                | Links in emails                                                                      |
+| `SCHOOL_ADMIN_PORTAL_URL`     | yes      | `https://admin.edutrack.ng`                  | Links in emails                                                                      |
+| `TEACHER_PORTAL_URL_TEMPLATE` | yes      | `https://{slug}.edutrack.ng/teacher`         | Links in emails                                                                      |
+| `PARENT_PORTAL_URL_TEMPLATE`  | yes      | `https://{slug}.edutrack.ng/parent`          | Links in emails                                                                      |
+| `STUDENT_PORTAL_URL_TEMPLATE` | yes      | `https://{slug}.edutrack.ng/student`         | Links in emails and login slips                                                      |
+| `SMTP_HOST`                   | yes      | `smtp.postmarkapp.com`                       | Invitations and password resets                                                      |
+| `SMTP_PORT`                   | no       | `587`                                        |                                                                                      |
+| `SMTP_SECURE`                 | no       | `false`                                      | `true` for port 465                                                                  |
+| `SMTP_USER`                   | yes      |                                              | Store in a secret manager                                                            |
+| `SMTP_PASSWORD`               | yes      |                                              | Store in a secret manager                                                            |
+| `MAIL_FROM`                   | no       | `EduTrack <no-reply@edutrack.ng>`            | A sender your SMTP provider has verified                                             |
+| `COOKIE_DOMAIN`               | no       |                                              | Leave unset (host-only cookies)                                                      |
+| `SMS_DRIVER`                  | no       | `log`                                        | Until an SMS provider is connected, production skips SMS (resets go by email)        |
+| `API_DOCS`                    | no       | `false`                                      | Swagger at `/docs`; off in production by default                                     |
 
-The backend validates these on boot and refuses to start if one is missing or malformed.
+The backend validates these on boot and refuses to start if one is missing or malformed. In
+production it also refuses development defaults: the JWT secret, `localhost` domains, portal
+URLs or mail server, and `TRUST_PROXY=loopback`.
+
+## First-time set-up of a new environment
+
+After the first `prisma migrate deploy`, create the back-office roles and invite the first
+Platform Administrator (the API must be running, as it delivers the email):
+
+```bash
+docker run --rm --env-file backend.env edutrack/backend \
+  node dist/bootstrap-platform.js --email ada@edutrack.ng --first-name Ada --last-name Obi
+```
+
+They set their own password from the emailed link, then invite the rest of the team and create
+schools from the back office. Running it again is safe.
 
 ### Portals (build-time)
 

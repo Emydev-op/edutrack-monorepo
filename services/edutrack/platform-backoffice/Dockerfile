@@ -2,11 +2,11 @@
 # Build from the repo root:
 #   docker build -f services/edutrack/platform-backoffice/Dockerfile --build-arg VITE_API_URL=https://api.example.com/api -t edutrack/platform-backoffice .
 
-FROM node:25-alpine AS build
+FROM node:24-alpine AS build
 WORKDIR /repo
 COPY . .
 RUN npm ci
-ARG VITE_API_URL
+ARG VITE_API_URL=/api
 ENV VITE_API_URL=$VITE_API_URL
 RUN npm run build-only -w @edutrack/platform-backoffice
 
