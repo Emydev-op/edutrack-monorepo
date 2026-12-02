@@ -272,7 +272,11 @@ async function saveAll() {
             >
           </div>
           <div
-            v-if="view.students.length && (view.religious.length || groups.length)"
+            v-if="
+              view.students.length &&
+              (view.religious.length || groups.length) &&
+              can('students.edit')
+            "
             class="flex flex-wrap items-end gap-3 border-t border-divider pt-3"
           >
             <span class="w-full text-xs font-medium tracking-[0.04em] text-faint uppercase"
@@ -337,6 +341,7 @@ async function saveAll() {
           <select
             v-if="edits[row.studentId]"
             v-model="edits[row.studentId]!.religious"
+            :disabled="!can('students.edit')"
             :aria-label="`Religious subject for ${row.name}`"
             class="h-8 w-full rounded-md border bg-card px-2 text-[13px]"
           >
@@ -352,6 +357,7 @@ async function saveAll() {
             v-model="edits[row.studentId]!.electives"
             :group="g"
             :invalid="!!problemsOf(row.studentId)[groupKey(g)]"
+            :disabled="!can('students.edit')"
             :aria-label="`${g.name} for ${row.name}`"
           />
         </template>

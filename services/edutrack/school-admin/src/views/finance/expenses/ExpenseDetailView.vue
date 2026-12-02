@@ -28,7 +28,7 @@ import {
   useRejectExpenseMutation,
   useSubmitExpenseMutation,
 } from '@/api/services/finance';
-import { useCan } from '@/composables/useCan';
+import { useCan, useHasRole } from '@/composables/useCan';
 import { routesPath } from '@/router/routes-path';
 
 import { fmtDay, todayIso } from '../finance-tones';
@@ -44,6 +44,12 @@ const approve = useApproveExpenseMutation();
 const reject = useRejectExpenseMutation();
 const pay = usePayExpenseMutation();
 const can = useCan();
+const hasRole = useHasRole();
+/** The Bursar's step needs finance.expenses; the Principal's goes by role (the owner counts too). */
+const canGive = (step: string | null | undefined) =>
+  step === 'Bursar' ? can('finance.expenses') : hasRole('principal', 'owner');
+/** Either approver may reject, at any step before payment. */
+const canReject = computed(() => can('finance.expenses') || hasRole('principal', 'owner'));
 
 const editOpen = ref(false);
 const payOpen = ref(false);
@@ -178,14 +184,13 @@ async function doPay() {
           >Edit and resubmit</Button
         >
         <template v-else-if="e.status === 'Submitted'">
-          <Button variant="outline" @click="doReject">Reject</Button>
-          <!-- The Bursar's approval needs finance.expenses; the Principal's goes by role. -->
-          <Button v-if="e.waitingOn !== 'Bursar' || can('finance.expenses')" @click="doApprove"
+          <Button v-if="canReject" variant="outline" @click="doReject">Reject</Button>
+          <Button v-if="canGive(e.waitingOn)" @click="doApprove"
             >Approve as {{ e.waitingOn }}</Button
           >
         </template>
         <template v-else-if="e.status === 'Approved'">
-          <Button variant="outline" @click="doReject">Reject</Button>
+          <Button v-if="canReject" variant="outline" @click="doReject">Reject</Button>
           <Button v-if="can('finance.expenses')" @click="openPay">Mark as paid</Button>
         </template>
       </template>

@@ -129,6 +129,24 @@ describe('Boarding house management (e2e)', () => {
     expect(me.teaches).toBe(true);
   });
 
+  it('says what each user may do in boarding, counting house staff posts', async () => {
+    const head = (await admin.get(`${B}/access`)).body.data;
+    expect(head.can).toMatchObject({ view: true, manage: true, exeats: true, rollcall: true });
+    expect(head.allHostels).toBe(true);
+    // The house master has no boarding permissions of their own: the post gives roll call and
+    // exeats for their hostel, and nothing else.
+    const master = (await okafor.get(`${S}/access`)).body.data;
+    expect(master.can).toMatchObject({
+      view: true,
+      rollcall: true,
+      exeats: true,
+      manage: false,
+      gate: false,
+      health: false,
+    });
+    expect(master.hostelIds).toEqual([hostelId]);
+  });
+
   it('lets a parent approve a pickup person and ask for an exeat, which the house master approves', async () => {
     const added = await funke.post(`${P}/${emmanuel}/pickups`).send({
       name: 'Mr. Tunde Bakare',

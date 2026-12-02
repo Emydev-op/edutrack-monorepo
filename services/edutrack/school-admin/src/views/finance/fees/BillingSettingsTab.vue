@@ -160,156 +160,158 @@ const TOGGLES: {
       role="alert"
     />
 
-    <SectionCard
-      title="Due dates"
-      description="When each term’s invoice must be paid. Overdue reminders start the day after."
-    >
-      <p v-if="!data.dueDates.length" class="text-[13px] text-muted-foreground">
-        Create an academic session to set due dates.
-      </p>
-      <div class="grid gap-4 sm:grid-cols-2">
-        <FieldShell
-          v-for="d in data.dueDates"
-          :id="`due-${d.termId}`"
-          :key="d.termId"
-          :label="`${d.term} · ${d.session}`"
-          :hint="`Term: ${fmtDay(d.start)} – ${fmtDay(d.end)}`"
-          :error="err(`due-${d.termId}`)"
-        >
-          <Input :id="`due-${d.termId}`" v-model="form.dueDates[d.termId]" type="date" />
-        </FieldShell>
-      </div>
-      <p class="mt-3 text-xs text-muted-foreground">
-        Families on an installment plan follow the plan’s dates instead.
-      </p>
-    </SectionCard>
+    <fieldset :disabled="!can('finance.invoice')" class="contents">
+      <SectionCard
+        title="Due dates"
+        description="When each term’s invoice must be paid. Overdue reminders start the day after."
+      >
+        <p v-if="!data.dueDates.length" class="text-[13px] text-muted-foreground">
+          Create an academic session to set due dates.
+        </p>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <FieldShell
+            v-for="d in data.dueDates"
+            :id="`due-${d.termId}`"
+            :key="d.termId"
+            :label="`${d.term} · ${d.session}`"
+            :hint="`Term: ${fmtDay(d.start)} – ${fmtDay(d.end)}`"
+            :error="err(`due-${d.termId}`)"
+          >
+            <Input :id="`due-${d.termId}`" v-model="form.dueDates[d.termId]" type="date" />
+          </FieldShell>
+        </div>
+        <p class="mt-3 text-xs text-muted-foreground">
+          Families on an installment plan follow the plan’s dates instead.
+        </p>
+      </SectionCard>
 
-    <SectionCard title="Payments">
-      <div class="flex flex-col gap-3.5">
-        <label v-for="t in TOGGLES" :key="t.key" class="flex items-start gap-2.5 text-[13px]">
-          <Switch v-model="form[t.key]" />
-          <span class="flex flex-col">
-            <span class="font-medium">{{ t.label }}</span>
-            <span class="text-xs text-muted-foreground">{{ t.hint }}</span>
-          </span>
-        </label>
-        <FieldShell
-          id="methods"
-          label="Accepted payment methods"
-          hint="Shown on invoices. EduTrack doesn’t collect money; the school records or verifies each payment."
-          :error="err('methods')"
-        >
-          <div class="flex flex-wrap gap-2">
-            <label
-              v-for="m in options?.allMethods ?? []"
-              :key="m"
-              class="flex items-center gap-2 rounded-md border px-3 py-1.5 text-[13px] font-normal"
-            >
-              <Checkbox
-                :model-value="form.methods.includes(m)"
-                @update:model-value="(v) => toggleMethod(m, v === true)"
-              />
-              {{ m }}
-            </label>
-          </div>
-        </FieldShell>
-        <FieldShell
-          id="transfer-ref"
-          label="Transfer reference parents use"
-          hint="Shown with the bank details so the school can match each transfer."
-        >
-          <select
+      <SectionCard title="Payments">
+        <div class="flex flex-col gap-3.5">
+          <label v-for="t in TOGGLES" :key="t.key" class="flex items-start gap-2.5 text-[13px]">
+            <Switch v-model="form[t.key]" />
+            <span class="flex flex-col">
+              <span class="font-medium">{{ t.label }}</span>
+              <span class="text-xs text-muted-foreground">{{ t.hint }}</span>
+            </span>
+          </label>
+          <FieldShell
+            id="methods"
+            label="Accepted payment methods"
+            hint="Shown on invoices. EduTrack doesn’t collect money; the school records or verifies each payment."
+            :error="err('methods')"
+          >
+            <div class="flex flex-wrap gap-2">
+              <label
+                v-for="m in options?.allMethods ?? []"
+                :key="m"
+                class="flex items-center gap-2 rounded-md border px-3 py-1.5 text-[13px] font-normal"
+              >
+                <Checkbox
+                  :model-value="form.methods.includes(m)"
+                  @update:model-value="(v) => toggleMethod(m, v === true)"
+                />
+                {{ m }}
+              </label>
+            </div>
+          </FieldShell>
+          <FieldShell
             id="transfer-ref"
-            v-model="form.transferReference"
-            class="h-9 max-w-xs rounded-md border bg-card px-2.5 text-sm"
+            label="Transfer reference parents use"
+            hint="Shown with the bank details so the school can match each transfer."
           >
-            <option>Admission number</option>
-            <option>Invoice number</option>
-          </select>
-        </FieldShell>
-      </div>
-    </SectionCard>
+            <select
+              id="transfer-ref"
+              v-model="form.transferReference"
+              class="h-9 max-w-xs rounded-md border bg-card px-2.5 text-sm"
+            >
+              <option>Admission number</option>
+              <option>Invoice number</option>
+            </select>
+          </FieldShell>
+        </div>
+      </SectionCard>
 
-    <SectionCard title="Late payment">
-      <div class="grid gap-4 sm:grid-cols-2">
-        <FieldShell id="late-kind" label="Late fee">
-          <select
-            id="late-kind"
-            v-model="form.lateKind"
-            class="h-9 rounded-md border bg-card px-2.5 text-sm"
-          >
-            <option>None</option>
-            <option>Fixed amount</option>
-            <option>Percentage</option>
-          </select>
-        </FieldShell>
-        <FieldShell
-          v-if="form.lateKind !== 'None'"
-          id="late-value"
-          :label="form.lateKind === 'Percentage' ? 'Percent of balance' : 'Amount (₦)'"
-          required
-          hint="Added once to an overdue invoice when you apply late fees from Invoices."
-          :error="err('late')"
-        >
-          <Input
+      <SectionCard title="Late payment">
+        <div class="grid gap-4 sm:grid-cols-2">
+          <FieldShell id="late-kind" label="Late fee">
+            <select
+              id="late-kind"
+              v-model="form.lateKind"
+              class="h-9 rounded-md border bg-card px-2.5 text-sm"
+            >
+              <option>None</option>
+              <option>Fixed amount</option>
+              <option>Percentage</option>
+            </select>
+          </FieldShell>
+          <FieldShell
+            v-if="form.lateKind !== 'None'"
             id="late-value"
-            v-model="form.lateValue"
-            inputmode="numeric"
-            placeholder="e.g. 5000"
-          />
-        </FieldShell>
-      </div>
-    </SectionCard>
+            :label="form.lateKind === 'Percentage' ? 'Percent of balance' : 'Amount (₦)'"
+            required
+            hint="Added once to an overdue invoice when you apply late fees from Invoices."
+            :error="err('late')"
+          >
+            <Input
+              id="late-value"
+              v-model="form.lateValue"
+              inputmode="numeric"
+              placeholder="e.g. 5000"
+            />
+          </FieldShell>
+        </div>
+      </SectionCard>
 
-    <SectionCard title="Numbering and approvals">
-      <div class="grid gap-4 sm:grid-cols-2">
-        <FieldShell
-          id="inv-prefix"
-          label="Invoice prefix"
-          :hint="`e.g. ${form.invoicePrefix}-2026-0001`"
-          :error="err('invoicePrefix')"
-        >
-          <Input
+      <SectionCard title="Numbering and approvals">
+        <div class="grid gap-4 sm:grid-cols-2">
+          <FieldShell
             id="inv-prefix"
-            v-model="form.invoicePrefix"
-            maxlength="5"
-            @input="form.invoicePrefix = form.invoicePrefix.toUpperCase()"
-          />
-        </FieldShell>
-        <FieldShell
-          id="rcp-prefix"
-          label="Receipt prefix"
-          :hint="`e.g. ${form.receiptPrefix}-2026-0001`"
-          :error="err('receiptPrefix')"
-        >
-          <Input
+            label="Invoice prefix"
+            :hint="`e.g. ${form.invoicePrefix}-2026-0001`"
+            :error="err('invoicePrefix')"
+          >
+            <Input
+              id="inv-prefix"
+              v-model="form.invoicePrefix"
+              maxlength="5"
+              @input="form.invoicePrefix = form.invoicePrefix.toUpperCase()"
+            />
+          </FieldShell>
+          <FieldShell
             id="rcp-prefix"
-            v-model="form.receiptPrefix"
-            maxlength="5"
-            @input="form.receiptPrefix = form.receiptPrefix.toUpperCase()"
-          />
-        </FieldShell>
-        <FieldShell
-          id="exp-limit"
-          label="Bursar can approve expenses up to (₦)"
-          hint="Above this, the Principal approves after the Bursar."
-          :error="err('expenseLimit')"
-        >
-          <Input id="exp-limit" v-model="form.expenseLimit" inputmode="numeric" />
-        </FieldShell>
-        <FieldShell
-          id="rfd-limit"
-          label="Principal can approve refunds up to (₦)"
-          hint="Above this, the Proprietor approves."
-          :error="err('refundLimit')"
-        >
-          <Input id="rfd-limit" v-model="form.refundLimit" inputmode="numeric" />
-        </FieldShell>
-      </div>
-      <p class="mt-3 text-xs text-muted-foreground">
-        New prefixes apply to invoices and receipts created from now on.
-      </p>
-    </SectionCard>
+            label="Receipt prefix"
+            :hint="`e.g. ${form.receiptPrefix}-2026-0001`"
+            :error="err('receiptPrefix')"
+          >
+            <Input
+              id="rcp-prefix"
+              v-model="form.receiptPrefix"
+              maxlength="5"
+              @input="form.receiptPrefix = form.receiptPrefix.toUpperCase()"
+            />
+          </FieldShell>
+          <FieldShell
+            id="exp-limit"
+            label="Bursar can approve expenses up to (₦)"
+            hint="Above this, the Principal approves after the Bursar."
+            :error="err('expenseLimit')"
+          >
+            <Input id="exp-limit" v-model="form.expenseLimit" inputmode="numeric" />
+          </FieldShell>
+          <FieldShell
+            id="rfd-limit"
+            label="Principal can approve refunds up to (₦)"
+            hint="Above this, the Proprietor approves."
+            :error="err('refundLimit')"
+          >
+            <Input id="rfd-limit" v-model="form.refundLimit" inputmode="numeric" />
+          </FieldShell>
+        </div>
+        <p class="mt-3 text-xs text-muted-foreground">
+          New prefixes apply to invoices and receipts created from now on.
+        </p>
+      </SectionCard>
+    </fieldset>
 
     <div v-if="can('finance.invoice')" class="flex justify-end gap-2">
       <Button

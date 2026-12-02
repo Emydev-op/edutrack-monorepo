@@ -51,6 +51,8 @@ const update = useUpdateRoleMutation(id);
 const remove = useDeleteRoleMutation(id);
 
 const readOnly = computed(() => existing.value?.type === 'Predefined');
+/** Fields can't change: a predefined role, or the user can't manage roles. */
+const locked = computed(() => readOnly.value || !can('settings.roles'));
 watch(existing, (r) => layout.setRecordLabel(r?.name ?? null), { immediate: true });
 
 const blank = () => ({
@@ -259,7 +261,7 @@ const saving = computed(() => create.isPending.value || update.isPending.value);
             id="role-name"
             v-model="form.name"
             placeholder="e.g. Admissions Officer"
-            :disabled="readOnly"
+            :disabled="locked"
             :aria-invalid="!!err('name')"
           />
         </FieldShell>
@@ -267,7 +269,7 @@ const saving = computed(() => create.isPending.value || update.isPending.value);
           <select
             id="role-scope"
             v-model="form.scope"
-            :disabled="readOnly"
+            :disabled="locked"
             class="h-9 rounded-md border bg-card px-2.5 text-sm disabled:bg-muted"
           >
             <option v-for="s in ROLE_SCOPES" :key="s" :value="s">{{ s }}</option>
@@ -279,7 +281,7 @@ const saving = computed(() => create.isPending.value || update.isPending.value);
             v-model="form.description"
             rows="2"
             placeholder="What this role is for"
-            :disabled="readOnly"
+            :disabled="locked"
           />
         </FieldShell>
       </div>
@@ -326,7 +328,7 @@ const saving = computed(() => create.isPending.value || update.isPending.value);
             :label="`${m.label} permissions`"
             class="[&>span:first-child]:sr-only"
             :options="m.actions.map((a) => actionLabel(m.key, a))"
-            :disabled="readOnly"
+            :disabled="locked"
           />
         </div>
       </div>

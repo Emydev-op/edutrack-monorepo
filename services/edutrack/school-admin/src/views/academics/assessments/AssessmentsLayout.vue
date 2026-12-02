@@ -105,7 +105,9 @@ async function submit() {
       :description="d.errors.value.slice(0, 4).join(' ')"
       role="alert"
     />
-    <RouterView />
+    <fieldset :disabled="!can('academics.configure')" class="contents">
+      <RouterView />
+    </fieldset>
     <div
       v-if="d.dirty.value"
       class="sticky bottom-0 z-10 -mx-1 flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card px-4 py-3 shadow-sm"

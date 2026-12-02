@@ -484,6 +484,23 @@ export class HouseLifeService {
   /* ---------------- Dashboard ---------------- */
 
   /** The boarding house at a glance for the Head of boarding (or their own hostels for house staff). */
+  /**
+   * What the signed-in user may do in boarding, so screens show the right buttons. House staff get
+   * roll call and exeats for the hostels they're posted to, even without those permissions.
+   */
+  async access(auth: AuthUserContext) {
+    const actor = await boardingActor(this.db, auth);
+    const actions = ['view', 'manage', 'exeats', 'gate', 'health', 'rollcall'] as const;
+    return {
+      can: Object.fromEntries(actions.map((a) => [a, actor.can(a)])) as Record<
+        (typeof actions)[number],
+        boolean
+      >,
+      allHostels: actor.allHostels,
+      hostelIds: [...actor.hostelIds],
+    };
+  }
+
   async dashboard(auth: AuthUserContext) {
     const actor = await boardingActor(this.db, auth);
     requireBoarding(actor, 'view');

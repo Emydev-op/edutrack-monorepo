@@ -404,46 +404,50 @@ useSettingsDirtyGuard(() => pwDirty.value || rulesDirty.value);
       description="Apply to every staff account at your school, including yours."
     >
       <form class="flex flex-col gap-4" novalidate @submit.prevent="submitRules">
-        <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 [&>*]:min-w-0">
-          <FieldShell
-            v-for="r in RULES"
-            :id="`rule-${r.key}`"
-            :key="r.key"
-            :label="r.label"
-            required
-            :hint="r.hint"
-            :error="ruleErrors[r.key]"
-          >
-            <div class="flex items-center gap-2">
-              <Input
-                :id="`rule-${r.key}`"
-                v-model="rules[r.key]"
-                inputmode="numeric"
-                :placeholder="String(r.min)"
-                class="w-24"
-                :aria-invalid="!!ruleErrors[r.key]"
-              />
-              <span class="text-xs font-normal text-muted-foreground">{{ r.unit }}</span>
-            </div>
-          </FieldShell>
-        </div>
-        <InlineNotice
-          v-if="rulesServerError"
-          tone="error"
-          title="Not saved"
-          :description="rulesServerError"
-        />
-        <div v-if="can('settings.users')" class="flex flex-wrap gap-2">
-          <Button
-            type="submit"
-            :disabled="!rulesDirty || saveRules.isPending.value || !!Object.keys(ruleErrors).length"
-          >
-            <Spinner v-if="saveRules.isPending.value" /> Save rules
-          </Button>
-          <Button v-if="rulesDirty" type="button" variant="outline" @click="resetRules"
-            >Discard changes</Button
-          >
-        </div>
+        <fieldset :disabled="!can('settings.users')" class="contents">
+          <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 [&>*]:min-w-0">
+            <FieldShell
+              v-for="r in RULES"
+              :id="`rule-${r.key}`"
+              :key="r.key"
+              :label="r.label"
+              required
+              :hint="r.hint"
+              :error="ruleErrors[r.key]"
+            >
+              <div class="flex items-center gap-2">
+                <Input
+                  :id="`rule-${r.key}`"
+                  v-model="rules[r.key]"
+                  inputmode="numeric"
+                  :placeholder="String(r.min)"
+                  class="w-24"
+                  :aria-invalid="!!ruleErrors[r.key]"
+                />
+                <span class="text-xs font-normal text-muted-foreground">{{ r.unit }}</span>
+              </div>
+            </FieldShell>
+          </div>
+          <InlineNotice
+            v-if="rulesServerError"
+            tone="error"
+            title="Not saved"
+            :description="rulesServerError"
+          />
+          <div v-if="can('settings.users')" class="flex flex-wrap gap-2">
+            <Button
+              type="submit"
+              :disabled="
+                !rulesDirty || saveRules.isPending.value || !!Object.keys(ruleErrors).length
+              "
+            >
+              <Spinner v-if="saveRules.isPending.value" /> Save rules
+            </Button>
+            <Button v-if="rulesDirty" type="button" variant="outline" @click="resetRules"
+              >Discard changes</Button
+            >
+          </div>
+        </fieldset>
       </form>
     </SectionCard>
   </div>
