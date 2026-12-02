@@ -26,6 +26,7 @@ const AUDIENCE: Record<string, string> = {
   PARENTS: 'Parents',
   STUDENTS: 'Students',
   CLASSES: 'Classes',
+  BOARDERS: 'Boarders',
 };
 const WEEKDAY_OF: Record<number, Weekday | undefined> = {
   1: 'MONDAY',
@@ -471,6 +472,19 @@ export class ParentSchoolService {
       ...new Set([...students.map((s) => s.branchId), ...places.map((p) => p.branchId)]),
     ];
     const armIds = places.map((p) => p.armId);
+    // Boarders this session, and the hostels they sleep in (for boarders' announcements).
+    const boarding = current
+      ? await this.db.enrollment.findMany({
+          where: { studentId: { in: ids }, sessionId: current.sessionId, boarding: true },
+          select: {
+            branchId: true,
+            bedAllocation: { select: { room: { select: { hostelId: true } } } },
+          },
+        })
+      : [];
+    const hostelIds = boarding
+      .map((e) => e.bedAllocation?.room.hostelId)
+      .filter((h): h is string => !!h);
     const today = new Date(`${this.scope.today()}T00:00:00.000Z`);
     const rows = await this.db.announcement.findMany({
       where: {
@@ -487,6 +501,27 @@ export class ParentSchoolService {
               { audienceKind: 'CLASSES', audienceArms: { some: { armId: { in: armIds } } } },
               ...(people.length
                 ? [{ audienceKind: 'PEOPLE' as const, audiencePeople: { hasSome: people } }]
+                : []),
+              ...(boarding.length
+                ? [
+                    {
+                      audienceKind: 'BOARDERS' as const,
+                      AND: [
+                        {
+                          OR: [
+                            { audienceBranchId: null },
+                            { audienceBranchId: { in: boarding.map((e) => e.branchId) } },
+                          ],
+                        },
+                        {
+                          OR: [
+                            { audienceHostelIds: { isEmpty: true } },
+                            { audienceHostelIds: { hasSome: hostelIds } },
+                          ],
+                        },
+                      ],
+                    },
+                  ]
                 : []),
             ],
           },

@@ -38,6 +38,8 @@ export interface CommsOptions {
   branches: { id: string; name: string }[];
   /** Class arms with active students, e.g. "JSS 2B". */
   classes: { label: string; level: string; branchId: string; students: number }[];
+  /** Hostels and their boarders this session (empty when the school has no boarding). */
+  hostels?: { id: string; name: string; branchId: string; boarders: number }[];
   events: { key: CommsEvent; label: string }[];
 }
 
@@ -45,7 +47,7 @@ export interface CommsOptions {
 
 export type AnnouncementStatus = 'Draft' | 'Scheduled' | 'Sent' | 'Withdrawn' | 'Expired';
 export type AudienceKind =
-  'everyone' | 'parents' | 'students' | 'teachers' | 'staff' | 'classes' | 'people';
+  'everyone' | 'parents' | 'students' | 'teachers' | 'staff' | 'classes' | 'people' | 'boarders';
 
 /** A person picked for a "Specific people" announcement. */
 export interface PersonOption {
@@ -64,6 +66,8 @@ export interface Audience {
   branchId: string | null;
   /** Keys of the chosen people when kind is "people". */
   people?: string[];
+  /** Hostel ids when kind is "boarders"; empty = every boarder. */
+  hostels?: string[];
 }
 
 export interface AnnouncementPayload {
@@ -145,6 +149,8 @@ export interface AnnouncementDetail extends AnnouncementPayload {
   id: string;
   /** The chosen people, when the audience is "people". */
   people?: PersonOption[];
+  /** The chosen hostels, when the audience is "boarders". */
+  hostels?: { id: string; name: string }[];
   status: AnnouncementStatus;
   audienceLabel: string;
   createdBy: string;

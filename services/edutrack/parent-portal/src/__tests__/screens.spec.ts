@@ -486,6 +486,15 @@ const DATA: Record<string, unknown> = {
   },
 };
 
+/** The session the API's refresh cookie stands for (null: signed out). */
+const session = vi.hoisted(() => ({ signedIn: null as Record<string, unknown> | null }));
+vi.mock('@/api/client', () => ({
+  refreshSession: async () => {
+    if (!session.signedIn) throw new Error('Your session has ended.');
+    return session.signedIn;
+  },
+}));
+
 vi.mock('@/api/helpers', () => ({
   cleanParams: (p: object) => p,
   getRequest: vi.fn<(url: string) => Promise<unknown>>(async (url: string) => {
@@ -575,28 +584,27 @@ describe('sign-in screens', () => {
 describe('Parent Portal screens', () => {
   beforeEach(() => {
     localStorage.clear();
-    sessionStorage.setItem(
-      'edutrack.parent-portal.session',
-      JSON.stringify({
-        token: 't',
-        user: {
-          id: 'u',
-          title: 'Mrs.',
-          firstName: 'Funke',
-          lastName: 'Adeyemi',
-          displayName: 'Funke Adeyemi',
-          email: 'funke.adeyemi@gmail.com',
-          phone: null,
-        },
-        school: { id: 's', name: 'Greenfield Academy', initials: 'GA' },
-      }),
-    );
+    // Signed in: the page-load refresh swaps the (pretend) refresh cookie for this session.
+    session.signedIn = {
+      accessToken: 't',
+      user: {
+        id: 'u',
+        title: 'Mrs.',
+        firstName: 'Funke',
+        lastName: 'Adeyemi',
+        displayName: 'Funke Adeyemi',
+        email: 'funke.adeyemi@gmail.com',
+        phone: null,
+      },
+      school: { id: 's', name: 'Greenfield Academy', initials: 'GA' },
+    };
     localStorage.setItem('edutrack.parent-portal.child', 'michael');
     setActivePinia(createPinia());
   });
   afterEach(() => {
     vi.resetModules();
     sessionStorage.clear();
+    session.signedIn = null;
   });
 
   it.each(SCREENS)('renders %s', async (path, text) => {

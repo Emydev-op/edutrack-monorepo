@@ -192,7 +192,11 @@ export class AuthService {
       ip: client.ip,
       userAgent: client.userAgent,
     });
-    const token = this.tokens.sign(this.claimsFor(user, session, access));
+    // `rememberMe` tells the portal whether to sign out when idle (nothing is kept in the browser).
+    const token = {
+      ...this.tokens.sign(this.claimsFor(user, session, access)),
+      rememberMe: session.rememberMe,
+    };
     await this.prisma.user.update({
       where: { id: user.id },
       data: { lastSignInAt: now, lastSeenAt: now },
@@ -257,7 +261,11 @@ export class AuthService {
         throw new AppException(HttpStatus.UNAUTHORIZED, error.message, error.code);
       throw error;
     }
-    const token = this.tokens.sign(this.claimsFor(user, session, access));
+    // `rememberMe` tells the portal whether to sign out when idle (nothing is kept in the browser).
+    const token = {
+      ...this.tokens.sign(this.claimsFor(user, session, access)),
+      rememberMe: session.rememberMe,
+    };
     return { body: signedInBody(user, access, token), session, refreshToken: next };
   }
 
@@ -314,7 +322,11 @@ export class AuthService {
     const session = await this.prisma.authSession.findUniqueOrThrow({
       where: { id: auth.sessionId },
     });
-    const token = this.tokens.sign(this.claimsFor(user, session, access));
+    // `rememberMe` tells the portal whether to sign out when idle (nothing is kept in the browser).
+    const token = {
+      ...this.tokens.sign(this.claimsFor(user, session, access)),
+      rememberMe: session.rememberMe,
+    };
     return signedInBody(user, access, token);
   }
 

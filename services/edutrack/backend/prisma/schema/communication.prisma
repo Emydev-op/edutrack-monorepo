@@ -74,6 +74,8 @@ enum AudienceKind {
   STAFF
   CLASSES
   PEOPLE
+  /// Boarders and their parents (at all hostels, or the hostels in audienceHostelIds).
+  BOARDERS
 
   @@map("audience_kind")
 }
@@ -204,31 +206,33 @@ model MessageTemplate {
 }
 
 model Announcement {
-  id               String             @id @default(uuid(7)) @db.Uuid
-  schoolId         String             @map("school_id") @db.Uuid
-  title            String
-  body             String
+  id                String             @id @default(uuid(7)) @db.Uuid
+  schoolId          String             @map("school_id") @db.Uuid
+  title             String
+  body              String
   /// Short version for SMS; required when SMS is chosen.
-  smsText          String             @default("") @map("sms_text")
-  audienceKind     AudienceKind       @map("audience_kind")
+  smsText           String             @default("") @map("sms_text")
+  audienceKind      AudienceKind       @map("audience_kind")
   /// Null = all branches.
-  audienceBranchId String?            @map("audience_branch_id") @db.Uuid
+  audienceBranchId  String?            @map("audience_branch_id") @db.Uuid
   /// Chosen people when the audience is PEOPLE: "g:<guardianId>", "s:<studentId>", "st:<staffId>".
-  audiencePeople   String[]           @default([]) @map("audience_people")
-  channels         Channel[]
-  status           AnnouncementStatus @default(DRAFT)
-  scheduledFor     DateTime?          @map("scheduled_for") @db.Timestamptz(3)
+  audiencePeople    String[]           @default([]) @map("audience_people")
+  /// The hostels when the audience is BOARDERS; empty = every boarder.
+  audienceHostelIds String[]           @default([]) @map("audience_hostel_ids") @db.Uuid
+  channels          Channel[]
+  status            AnnouncementStatus @default(DRAFT)
+  scheduledFor      DateTime?          @map("scheduled_for") @db.Timestamptz(3)
   /// Last day it shows in the portals.
-  expiresOn        DateTime?          @map("expires_on") @db.Date
-  createdById      String?            @map("created_by_id") @db.Uuid
-  sentAt           DateTime?          @map("sent_at") @db.Timestamptz(3)
-  withdrawnAt      DateTime?          @map("withdrawn_at") @db.Timestamptz(3)
-  withdrawReason   String?            @map("withdraw_reason")
+  expiresOn         DateTime?          @map("expires_on") @db.Date
+  createdById       String?            @map("created_by_id") @db.Uuid
+  sentAt            DateTime?          @map("sent_at") @db.Timestamptz(3)
+  withdrawnAt       DateTime?          @map("withdrawn_at") @db.Timestamptz(3)
+  withdrawReason    String?            @map("withdraw_reason")
   /// Filled when sent.
-  recipientCount   Int?               @map("recipient_count")
-  smsUnits         Int                @default(0) @map("sms_units")
-  createdAt        DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt        DateTime           @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  recipientCount    Int?               @map("recipient_count")
+  smsUnits          Int                @default(0) @map("sms_units")
+  createdAt         DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime           @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   school         School            @relation(fields: [schoolId], references: [id], onDelete: Restrict)
   audienceBranch Branch?           @relation(fields: [schoolId, audienceBranchId], references: [schoolId, id], onDelete: Restrict)

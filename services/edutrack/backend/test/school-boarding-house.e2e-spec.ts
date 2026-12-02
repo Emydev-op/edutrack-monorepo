@@ -147,6 +147,86 @@ describe('Boarding house management (e2e)', () => {
     expect(master.hostelIds).toEqual([hostelId]);
   });
 
+  it('sends announcements to boarders and their parents, at all or chosen hostels', async () => {
+    const C = '/api/v1/comms';
+    const { branchId } = await t.prisma.hostel.findUniqueOrThrow({ where: { id: hostelId } });
+    const empty = (
+      await admin.post(`${B}/hostels`).send({ branchId, name: 'Empty House', gender: 'Girls' })
+    ).body.data.id as string;
+    const options = (await admin.get(`${C}/options`)).body.data;
+    expect(options.hostels).toEqual(
+      expect.arrayContaining([
+        { id: hostelId, name: 'Test House', branchId, boarders: 1 },
+        { id: empty, name: 'Empty House', branchId, boarders: 0 },
+      ]),
+    );
+
+    // Emmanuel's hostel: Emmanuel and his parents.
+    const audience = { kind: 'boarders', hostels: [hostelId], branchId: null };
+    const preview = await admin
+      .post(`${C}/announcements/preview`)
+      .send({ audience, channels: ['In-app'], smsText: '' });
+    expect(preview.status).toBe(200);
+    expect(preview.body.data.label).toMatch(/^Boarders & parents · 1 hostel/);
+    const send = (title: string, a: object) =>
+      admin.post(`${C}/announcements`).send({
+        title,
+        body: 'Lights out is at 9:30pm from Monday.',
+        smsText: '',
+        audience: a,
+        channels: ['In-app'],
+        scheduledFor: null,
+        expiresOn: null,
+        action: 'send',
+      });
+    const sent = await send('Test House lights out', audience);
+    expect(sent.status).toBe(201);
+    expect(sent.body.data.audience).toMatchObject({ kind: 'boarders', hostels: [hostelId] });
+    expect(sent.body.data.hostels).toEqual([{ id: hostelId, name: 'Test House' }]);
+    // Emmanuel and at least one parent.
+    expect(sent.body.data.recipients).toBeGreaterThanOrEqual(2);
+    // A hostel nobody sleeps in has no one to send to.
+    expect((await send('Nobody here', { ...audience, hostels: [empty] })).status).toBe(422);
+    // One sent to another hostel (since emptied) isn't shown to Emmanuel's family.
+    await t.prisma.announcement.create({
+      data: {
+        schoolId,
+        title: 'Empty House lights out',
+        body: 'Lights out.',
+        channels: ['IN_APP'],
+        audienceKind: 'BOARDERS',
+        audienceHostelIds: [empty],
+        status: 'SENT',
+        sentAt: new Date(),
+      },
+    });
+    // Every boarder: for them too.
+    const all = await send('All boarders: visiting day', { kind: 'boarders', hostels: [] });
+    expect(all.status).toBe(201);
+    expect(all.body.data.audienceLabel).toMatch(/^Boarders & parents · All branches/);
+    // A hostel at another branch is refused when a branch is chosen.
+    const other = await t.prisma.branch.findFirst({ where: { schoolId, id: { not: branchId } } });
+    if (other)
+      expect(
+        (
+          await admin
+            .post(`${C}/announcements/preview`)
+            .send({ audience: { ...audience, branchId: other.id }, channels: ['In-app'] })
+        ).status,
+      ).toBe(422);
+
+    const feed = (await funke.get('/api/v1/parent/announcements')).body.data as {
+      title: string;
+      audience: string;
+    }[];
+    const titles = feed.map((a) => a.title);
+    expect(titles).toEqual(
+      expect.arrayContaining(['Test House lights out', 'All boarders: visiting day']),
+    );
+    expect(titles).not.toContain('Empty House lights out');
+    expect(feed.find((a) => a.title === 'Test House lights out')?.audience).toBe('Boarders');
+  });
+
   it('lets a parent approve a pickup person and ask for an exeat, which the house master approves', async () => {
     const added = await funke.post(`${P}/${emmanuel}/pickups`).send({
       name: 'Mr. Tunde Bakare',

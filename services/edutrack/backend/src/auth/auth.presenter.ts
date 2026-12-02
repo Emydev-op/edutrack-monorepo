@@ -152,7 +152,7 @@ export function platformUser(user: User, staff: PlatformStaffWithRole) {
 export function signedInBody(
   user: User,
   access: PortalAccess,
-  token: { accessToken: string; expiresIn: number },
+  token: { accessToken: string; expiresIn: number; rememberMe: boolean },
 ) {
   if (access.portal === 'PLATFORM') return { ...token, user: platformUser(user, access.staff) };
   if (access.portal !== 'SCHOOL_ADMIN') {

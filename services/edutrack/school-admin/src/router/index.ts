@@ -126,6 +126,11 @@ const router = createRouter({
 
 router.beforeEach(async (to) => {
   const auth = useAuthStore();
+  // The access token lives only in memory: after a reload, sign back in from the refresh cookie.
+  if (!auth.isAuthenticated) {
+    const { refreshSession } = await import('@/api/client');
+    await auth.restore(refreshSession);
+  }
   if (to.matched.some((r) => r.meta.requiresAuth) && !auth.isAuthenticated) {
     return {
       name: routesPath.auth.login.name,

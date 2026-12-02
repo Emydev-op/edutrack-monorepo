@@ -36,6 +36,16 @@ export class AudienceDto {
   @ArrayMaxSize(200)
   @IsString({ each: true })
   people?: string[];
+
+  @ApiPropertyOptional({
+    type: [String],
+    description: 'Hostel ids for boarders; empty: every boarder',
+  })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(100)
+  @IsString({ each: true })
+  hostels?: string[];
 }
 
 class ChannelsAndAudience {
