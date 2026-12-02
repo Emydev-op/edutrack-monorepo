@@ -23,9 +23,12 @@ import { LogSmsDriver, SMS_DRIVER } from './sms/sms-driver.js';
       provide: SMS_DRIVER,
       inject: [ConfigService],
       useFactory: (config: ConfigService<Env, true>) => {
-        if (config.get('NODE_ENV', { infer: true }) === NodeEnv.Production)
-          new Logger('SMS').warn('SMS_DRIVER=log in production: SMS are written to the log only');
-        return new LogSmsDriver();
+        const env = config.get('NODE_ENV', { infer: true });
+        if (env === NodeEnv.Production)
+          new Logger('SMS').warn(
+            'No SMS provider connected (SMS_DRIVER=log): SMS are skipped; resets go by email',
+          );
+        return new LogSmsDriver(env === NodeEnv.Development);
       },
     },
   ],

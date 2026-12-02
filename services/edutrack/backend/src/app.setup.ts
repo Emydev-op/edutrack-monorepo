@@ -2,7 +2,7 @@ import { type INestApplication, VersioningType } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import cookieParser from 'cookie-parser';
-import { json } from 'express';
+import { json, type NextFunction, type Request, type Response } from 'express';
 import helmet from 'helmet';
 import type { Env } from './config/env.validation.js';
 import { createValidationPipe } from './common/pipes/validation.pipe.js';
@@ -18,6 +18,9 @@ export function configureApp(app: INestApplication) {
   const express = app as NestExpressApplication;
   express.set('trust proxy', parseTrustProxy(config.get('TRUST_PROXY', { infer: true })));
   express.disable('x-powered-by');
+  // The large-body routes are all signed-in: refuse a body without a token before parsing it, so
+  // anonymous callers can't make the API read tens of megabytes. Auth still checks the token.
+  express.use(LARGE_BODY_ROUTES, signedInBodiesOnly);
   // Ticket attachments arrive as data URLs (up to 10 MB, about 13.4 MB of base64). Only that
   // route takes bodies this large; the parser below then skips the already-parsed body.
   express.use('/api/v1/platform/support/issues', json({ limit: '14mb' }));
@@ -44,6 +47,29 @@ export function configureApp(app: INestApplication) {
   app.enableVersioning({ type: VersioningType.URI, defaultVersion: '1' });
   app.useGlobalPipes(createValidationPipe());
   return app;
+}
+
+const LARGE_BODY_ROUTES = [
+  '/api/v1/platform/support/issues',
+  '/api/v1/school/profile',
+  '/api/v1/staff/:id/documents',
+  '/api/v1/corrections',
+  '/api/v1/uploads',
+  '/api/v1/imports',
+];
+
+function signedInBodiesOnly(req: Request, res: Response, next: NextFunction) {
+  const hasBody = !['GET', 'HEAD', 'OPTIONS', 'DELETE'].includes(req.method);
+  if (hasBody && !/^Bearer \S+/.test(req.headers.authorization ?? '')) {
+    req.resume(); // drain without parsing
+    res.status(401).json({
+      success: false,
+      message: 'Sign in to continue.',
+      error: { code: 'UNAUTHORIZED' },
+    });
+    return;
+  }
+  next();
 }
 
 /** `TRUST_PROXY`: `true`/`false`, a hop count, or Express's names/CIDRs (`loopback, 10.0.0.0/8`). */

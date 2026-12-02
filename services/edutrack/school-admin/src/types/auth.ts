@@ -39,6 +39,8 @@ export interface LoginPayload {
 
 export interface LoginResponse {
   accessToken: string;
+  /** "Keep me signed in": the session isn't ended when idle. */
+  rememberMe?: boolean;
   user: AuthUser;
   school: SchoolSummary;
 }

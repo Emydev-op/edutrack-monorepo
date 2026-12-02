@@ -29,6 +29,8 @@ export class FakeNotifications {
   readonly sent: SentMessage[] = [];
   /** Addresses the fake transport refuses (a provider error), to test failed deliveries. */
   readonly failFor = new Set<string>();
+  /** An SMS provider is connected (a test turns it off to check the not-connected path). */
+  smsAvailable = true;
 
   email<T extends TemplateName>(to: string, template: T, data: TemplateDataMap[T]) {
     if (this.failFor.has(to)) return Promise.reject(new Error('Provider unavailable'));

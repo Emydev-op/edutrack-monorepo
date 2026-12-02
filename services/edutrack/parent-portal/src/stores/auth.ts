@@ -2,42 +2,40 @@ import { defineStore } from 'pinia';
 import { computed, ref } from 'vue';
 
 import { queryClient } from '@/api/query-client';
-import type { AuthUser, SchoolSummary } from '@/types';
+import type { AuthUser, LoginResponse, SchoolSummary } from '@/types';
 
-const STORAGE_KEY = 'edutrack.parent-portal.session';
+/** Where earlier versions saved the session (with its access token); removed on load. */
+const LEGACY_KEY = 'edutrack.parent-portal.session';
+for (const storage of [sessionStorage, localStorage]) {
+  try {
+    storage.removeItem(LEGACY_KEY);
+  } catch {
+    // Storage blocked: nothing was saved there.
+  }
+}
 
-interface StoredSession {
+interface Session {
   token: string;
   user: AuthUser;
   school: SchoolSummary;
 }
 
-function readSession(): StoredSession | null {
-  for (const storage of [sessionStorage, localStorage]) {
-    try {
-      const raw = storage.getItem(STORAGE_KEY);
-      if (raw) return JSON.parse(raw) as StoredSession;
-    } catch {
-      storage.removeItem(STORAGE_KEY);
-    }
-  }
-  return null;
-}
-
 /**
- * The signed-in parent. "Remember this device" keeps the session in localStorage; otherwise it
- * lives in sessionStorage and ends with the browser tab. Their children come from
+ * The signed-in parent. Nothing is kept in browser storage: the access token lives only in memory,
+ * and the API keeps the session in an HttpOnly refresh cookie ("Remember this device" makes it last
+ * 30 days; otherwise it ends with the browser). `restore()` turns that cookie back into a session
+ * when the page loads. Their children come from
  * `GET /v1/parent/overview` (`useOverviewQuery`), not from here.
  */
 export const useAuthStore = defineStore('auth', () => {
-  const initial = readSession();
-  const token = ref<string | null>(initial?.token ?? null);
-  const user = ref<AuthUser | null>(initial?.user ?? null);
-  const school = ref<SchoolSummary | null>(initial?.school ?? null);
+  const token = ref<string | null>(null);
+  const user = ref<AuthUser | null>(null);
+  const school = ref<SchoolSummary | null>(null);
+  const rememberMe = ref(false);
 
   const isAuthenticated = computed(() => token.value !== null);
-  /** "Remember this device": the session is kept in localStorage and isn't signed out when idle. */
-  const remembered = () => !!localStorage.getItem(STORAGE_KEY);
+  /** "Remember this device" (the API says so at sign-in and refresh): not signed out when idle. */
+  const remembered = () => rememberMe.value;
   const fullName = computed(() =>
     user.value ? [user.value.title, user.value.displayName].filter(Boolean).join(' ') : '',
   );
@@ -47,34 +45,46 @@ export const useAuthStore = defineStore('auth', () => {
       : '',
   );
 
-  function setSession(session: StoredSession, remember: boolean) {
+  function setSession(session: Session, remember: boolean) {
     // Never show one parent's cached children, fees or results to the next person who signs in
     // on the same device (a session can also end by expiring, without the sign-out menu).
     queryClient.clear();
     token.value = session.token;
     user.value = session.user;
     school.value = session.school;
-    (remember ? localStorage : sessionStorage).setItem(STORAGE_KEY, JSON.stringify(session));
+    rememberMe.value = remember;
   }
 
-  /** A renewed session (token refresh): kept where it was stored, without clearing the cache. */
-  function refreshed(session: { accessToken: string; user: AuthUser; school: SchoolSummary }) {
+  /** A renewed session (token refresh), without clearing the cache. */
+  function refreshed(session: LoginResponse) {
     token.value = session.accessToken;
     user.value = session.user;
     school.value = session.school;
-    const storage = localStorage.getItem(STORAGE_KEY) ? localStorage : sessionStorage;
-    storage.setItem(
-      STORAGE_KEY,
-      JSON.stringify({ token: session.accessToken, user: session.user, school: session.school }),
-    );
+    if (typeof session.rememberMe === 'boolean') rememberMe.value = session.rememberMe;
+  }
+
+  let restoring: Promise<boolean> | null = null;
+  /**
+   * Signs back in from the HttpOnly refresh cookie when the page loads (once; later calls share the
+   * answer). Resolves to whether someone is signed in.
+   */
+  function restore(refresh: () => Promise<LoginResponse>): Promise<boolean> {
+    if (isAuthenticated.value) return Promise.resolve(true);
+    restoring ??= refresh()
+      .then((session) => {
+        refreshed(session);
+        return true;
+      })
+      .catch(() => false);
+    return restoring;
   }
 
   function clear() {
+    restoring = null;
     token.value = null;
     user.value = null;
     school.value = null;
-    localStorage.removeItem(STORAGE_KEY);
-    sessionStorage.removeItem(STORAGE_KEY);
+    rememberMe.value = false;
   }
 
   return {
@@ -87,6 +97,7 @@ export const useAuthStore = defineStore('auth', () => {
     initials,
     setSession,
     refreshed,
+    restore,
     clear,
   };
 });

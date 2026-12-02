@@ -15,6 +15,7 @@ export const AUDIENCE_KINDS = [
   'staff',
   'classes',
   'people',
+  'boarders',
 ] as const;
 export type AudienceKindLabel = (typeof AUDIENCE_KINDS)[number];
 
@@ -26,6 +27,16 @@ export interface Audience {
   branchId: string | null;
   /** Chosen people when kind is "people": "g:<guardianId>", "s:<studentId>", "st:<staffId>". */
   people: string[];
+  /** Hostel ids when kind is "boarders"; empty = every boarder. */
+  hostels: string[];
+}
+
+/** A hostel boarders' announcements can go to. */
+export interface HostelOption {
+  id: string;
+  name: string;
+  branchId: string;
+  boarders: number;
 }
 
 /** One person who can be picked for an announcement. */
@@ -38,6 +49,7 @@ export interface PersonOption {
 }
 
 const PERSON_KEY = /^(g|s|st):[0-9a-f-]{36}$/i;
+const UUID = /^[0-9a-f-]{36}$/i;
 const MAX_PEOPLE = 200;
 
 export interface ClassOption {
@@ -132,6 +144,40 @@ export class CommsAudienceService {
       }));
   }
 
+  /** Hostels with their boarders this session (placed in a room). */
+  async hostelOptions(): Promise<HostelOption[]> {
+    const sessionId = await this.sessionId();
+    const hostels = await this.db.hostel.findMany({
+      where: { archivedAt: null },
+      orderBy: { name: 'asc' },
+      select: {
+        id: true,
+        name: true,
+        branchId: true,
+        rooms: {
+          select: {
+            allocations: {
+              where: {
+                enrollment: {
+                  ...(sessionId && { sessionId }),
+                  status: 'ACTIVE',
+                  boarding: true,
+                },
+              },
+              select: { id: true },
+            },
+          },
+        },
+      },
+    });
+    return hostels.map((h) => ({
+      id: h.id,
+      name: h.name,
+      branchId: h.branchId,
+      boarders: h.rooms.reduce((n, r) => n + r.allocations.length, 0),
+    }));
+  }
+
   /** "Parents · All branches", "Parents & students · JSS 2B, JSS 2C · Lekki Campus". */
   async label(a: Audience) {
     const branch = a.branchId
@@ -162,7 +208,28 @@ export class CommsAudienceService {
     let classes: string[] = [];
     let armIds: string[] = [];
     let people: string[] = [];
-    if (kind === 'people') {
+    let hostels: string[] = [];
+    if (kind === 'boarders') {
+      hostels = [...new Set((input.hostels ?? []).filter((x) => typeof x === 'string'))];
+      if (hostels.length) {
+        const found = await this.db.hostel.findMany({
+          where: {
+            id: { in: hostels.filter((h) => UUID.test(h)) },
+            archivedAt: null,
+            ...(branchId && { branchId }),
+          },
+          select: { id: true },
+        });
+        if (found.length !== hostels.length)
+          throw invalid(
+            'audience.hostels',
+            branchId
+              ? 'Choose hostels at this branch, or All branches.'
+              : 'Some of the hostels chosen no longer exist.',
+          );
+      }
+      await this.requireSections(kind, []);
+    } else if (kind === 'people') {
       people = [...new Set((input.people ?? []).filter((x) => typeof x === 'string'))];
       if (!people.length) throw invalid('audience.people', 'Choose at least one person.');
       if (people.length > MAX_PEOPLE)
@@ -191,7 +258,7 @@ export class CommsAudienceService {
       );
     } else await this.requireSections(kind, []);
     return {
-      audience: { kind, classes, branchId: kind === 'people' ? null : branchId, people },
+      audience: { kind, classes, branchId: kind === 'people' ? null : branchId, people, hostels },
       armIds,
     };
   }
@@ -225,11 +292,13 @@ export class CommsAudienceService {
     if (a.kind === 'people')
       return { recipients: await this.peopleRecipients(a.people), noGuardian: 0 };
     const out: CommsRecipient[] = [];
-    const withParents = a.kind === 'everyone' || a.kind === 'parents' || a.kind === 'classes';
-    const withStudents = a.kind === 'everyone' || a.kind === 'students' || a.kind === 'classes';
+    const both = a.kind === 'everyone' || a.kind === 'classes' || a.kind === 'boarders';
+    const withParents = both || a.kind === 'parents';
+    const withStudents = both || a.kind === 'students';
     let noGuardian = 0;
     if (withParents || withStudents) {
-      const sessionId = a.kind === 'classes' ? await this.sessionId() : null;
+      const sessionId =
+        a.kind === 'classes' || a.kind === 'boarders' ? await this.sessionId() : null;
       const students = await this.db.student.findMany({
         where: {
           status: { in: ON_ROLL },
@@ -244,7 +313,22 @@ export class CommsAudienceService {
                   },
                 },
               }
-            : a.branchId && { branchId: a.branchId }),
+            : a.kind === 'boarders'
+              ? {
+                  // This session's boarders (at the chosen hostels: placed in one of their rooms).
+                  ...(a.branchId && { branchId: a.branchId }),
+                  enrollments: {
+                    some: {
+                      ...(sessionId && { sessionId }),
+                      status: 'ACTIVE',
+                      boarding: true,
+                      ...(a.hostels.length && {
+                        bedAllocation: { room: { hostelId: { in: a.hostels } } },
+                      }),
+                    },
+                  },
+                }
+              : a.branchId && { branchId: a.branchId }),
         },
         select: {
           id: true,
@@ -629,6 +713,10 @@ export function labelOf(a: Audience) {
       return 'All staff';
     case 'people':
       return a.people.length === 1 ? '1 person' : `${a.people.length} people`;
+    case 'boarders':
+      return !a.hostels.length
+        ? 'Boarders & parents'
+        : `Boarders & parents · ${a.hostels.length} hostel${a.hostels.length === 1 ? '' : 's'}`;
     default:
       return a.classes.length <= 3
         ? `Parents & students · ${a.classes.join(', ')}`

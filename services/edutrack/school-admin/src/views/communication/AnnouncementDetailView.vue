@@ -39,6 +39,9 @@ const details = computed(() => {
   if (!x) return [];
   return [
     { label: 'Audience', value: x.audienceLabel },
+    ...(x.hostels?.length
+      ? [{ label: 'Hostels', value: x.hostels.map((h) => h.name).join(', ') }]
+      : []),
     { label: 'Channels', value: x.channels.join(', ') || '—' },
     {
       label: x.status === 'Scheduled' ? 'Sends' : x.status === 'Draft' ? 'Not sent' : 'Sent',

@@ -1,11 +1,6 @@
-import { Controller, Get, Inject, VERSION_NEUTRAL } from '@nestjs/common';
+import { Controller, Get, Inject, Logger, VERSION_NEUTRAL } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import {
-  HealthCheck,
-  HealthCheckService,
-  HealthIndicatorService,
-  PrismaHealthIndicator,
-} from '@nestjs/terminus';
+import { HealthCheck, HealthCheckService, HealthIndicatorService } from '@nestjs/terminus';
 import type { Redis } from 'ioredis';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { Public } from '../auth/decorators/auth.decorators.js';
@@ -22,10 +17,11 @@ const PROBE_TIMEOUT_MS = 3_000;
 @RawResponse()
 @Controller({ path: 'health', version: VERSION_NEUTRAL })
 export class HealthController {
+  private readonly logger = new Logger(HealthController.name);
+
   constructor(
     private readonly health: HealthCheckService,
     private readonly indicator: HealthIndicatorService,
-    private readonly prismaIndicator: PrismaHealthIndicator,
     private readonly prisma: PrismaService,
     private readonly storage: StorageService,
     @Inject(REDIS_CLIENT) private readonly redis: Redis,
@@ -42,7 +38,7 @@ export class HealthController {
   @HealthCheck()
   check() {
     return this.health.check([
-      () => this.prismaIndicator.pingCheck('database', this.prisma, { timeout: PROBE_TIMEOUT_MS }),
+      () => this.ping('database', async () => void (await this.prisma.$queryRaw`SELECT 1`)),
       () => this.ping('redis', async () => void (await this.redis.ping())),
       () => this.ping('storage', () => this.storage.ping()),
     ]);
@@ -59,7 +55,9 @@ export class HealthController {
       ]);
       return indicator.up();
     } catch (error) {
-      return indicator.down({ message: error instanceof Error ? error.message : String(error) });
+      // The reason goes to the log; the public answer only says which service is down.
+      this.logger.warn({ msg: 'Health check failed', service: key, error: String(error) });
+      return indicator.down();
     }
   }
 }

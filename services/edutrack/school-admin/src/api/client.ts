@@ -16,21 +16,34 @@ import type { LoginResponse } from '@/types';
 
 import { isRealRoute } from './real-routes';
 
+let refreshing: Promise<LoginResponse> | null = null;
+/**
+ * Swaps the HttpOnly refresh cookie for a new access token (shared by every caller at once: the
+ * page-load restore and any requests whose token ran out).
+ */
+export function refreshSession(): Promise<LoginResponse> {
+  refreshing ??= (async () => {
+    const call = () => apiClient.post<LoginResponse>('/v1/auth/refresh', {});
+    try {
+      return (await call()).data;
+    } catch (error) {
+      // Another tab refreshed at the same moment; the browser already has the new cookie.
+      if (!isAxiosError(error) || error.response?.status !== 409) throw error;
+      return (await call()).data;
+    }
+  })().finally(() => {
+    refreshing = null;
+  });
+  return refreshing;
+}
+
 /** The one Axios instance School Admin uses. Services never call axios directly. */
 export const apiClient = createHttpClient({
   baseURL: env.apiUrl,
   getAccessToken: () => useAuthStore().token,
   // Access tokens last 15 minutes; the refresh cookie keeps the session going while it's in use.
   refreshAccessToken: async () => {
-    const call = () => apiClient.post<LoginResponse>('/v1/auth/refresh', {});
-    let session: LoginResponse;
-    try {
-      session = (await call()).data;
-    } catch (error) {
-      // Another tab refreshed at the same moment; the browser already has the new cookie.
-      if (!isAxiosError(error) || error.response?.status !== 409) throw error;
-      session = (await call()).data;
-    }
+    const session = await refreshSession();
     useAuthStore().refreshed(session);
     return session.accessToken;
   },
@@ -67,7 +80,9 @@ const network = axios.getAdapter(axios.defaults.adapter);
 if (env.useMocks) {
   // The client owns its adapter, so every module instance (including after hot reloads) uses it.
   apiClient.defaults.adapter = async (config) => (await loadMock()).mockAdapter(config);
-} else {
+} else if (!import.meta.env.PROD) {
+  // A production build always calls the real API: a call missing from real-routes.ts must fail
+  // loudly there, never show mock data.
   // Sections already on the backend call it; the rest stay on the mock until their phase is built
   // (see real-routes.ts). The mock knows people by its own tokens, so mock calls carry the token
   // of the mock account with the signed-in person's email.

@@ -35,6 +35,11 @@ const NEED: Record<NavRequirement, string> = {
 /** Sign-in and role checks, run before every navigation. */
 export async function accessGuard(to: RouteLocationNormalized): Promise<true | RouteLocationRaw> {
   const auth = useAuthStore();
+  // The access token lives only in memory: after a reload, sign back in from the refresh cookie.
+  if (!auth.isAuthenticated) {
+    const { refreshSession } = await import('@/api/client');
+    await auth.restore(refreshSession);
+  }
   if (to.matched.some((r) => r.meta.requiresAuth) && !auth.isAuthenticated)
     return {
       name: routesPath.auth.login.name,

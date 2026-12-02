@@ -41,7 +41,7 @@ const { data: existing, error: loadError } = useAnnouncementQuery(editId);
 const { data: options } = useCommsOptionsQuery();
 const save = useSaveAnnouncementMutation();
 
-const AUDIENCES: { value: AudienceKind; label: string; description: string }[] = [
+const ALL_AUDIENCES: { value: AudienceKind; label: string; description: string }[] = [
   { value: 'parents', label: 'Parents', description: 'Fee payers and guardians' },
   { value: 'everyone', label: 'Entire school', description: 'Parents, students and staff' },
   { value: 'students', label: 'Students', description: 'In the Student Portal only' },
@@ -57,7 +57,18 @@ const AUDIENCES: { value: AudienceKind; label: string; description: string }[] =
     label: 'Specific people',
     description: 'Parents, students or staff you pick by name',
   },
+  {
+    value: 'boarders',
+    label: 'Boarders',
+    description: 'Boarders and their parents, at all or some hostels',
+  },
 ];
+/** "Boarders" only where the school has hostels (or the announcement already uses it). */
+const AUDIENCES = computed(() =>
+  ALL_AUDIENCES.filter(
+    (a) => a.value !== 'boarders' || !!options.value?.hostels?.length || form.kind === 'boarders',
+  ),
+);
 const CHANNELS: { value: Channel; hint: string }[] = [
   { value: 'In-app', hint: 'Portals and the app. Free.' },
   { value: 'Email', hint: 'Free.' },
@@ -71,6 +82,7 @@ const blank = () => ({
   kind: 'parents' as AudienceKind,
   classes: [] as string[],
   people: [] as string[],
+  hostels: [] as string[],
   branchId: '',
   channels: ['In-app', 'Email'] as Channel[],
   when: 'now' as 'now' | 'later',
@@ -120,6 +132,7 @@ watch(
       kind: a.audience.kind,
       classes: [...a.audience.classes],
       people: [...(a.audience.people ?? [])],
+      hostels: [...(a.audience.hostels ?? [])],
       branchId: a.audience.branchId ?? '',
       channels: [...a.channels],
       when: a.status === 'Scheduled' ? 'later' : 'now',
@@ -162,6 +175,23 @@ watch(classGroups, (groups) => {
   if (kept.length !== form.classes.length) form.classes = kept;
 });
 
+/** Hostels in the chosen branch (all of them for All branches). */
+const hostelChoices = computed(() =>
+  (options.value?.hostels ?? []).filter((h) => !form.branchId || h.branchId === form.branchId),
+);
+// Hostels at another branch drop out of the selection.
+watch(hostelChoices, (list) => {
+  if (!options.value) return;
+  const ok = new Set(list.map((h) => h.id));
+  const kept = form.hostels.filter((h) => ok.has(h));
+  if (kept.length !== form.hostels.length) form.hostels = kept;
+});
+function toggleHostel(id: string) {
+  form.hostels = form.hostels.includes(id)
+    ? form.hostels.filter((h) => h !== id)
+    : [...form.hostels, id];
+}
+
 function toggleClass(label: string) {
   form.classes = form.classes.includes(label)
     ? form.classes.filter((c) => c !== label)
@@ -174,6 +204,9 @@ function toggleLevel(arms: { label: string }[]) {
     ? form.classes.filter((c) => !labels.includes(c))
     : [...new Set([...form.classes, ...labels])];
 }
+/** No SMS provider is connected yet (production until Termii is set up). */
+const smsOff = computed(() => options.value?.smsAvailable === false);
+
 function toggleChannel(ch: Channel) {
   form.channels = form.channels.includes(ch)
     ? form.channels.filter((c) => c !== ch)
@@ -200,6 +233,7 @@ const audience = computed(() => ({
   classes: form.kind === 'classes' ? form.classes : [],
   branchId: form.kind === 'people' ? null : form.branchId || null,
   people: form.kind === 'people' ? form.people : [],
+  hostels: form.kind === 'boarders' ? form.hostels : [],
 }));
 const previewInput = computed<PreviewInput | null>(() =>
   (form.kind === 'classes' && !form.classes.length) ||
@@ -471,6 +505,46 @@ const selectClass = 'h-9 w-full rounded-md border bg-card px-2.5 text-sm';
               </div>
             </FieldShell>
             <FieldShell
+              v-if="form.kind === 'boarders'"
+              id="an-hostels"
+              label="Hostels"
+              :hint="
+                form.hostels.length
+                  ? `${form.hostels.length} chosen in ${branchName}`
+                  : `None chosen: every boarder in ${branchName}`
+              "
+            >
+              <p v-if="!hostelChoices.length" class="text-sm text-muted-foreground">
+                No hostels in {{ branchName }}.
+              </p>
+              <div
+                v-else
+                id="an-hostels"
+                class="flex flex-wrap gap-1.5 rounded-md border p-3"
+                role="group"
+                aria-label="Hostels"
+              >
+                <label
+                  v-for="h in hostelChoices"
+                  :key="h.id"
+                  :class="
+                    cn(
+                      'flex cursor-pointer items-center gap-1.5 rounded-md border px-2 py-1 text-xs',
+                      form.hostels.includes(h.id) ? 'border-primary bg-brand-subtle' : 'bg-card',
+                    )
+                  "
+                >
+                  <input
+                    type="checkbox"
+                    class="accent-primary"
+                    :checked="form.hostels.includes(h.id)"
+                    @change="toggleHostel(h.id)"
+                  />
+                  {{ h.name }} <span class="text-faint">{{ h.boarders }}</span>
+                </label>
+              </div>
+            </FieldShell>
+            <FieldShell
               v-if="form.kind === 'classes'"
               id="an-classes"
               label="Classes"
@@ -543,12 +617,19 @@ const selectClass = 'h-9 w-full rounded-md border bg-card px-2.5 text-sm';
                     type="checkbox"
                     class="accent-primary"
                     :checked="form.channels.includes(ch.value)"
+                    :disabled="ch.value === 'SMS' && smsOff && !form.channels.includes('SMS')"
                     @change="toggleChannel(ch.value)"
                   />
                   {{ ch.value }}
                 </span>
                 <span class="text-xs text-muted-foreground">
-                  {{ pv ? `Reaches ${fmtCount(pv.reach[ch.value])}` : ch.hint }}
+                  {{
+                    ch.value === 'SMS' && smsOff
+                      ? 'Not connected yet'
+                      : pv
+                        ? `Reaches ${fmtCount(pv.reach[ch.value])}`
+                        : ch.hint
+                  }}
                 </span>
               </label>
             </div>

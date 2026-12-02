@@ -162,7 +162,15 @@ const router = createRouter({
   routes,
 });
 
-router.beforeEach((to) => accessRule(to, useAuthStore().isAuthenticated));
+router.beforeEach(async (to) => {
+  const auth = useAuthStore();
+  // The access token lives only in memory: after a reload, sign back in from the refresh cookie.
+  if (!auth.isAuthenticated) {
+    const { refreshSession } = await import('@/api/client');
+    await auth.restore(refreshSession);
+  }
+  return accessRule(to, auth.isAuthenticated);
+});
 
 router.afterEach((to) => {
   document.title = to.meta.title ? `${to.meta.title} · Parent Portal` : 'EduTrack · Parent Portal';

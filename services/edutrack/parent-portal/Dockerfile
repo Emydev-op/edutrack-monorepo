@@ -7,7 +7,7 @@
 # Build from the repo root:
 #   docker build -f services/edutrack/parent-portal/Dockerfile -t edutrack/parent-portal .
 
-FROM node:25-alpine AS build
+FROM node:24-alpine AS build
 WORKDIR /repo
 COPY . .
 RUN npm ci

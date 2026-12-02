@@ -264,6 +264,14 @@ function productionProblems(env: Env): string[] {
     problems.push('COOKIE_SECURE: must not be false in production (refresh cookies need HTTPS)');
   if (env.APP_BASE_DOMAIN === 'localhost')
     problems.push('APP_BASE_DOMAIN: set the real base domain (e.g. edutrack.ng)');
+  if (env.TRUST_PROXY === 'loopback')
+    problems.push(
+      'TRUST_PROXY: set the load balancer and gateway hops (e.g. 2) or their ranges; otherwise every user shares one IP for sign-in limits',
+    );
+  if (/^(localhost|127\.0\.0\.1)$/.test(env.SMTP_HOST))
+    problems.push(
+      'SMTP_HOST: points at localhost; invitations and password resets would not arrive',
+    );
   for (const key of [
     'PLATFORM_PORTAL_URL',
     'SCHOOL_ADMIN_PORTAL_URL',

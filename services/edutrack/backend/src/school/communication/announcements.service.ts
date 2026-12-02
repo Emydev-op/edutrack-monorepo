@@ -109,9 +109,10 @@ export class AnnouncementsService {
   }
 
   async options() {
-    const [branches, classes] = await Promise.all([
+    const [branches, classes, hostels] = await Promise.all([
       this.audiences.branches(),
       this.audiences.classOptions(),
+      this.audiences.hostelOptions(),
     ]);
     return {
       branches,
@@ -121,6 +122,9 @@ export class AnnouncementsService {
         branchId,
         students,
       })),
+      hostels,
+      /** False until an SMS provider is connected: the SMS channel can't be chosen. */
+      smsAvailable: this.dispatch.smsAvailable,
       events: EVENTS.map((e) => ({ key: e.key, label: e.label })),
     };
   }
@@ -142,6 +146,7 @@ export class AnnouncementsService {
       ].sort(),
       branchId: a.audienceBranchId,
       people: a.audiencePeople,
+      hostels: a.audienceHostelIds,
     };
   }
 
@@ -259,6 +264,13 @@ export class AnnouncementsService {
       smsText: a.smsText,
       audience: this.audienceOf(a),
       people: a.audiencePeople.length ? await this.audiences.describe(a.audiencePeople) : [],
+      hostels: a.audienceHostelIds.length
+        ? await this.db.hostel.findMany({
+            where: { id: { in: a.audienceHostelIds } },
+            orderBy: { name: 'asc' },
+            select: { id: true, name: true },
+          })
+        : [],
       channels,
       scheduledFor: a.scheduledFor ? localStamp(a.scheduledFor) : null,
       expiresOn: a.expiresOn ? a.expiresOn.toISOString().slice(0, 10) : null,
@@ -416,6 +428,8 @@ export class AnnouncementsService {
         'You can send announcements to classes only. Ask an admin with school-wide messaging to send this.',
       );
     const smsText = (dto.smsText ?? '').trim();
+    if (channels.includes('SMS') && !this.dispatch.smsAvailable)
+      throw fail('channels', 'SMS isn’t connected yet. Send it by in-app and email for now.');
     if (channels.includes('SMS')) {
       if (final && !smsText) throw fail('smsText', 'Write the SMS version of the message.');
       if (smsLength(smsSafe(smsText)).pages > MAX_SMS_PAGES)
@@ -510,6 +524,7 @@ export class AnnouncementsService {
           audienceKind: kindToDb(v.audience.kind),
           audienceBranchId: v.audience.branchId,
           audiencePeople: v.audience.people,
+          audienceHostelIds: v.audience.hostels,
           expiresOn: v.expiresOn ? new Date(`${v.expiresOn}T00:00:00.000Z`) : null,
           status: v.action === 'draft' ? 'DRAFT' : v.action === 'schedule' ? 'SCHEDULED' : a.status,
           scheduledFor: v.action === 'schedule' ? v.scheduledFor : null,
@@ -726,6 +741,7 @@ export class AnnouncementsService {
           audienceKind: src.audienceKind,
           audienceBranchId: src.audienceBranchId,
           audiencePeople: src.audiencePeople,
+          audienceHostelIds: src.audienceHostelIds,
           channels: src.channels,
           expiresOn: keepExpiry ? src.expiresOn : null,
           createdById: auth.userId,

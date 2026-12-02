@@ -1,6 +1,8 @@
 import { InjectQueue } from '@nestjs/bullmq';
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import type { JobsOptions, Queue } from 'bullmq';
+import { NodeEnv, type Env } from '../config/env.validation.js';
 import type { TemplateDataMap, TemplateName } from './templates/templates.js';
 
 export const NOTIFICATIONS_QUEUE = 'notifications';
@@ -38,7 +40,22 @@ const JOB_OPTIONS: JobsOptions = {
  */
 @Injectable()
 export class NotificationsService {
-  constructor(@InjectQueue(NOTIFICATIONS_QUEUE) private readonly queue: Queue<NotificationJob>) {}
+  private readonly logger = new Logger(NotificationsService.name);
+  /**
+   * Whether SMS really goes out. In production the only driver so far (`log`) sends nothing, so
+   * SMS is skipped (never logged with its links) and screens offer email instead, until an SMS
+   * provider is connected.
+   */
+  readonly smsAvailable: boolean;
+
+  constructor(
+    @InjectQueue(NOTIFICATIONS_QUEUE) private readonly queue: Queue<NotificationJob>,
+    config: ConfigService<Env, true>,
+  ) {
+    this.smsAvailable =
+      config.get('NODE_ENV', { infer: true }) !== NodeEnv.Production ||
+      config.get('SMS_DRIVER', { infer: true }) !== 'log';
+  }
 
   async email<T extends TemplateName>(to: string, template: T, data: TemplateDataMap[T]) {
     await this.queue.add(
@@ -54,6 +71,10 @@ export class NotificationsService {
     data: TemplateDataMap[T],
     options: SmsOptions = {},
   ) {
+    if (!this.smsAvailable) {
+      this.logger.warn({ msg: 'SMS skipped: no SMS provider connected', template });
+      return;
+    }
     await this.queue.add(
       `sms:${template}`,
       {

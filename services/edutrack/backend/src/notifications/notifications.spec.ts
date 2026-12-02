@@ -121,6 +121,8 @@ describe('environment', () => {
     TEACHER_PORTAL_URL_TEMPLATE: 'https://{slug}.edutrack.ng/teacher',
     PARENT_PORTAL_URL_TEMPLATE: 'https://{slug}.edutrack.ng/parent',
     STUDENT_PORTAL_URL_TEMPLATE: 'https://{slug}.edutrack.ng/student',
+    TRUST_PROXY: '2',
+    SMTP_HOST: 'smtp.example.com',
   };
 
   it('has safe development defaults', () => {
