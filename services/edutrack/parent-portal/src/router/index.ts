@@ -169,6 +169,23 @@ router.beforeEach(async (to) => {
     const { refreshSession } = await import('@/api/client');
     await auth.restore(refreshSession);
   }
+  // A link for someone else (an accepted invitation on a shared phone) signs the current parent
+  // out first, instead of sending them home as the wrong person.
+  const email = typeof to.query.email === 'string' ? to.query.email.trim().toLowerCase() : '';
+  if (
+    to.name === routesPath.auth.login.name &&
+    auth.isAuthenticated &&
+    email &&
+    email !== auth.user?.email.toLowerCase()
+  ) {
+    try {
+      await (await import('@/api/helpers')).postRequest('/v1/auth/logout');
+    } catch {
+      // Ends locally.
+    }
+    auth.clear();
+    (await import('@/api/query-client')).queryClient.clear();
+  }
   return accessRule(to, auth.isAuthenticated);
 });
 

@@ -54,8 +54,21 @@ router.beforeEach(async (to) => {
   }
   // Invitations and reset links can be opened while signed in (e.g. on a shared machine);
   // only the sign-in page sends signed-in users back to work.
-  if (to.name === routesPath.auth.login.name && auth.isAuthenticated)
-    return { name: routesPath.dashboard.name };
+  if (to.name === routesPath.auth.login.name && auth.isAuthenticated) {
+    // A link for someone else (an accepted invitation, a reset) signs the current user out first.
+    const email = typeof to.query.email === 'string' ? to.query.email.trim().toLowerCase() : '';
+    if (!email || email === auth.user?.email.toLowerCase())
+      return { name: routesPath.dashboard.name };
+    try {
+      await (await import('@/api/helpers')).postRequest('/v1/auth/logout', { allDevices: false });
+    } catch {
+      // Ends locally.
+    }
+    auth.clear();
+    // A fresh page load, so nothing cached for the previous user is shown to the next one.
+    window.location.assign(router.resolve(to).href);
+    return false;
+  }
 });
 
 router.afterEach((to) => {

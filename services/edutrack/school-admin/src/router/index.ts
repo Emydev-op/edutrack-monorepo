@@ -139,8 +139,21 @@ router.beforeEach(async (to) => {
   }
   // Invitations and reset links can be opened while signed in (e.g. on a shared machine);
   // only the sign-in page sends signed-in users back to work.
-  if (to.name === routesPath.auth.login.name && auth.isAuthenticated)
-    return { name: routesPath.dashboard.name };
+  if (to.name === routesPath.auth.login.name && auth.isAuthenticated) {
+    // Opened for someone else (after accepting an invitation or resetting a password on a shared
+    // computer): end the current session instead of carrying on as the previous person.
+    const email = typeof to.query.email === 'string' ? to.query.email.trim().toLowerCase() : '';
+    if (!email || email === auth.user?.email.toLowerCase())
+      return { name: routesPath.dashboard.name };
+    try {
+      await (await import('@/api/helpers')).postRequest('/v1/auth/logout', { allDevices: false });
+    } catch {
+      // The session ends locally even if the server can't be reached.
+    }
+    auth.clear();
+    queryClient.clear();
+    return true;
+  }
   // A new school finishes its foundation in the Setup Center first (cached per school; setup
   // changes invalidate `queryKeys.setup.all`, so the guard sees them on the next navigation).
   if (auth.isAuthenticated)
