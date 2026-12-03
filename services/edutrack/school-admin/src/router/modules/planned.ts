@@ -1,6 +1,6 @@
 import type { RouteRecordRaw } from 'vue-router';
 
-import { navigation } from '@/config/navigation';
+import { navigation, unbuiltNavigation } from '@/config/navigation';
 
 import { routesPath } from '../routes-path';
 
@@ -58,7 +58,7 @@ function pathsByName(node: unknown, out = new Map<string, string>()) {
 const PATHS = pathsByName(routesPath);
 
 /** Placeholder routes for sidebar screens that later phases of the conversion will build. */
-export const plannedRoutes: RouteRecordRaw[] = navigation
+export const plannedRoutes: RouteRecordRaw[] = [...navigation, ...unbuiltNavigation]
   .flatMap((group) =>
     group.items
       .filter((i) => !BUILT.has(i.route))

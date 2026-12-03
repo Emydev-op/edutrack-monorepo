@@ -112,7 +112,7 @@ function feeNotices(ctx: FinCtx, term: TermRef): FinanceNotice[] {
         description: 'Invoices can only be created from a published fee structure.',
         action: {
           label: 'Open structure',
-          to: { name: r.fees.name, query: { tab: 'structures', term: term.id, branch: b.id } },
+          to: { name: r.feeStructure.name, query: { term: term.id, branch: b.id } },
         },
       });
   }
@@ -128,8 +128,8 @@ function feeNotices(ctx: FinCtx, term: TermRef): FinanceNotice[] {
         action: {
           label: 'Open structure',
           to: {
-            name: r.fees.name,
-            query: { tab: 'structures', term: next.id, branch: missing[0]!.id },
+            name: r.feeStructure.name,
+            query: { term: next.id, branch: missing[0]!.id },
           },
         },
       });

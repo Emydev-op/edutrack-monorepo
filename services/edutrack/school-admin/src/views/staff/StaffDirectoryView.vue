@@ -67,7 +67,13 @@ const filtered = computed(
     status.value !== 'Active' ||
     !!debounced.value,
 );
-const isNewSchool = computed(() => !!data.value && data.value.total <= 1 && !filtered.value);
+/** No staff yet, or only the signed-in admin's own record. */
+const isNewSchool = computed(
+  () =>
+    !!data.value &&
+    !filtered.value &&
+    (data.value.total === 0 || (data.value.total === 1 && !!rows.value[0]?.isYou)),
+);
 
 /** Links keep `?from=setup` so the Setup Center step can bring the admin back. */
 const fromSetup = computed(() => (route.query.from === 'setup' ? { from: 'setup' } : {}));

@@ -20,6 +20,7 @@ import {
   useSetupQuery,
 } from '@/api/services/setup';
 import { useCan } from '@/composables/useCan';
+import { FOUNDATION_ROUTES } from '@/router/guards/foundation';
 import { routesPath } from '@/router/routes-path';
 import { useAuthStore } from '@/stores/auth';
 import type { SetupGroup, SetupStep } from '@/types';
@@ -68,8 +69,22 @@ const groups = computed(() => {
   ];
 });
 
-/** The first step not done, in the Setup Center's order: where a new school goes next. */
-const next = computed(() => setup.value?.steps.find((s) => !s.done) ?? null);
+/**
+ * Until the foundation is done, only its steps (and screens it opens) can be reached: the others
+ * would bounce straight back here, so they wait.
+ */
+const locked = (s: SetupStep) =>
+  foundation.value.length > 0 &&
+  !foundation.value.some((f) => f.id === s.id) &&
+  !FOUNDATION_ROUTES.has(String(router.resolve(s.to).name));
+
+/** Where a new school goes next: the foundation first, then the first open step in order. */
+const next = computed(
+  () =>
+    foundation.value.find((s) => !s.done) ??
+    setup.value?.steps.find((s) => !s.done && !locked(s)) ??
+    null,
+);
 const lastDone = computed(
   () => [...(setup.value?.steps ?? [])].reverse().find((s) => s.done) ?? null,
 );
@@ -252,7 +267,10 @@ async function finishSetup() {
                 >{{ s.name }} <StatusBadge v-bind="badge(s)"
               /></span>
               <span class="text-xs text-muted-foreground text-pretty">{{ s.description }}</span>
-              <span v-if="s.prerequisite && !s.done" class="text-xs text-faint">{{
+              <span v-if="locked(s) && !s.done" class="text-xs text-faint"
+                >Opens once the Get started steps are done</span
+              >
+              <span v-else-if="s.prerequisite && !s.done" class="text-xs text-faint">{{
                 s.prerequisite
               }}</span>
             </div>
@@ -265,7 +283,15 @@ async function finishSetup() {
                 @click="markDone(s)"
                 >Mark done</Button
               >
-              <Button as-child variant="outline" size="sm" class="text-primary"
+              <Button
+                v-if="locked(s)"
+                variant="outline"
+                size="sm"
+                disabled
+                title="Opens once the Get started steps are done"
+                >{{ actionLabel(s) }}</Button
+              >
+              <Button v-else as-child variant="outline" size="sm" class="text-primary"
                 ><RouterLink :to="s.to">{{ actionLabel(s) }}</RouterLink></Button
               >
             </div>
