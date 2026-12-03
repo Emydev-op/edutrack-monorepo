@@ -666,7 +666,8 @@ export class SessionsService {
       this.db.enrollment.count({ where: { sessionId: id, status: 'ACTIVE', armId: null } }),
       promotionProgress(this.db, id),
     ]);
-    const unapproved = sheets.filter((x) => x.status !== 'APPROVED').length;
+    // Publishing moves an approved sheet on to PUBLISHED: both count as approved.
+    const unapproved = sheets.filter((x) => !['APPROVED', 'PUBLISHED'].includes(x.status)).length;
     const published_ = new Set(published.map((p) => `${p.termId}:${p.armId}`));
     const toPublish = new Set(sheets.map((x) => `${x.termId}:${x.armId}`));
     const unpublished = [...toPublish].filter((k) => !published_.has(k)).length;
