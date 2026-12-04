@@ -1265,6 +1265,28 @@ describe('A school year, from provisioning into the next session (e2e)', () => {
     );
 
     it(
+      `starts ${NEXT.name} with last year's curriculum, grading and teachers`,
+      async () => {
+        at(NEXT.firstDay);
+        for (const c of s.classes) {
+          // Each teacher has the same score sheets in the new First Term, set up as last year.
+          const teacher = await as(c.teacher.person);
+          const mine = await ok(teacher.get('/api/v1/results'));
+          expect(mine.termId, `${c.armName}: the new First Term`).toBe(s.nextTermIds[0]);
+          const sheets = (mine.sheets as Json[]).filter((x) => x.arm === c.armName);
+          expect(
+            sheets.map((x) => x.subject as string).sort((a, b) => a.localeCompare(b)),
+            `${c.armName}: sheets carried over`,
+          ).toEqual([...SUBJECTS[SECTION_CODE[c.plan.section]!]!].sort());
+          const sheet = await ok(teacher.get(`/api/v1/results/${sheets[0]!.id}`));
+          // The scheme came across too: CA 1, CA 2 and the exam, or one rating in Nursery.
+          expect(sheet.components, `${c.armName}: assessment`).toHaveLength(isNursery(c) ? 1 : 3);
+        }
+      },
+      STEP,
+    );
+
+    it(
       `opens ${NEXT.name}: new classes, leavers read-only, last year's reports, the first register`,
       async () => {
         at(NEXT.firstDay);
@@ -1342,11 +1364,21 @@ describe('A school year, from provisioning into the next session (e2e)', () => {
             pool.find((c) => c.branchId === a.branchId && ![...arms.keys()].includes(c.armId)) ??
             pool.find((c) => c.branchId === a.branchId)!;
           pool.splice(pool.indexOf(teacherOf), 1);
-          await ok(
-            api
-              .put(`${A}/classes/arms/${armId}`)
-              .send({ classTeacherId: teacherOf.teacher.staffId }),
-          );
+          if (same) {
+            // Class teachers carry over with the session: the same arm keeps its teacher.
+            const arm = await ok(api.get(`${A}/classes/${armId}`));
+            expect(arm.arm.classTeacherId).toBe(same.teacher.staffId);
+          } else {
+            // Moving a teacher to another class: free their old class first.
+            await ok(
+              api.put(`${A}/classes/arms/${teacherOf.armId}`).send({ classTeacherId: null }),
+            );
+            await ok(
+              api
+                .put(`${A}/classes/arms/${armId}`)
+                .send({ classTeacherId: teacherOf.teacher.staffId }),
+            );
+          }
           const teacher = await as(teacherOf.teacher.person);
           const day = await ok(teacher.get(`/api/v1/class-teacher/register?date=${today()}`));
           expect(day.lock ?? null).toBeNull();

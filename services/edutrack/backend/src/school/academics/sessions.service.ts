@@ -27,6 +27,7 @@ import {
 } from './academic-format.js';
 import { ACADEMIC_STEP, AcademicStructureService } from './academic-structure.service.js';
 import type { NewSessionDto, TermInputDto } from './dto/academics.dto.js';
+import { copySessionSetup, type SessionCopyResult } from './session-copy.js';
 
 const SESSION_NOT_FOUND = 'Session not found';
 
@@ -355,6 +356,7 @@ export class SessionsService {
           copiedFromId: from && copy.length ? from.id : null,
         },
       });
+      let firstTermId: string | null = null;
       for (const [i, t] of terms.entries()) {
         const term = await tx.term.create({
           data: {
@@ -367,6 +369,7 @@ export class SessionsService {
             status: first && i === 0 ? 'ACTIVE' : 'UPCOMING',
           },
         });
+        firstTermId ??= term.id;
         // The calendar pattern: the same term's events, shifted by the difference in start dates.
         const src = from && copy.includes('calendar') ? from.terms[i] : undefined;
         if (!src) continue;
@@ -391,6 +394,17 @@ export class SessionsService {
             })),
           });
       }
+      const copied: SessionCopyResult | null =
+        from && copy.length && firstTermId
+          ? await copySessionSetup(tx, {
+              schoolId,
+              fromSessionId: from.id,
+              toSessionId: session.id,
+              firstTermId,
+              startsOn: fromIso(p.start),
+              areas: copy as CopyArea[],
+            })
+          : null;
       await this.setupState.confirm(ACADEMIC_STEP.session, tx);
       await this.audit.record(
         {
@@ -399,7 +413,15 @@ export class SessionsService {
           entity: 'AcademicSession',
           entityId: session.id,
           summary: `Session ${name} created`,
-          detail: `${SESSION_STATUS[status]} · ${plural(names.length, 'term')}`,
+          detail: [
+            SESSION_STATUS[status],
+            plural(names.length, 'term'),
+            ...(copied
+              ? [
+                  `copied from ${from!.name}: ${plural(copied.curriculum, 'curriculum entry', 'curriculum entries')}, ${plural(copied.schemes, 'grading scheme')}, ${plural(copied.assignments, 'teacher assignment')}, ${plural(copied.classTeachers, 'class teacher')}, ${plural(copied.timetables, 'timetable')}`,
+                ]
+              : []),
+          ].join(' · '),
         },
         asTx(tx),
       );
