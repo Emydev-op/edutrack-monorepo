@@ -3,7 +3,11 @@ import { Reflector } from '@nestjs/core';
 import { RequestContext, type RequestContextState } from '../../common/context/request-context.js';
 import { AppException } from '../../common/errors/app.exception.js';
 import type { PrismaService } from '../../prisma/prisma.service.js';
-import { PlatformOnly, RequirePermission } from '../decorators/auth.decorators.js';
+import {
+  PlatformOnly,
+  RequireAnyPermission,
+  RequirePermission,
+} from '../decorators/auth.decorators.js';
 import { PermissionGuard } from './permission.guard.js';
 
 @Controller()
@@ -11,6 +15,7 @@ class Routes {
   @Get() open() {}
   @RequirePermission('students.view') students() {}
   @RequirePermission('students.view', 'settings.users') studentsAndUsers() {}
+  @RequireAnyPermission('finance.invoice', 'finance.payment') accounts() {}
   @PlatformOnly('Schools.View') schools() {}
   @PlatformOnly() anyStaff() {}
 }
@@ -73,6 +78,14 @@ describe('PermissionGuard', () => {
     const guard = guardWith({ roles: [{ students: ['view'] }, { settings: ['users'] }] });
     expect(await codeOf(check(guard, school, 'students'))).toBe('allowed');
     expect(await codeOf(check(guard, school, 'studentsAndUsers'))).toBe('allowed');
+  });
+
+  it('allows an any-of route with either permission, and refuses one with neither', async () => {
+    for (const roles of [[{ finance: ['invoice'] }], [{ finance: ['payment'] }]])
+      expect(await codeOf(check(guardWith({ roles }), school, 'accounts'))).toBe('allowed');
+    expect(
+      await codeOf(check(guardWith({ roles: [{ finance: ['view'] }] }), school, 'accounts')),
+    ).toBe('FORBIDDEN');
   });
 
   it('refuses a missing permission, a missing membership, and platform sessions', async () => {

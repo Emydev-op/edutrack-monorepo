@@ -315,7 +315,7 @@ describe('A school year, from provisioning into the next session (e2e)', () => {
     if (cached && cached.at === t.clock.nowMs()) return cached.api;
     let res = await login(t, p.id, p.password, { portal: p.portal, host: p.host });
     if (res.status === 403 && res.body.error?.code === 'PASSWORD_EXPIRED') {
-      const next = `Rehearsal-${++rotations}-${suffix}!A`;
+      const next = `Rehearsal-${++rotations}-${suffix}!A1`;
       let r = t.http().post('/api/v1/auth/password/expired').set('X-Forwarded-For', nextIp());
       if (p.host) r = r.set('Host', p.host);
       res = await r.send({ portal: p.portal, email: p.id, current: p.password, next });
@@ -392,7 +392,7 @@ describe('A school year, from provisioning into the next session (e2e)', () => {
       host: school.subdomain,
       adminEmail,
       inviteLink: inviteTo(adminEmail),
-      admin: { id: adminEmail, password: `Admin-${plan.key}-${suffix}!A`, portal: 'school_admin' },
+      admin: { id: adminEmail, password: `Admin-${plan.key}-${suffix}!A1`, portal: 'school_admin' },
       bursar: { id: '', password: '', portal: 'school_admin' },
       principal: { id: '', password: '', portal: 'school_admin' },
       branches: {},
@@ -447,7 +447,7 @@ describe('A school year, from provisioning into the next session (e2e)', () => {
       }),
     );
     expect(staff.account).toBe('Invited');
-    const password = `Staff-${o.key}-${s.plan.key}-${suffix}!A`;
+    const password = `Staff-${o.key}-${s.plan.key}-${suffix}!A1`;
     await accept(inviteTo(email), o.first, s.plan.key.toUpperCase(), password);
     return { staffId: staff.id as string, email, password };
   }
@@ -808,7 +808,7 @@ describe('A school year, from provisioning into the next session (e2e)', () => {
             expect(admitted.invited).toBe(false);
             const parent: Person = {
               id: email,
-              password: `Parent-${k.first}-${suffix}!A`,
+              password: `Parent-${k.first}-${suffix}!A1`,
               portal: 'parent',
               host: s.host,
             };
@@ -1433,7 +1433,7 @@ describe('A school year, from provisioning into the next session (e2e)', () => {
             .post(`/api/v1/platform/groups/${group.id}/staff`)
             .send({ name: 'Chief Tunde Bello', email: owner, role: 'Group owner' }),
         );
-        const password = `Owner-${suffix}!A`;
+        const password = `Owner-${suffix}!A1`;
         await accept(inviteTo(owner), 'Tunde', 'Bello', password);
         const signedIn = await login(t, owner, password);
         expect(signedIn.status).toBe(200);

@@ -48,7 +48,9 @@ export class PermissionGuard implements CanActivate {
           membership.roles.filter((r) => !r.role.archivedAt).map((r) => r.role.permissions),
         ),
       );
-      if (!school.every((p) => granted.has(p))) throw AppException.forbidden();
+      // Each entry is needed; an "a|b" entry (RequireAnyPermission) is met by either.
+      if (!school.every((p) => p.split('|').some((x) => granted.has(x))))
+        throw AppException.forbidden();
     }
 
     if (platform) {

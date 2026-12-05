@@ -180,12 +180,17 @@ const rowKey = (row: LedgerRow) => row.id;
           : undefined
       "
     >
-      <template v-if="can('finance.payment')" #actions>
+      <template v-if="can('finance.payment') || can('finance.invoice')" #actions>
         <Button variant="outline" @click="drawer = true"><PencilIcon class="size-4" /> Edit</Button>
-        <Button v-if="data.status === 'Active'" variant="outline" @click="moving = true"
+        <Button
+          v-if="data.status === 'Active' && can('finance.payment')"
+          variant="outline"
+          @click="moving = true"
           ><ArrowLeftRightIcon class="size-4" /> Move money</Button
         >
-        <Button v-if="isBank && data.status === 'Active'" @click="uploadOpen = !uploadOpen"
+        <Button
+          v-if="isBank && data.status === 'Active' && can('finance.payment')"
+          @click="uploadOpen = !uploadOpen"
           ><FileUpIcon class="size-4" /> Upload statement</Button
         >
       </template>
