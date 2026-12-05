@@ -581,10 +581,10 @@ describe('Finance (e2e)', () => {
     });
 
     it('needs the finance permissions', async () => {
-      // The Principal can look, but not record payments.
+      // The Principal (also a School Admin) can look and set fees, but not record payments.
       expect((await principal.get(`${F}/payments`)).status).toBe(200);
-      const res = await principal.post(`${F}/fees/items`).send({});
-      expect(res.status).toBe(403);
+      expect((await principal.post(`${F}/fees/items`).send({})).status).toBe(422);
+      expect((await principal.post(`${F}/payments`).send({})).status).toBe(403);
       // An academic head without finance access can't even look.
       const head = authed(t, (await signIn(t, 'c.eze@greenfield.edu.ng')).token);
       expect((await head.get(`${F}/overview`)).status).toBe(403);

@@ -80,7 +80,7 @@ export const navigation: NavGroup[] = [
     ],
   },
   // Payroll, Inventory and Learning Materials aren't built yet, so they stay out of the menu
-  // (their addresses still open the "planned" screen).
+  // (`unbuiltNavigation` below keeps their addresses on the "planned" screen).
   {
     label: 'Communication',
     items: [
@@ -104,3 +104,17 @@ export const navKeyAliases: Record<string, string> = {
 
 /** The sidebar group shown only once a school has switched boarding on (Boarding set-up). */
 export const BOARDING_NAV_GROUP = 'Boarding';
+
+/** Screens not built yet: out of the menu, but their addresses (and old links) still open. */
+export const unbuiltNavigation: NavGroup[] = [
+  { label: 'Finance', items: [item('Payroll', r.finance.payroll)] },
+  {
+    label: 'Inventory',
+    items: [
+      item('Items & Stock', r.inventory.items),
+      item('Requests & Transfers', r.inventory.requests),
+      item('Stock Count', r.inventory.count),
+    ],
+  },
+  { label: 'Resources', items: [item('Learning Materials', r.materials)] },
+];

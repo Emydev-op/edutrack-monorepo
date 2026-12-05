@@ -4,6 +4,7 @@ import ImportStudentsView from './ImportStudentsView.vue';
 import { Button } from '@edutrack/ui/components/button';
 import { StatusBadge } from '@edutrack/ui/components/status-badge';
 import { ArrowRightLeftIcon, BedDoubleIcon, EyeIcon, MessageSquareIcon } from '@lucide/vue';
+import SetupStepBar from '@/components/academics/SetupStepBar.vue';
 import { useCan } from '@/composables/useCan';
 import { refDebounced } from '@vueuse/core';
 import { computed, ref, watch } from 'vue';
@@ -257,7 +258,7 @@ function exportRows(list: StudentRow[], name: string) {
   toast.success(`Exported ${list.length} student${list.length === 1 ? '' : 's'}.`);
 }
 
-const columns: Column[] = [
+const columns = computed<Column[]>(() => [
   { key: 'name', label: 'Student', width: 'minmax(200px,1.6fr)' },
   {
     key: 'className',
@@ -268,7 +269,7 @@ const columns: Column[] = [
   { key: 'guardianName', label: 'Guardian', width: 'minmax(170px,1.4fr)' },
   { key: 'balance', label: 'Balance', align: 'right', width: '110px' },
   { key: 'status', label: 'Status', width: '150px' },
-];
+]);
 </script>
 
 <template>
@@ -294,6 +295,12 @@ const columns: Column[] = [
       </AddMenu>
     </template>
   </PageHeader>
+
+  <SetupStepBar
+    step="students"
+    :details="data ? [['Students', `${data.meta.total} in ${context.current.branch}`]] : undefined"
+    :blocked="data && !data.meta.total ? 'Admit or import at least one student first.' : undefined"
+  />
 
   <DataTable
     :columns="columns"

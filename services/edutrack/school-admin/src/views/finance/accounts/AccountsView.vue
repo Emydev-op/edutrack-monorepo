@@ -39,6 +39,8 @@ const { data, isPending } = useAccountsQuery();
 const { data: options } = useFinanceOptionsQuery();
 const toggle = useToggleAccountMutation();
 const can = useCan();
+/** Whoever sets the fees can add and edit the accounts parents pay into; money moves need payments. */
+const canSetUp = computed(() => can('finance.payment') || can('finance.invoice'));
 
 const rows = computed(() => data.value?.rows ?? []);
 const multiBranch = computed(() => (options.value?.branches.length ?? 0) > 1);
@@ -90,10 +92,10 @@ function setActive(a: BankAccountRow) {
 
 const actions = (a: BankAccountRow): RowAction[] => [
   { label: 'View transactions', icon: EyeIcon, to: detail(a) },
+  ...(canSetUp.value ? [{ label: 'Edit', icon: PencilIcon, onSelect: () => edit(a) }] : []),
   ...(can('finance.payment') ? writeActions(a) : []),
 ];
 const writeActions = (a: BankAccountRow): RowAction[] => [
-  { label: 'Edit', icon: PencilIcon, onSelect: () => edit(a) },
   ...(a.kind === 'Bank' && a.status === 'Active'
     ? [
         {
@@ -130,8 +132,8 @@ const columns = computed<Column[]>(() => [
     title="Bank & Cash Accounts"
     description="Where fees are paid in and expenses paid from. Balances are worked out from what’s recorded."
   >
-    <template v-if="can('finance.payment')" #actions>
-      <Button v-if="rows.length > 1" variant="outline" @click="move()"
+    <template v-if="canSetUp" #actions>
+      <Button v-if="rows.length > 1 && can('finance.payment')" variant="outline" @click="move()"
         ><ArrowLeftRightIcon class="size-4" /> Move money</Button
       >
       <Button @click="add">Add account</Button>
@@ -163,7 +165,7 @@ const columns = computed<Column[]>(() => [
       title="Add the account parents pay into"
       description="EduTrack never holds money. Invoices show your bank details and each student’s transfer reference; you then verify transfers against your statement."
     >
-      <Button v-if="can('finance.payment')" @click="add">Add bank account</Button>
+      <Button v-if="canSetUp" @click="add">Add bank account</Button>
     </EmptyState>
 
     <template v-else>

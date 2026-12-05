@@ -3,7 +3,6 @@ import {
   FileSpreadsheetIcon,
   HandCoinsIcon,
   MegaphoneIcon,
-  PackageIcon,
   ReceiptIcon,
   UserPlusIcon,
   UsersIcon,
@@ -11,7 +10,7 @@ import {
 
 import { routesPath as r } from '@/router/routes-path';
 
-/** The design's eight shortcuts for a school administrator's day (each shown only with its permission). */
+/** Shortcuts for a school administrator's day (each shown only with its permission). */
 export const QUICK_ACTIONS = [
   {
     label: 'Admit student',
@@ -54,12 +53,6 @@ export const QUICK_ACTIONS = [
     permission: 'comms.class',
     icon: MegaphoneIcon,
     to: { name: r.communication.announcementNew.name },
-  },
-  {
-    label: 'Raise stock request',
-    permission: 'inventory.request',
-    icon: PackageIcon,
-    to: { name: r.inventory.requests.name },
   },
 ];
 

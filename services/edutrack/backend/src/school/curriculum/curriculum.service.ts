@@ -262,7 +262,7 @@ export class CurriculumService {
               minPicks: min,
               maxPicks: Math.min(max, subjectIds.length),
               note,
-              subjects: { create: subjectIds.map((subjectId) => ({ schoolId, subjectId })) },
+              subjects: { create: subjectIds.map((subjectId) => ({ subjectId })) },
             },
           });
         }

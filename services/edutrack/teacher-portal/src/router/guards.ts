@@ -47,8 +47,16 @@ export async function accessGuard(to: RouteLocationNormalized): Promise<true | R
     };
   // Invitations and reset links can be opened while signed in (e.g. on a shared machine);
   // only the sign-in page sends signed-in users back to work.
-  if (to.name === routesPath.auth.login.name && auth.isAuthenticated)
-    return { name: routesPath.dashboard.name };
+  if (to.name === routesPath.auth.login.name && auth.isAuthenticated) {
+    // A link for someone else (an accepted invitation, a reset) signs the current user out first.
+    const email = typeof to.query.email === 'string' ? to.query.email.trim().toLowerCase() : '';
+    if (!email || email === auth.user?.email.toLowerCase())
+      return { name: routesPath.dashboard.name };
+    await signOutHere();
+    auth.clear();
+    (await import('@/api/query-client')).queryClient.clear();
+    return true;
+  }
 
   // Boarding-only staff (house staff, matrons, nurses, gate officers) start on Boarding.
   if (to.name === routesPath.dashboard.name && auth.isAuthenticated) {
@@ -78,4 +86,13 @@ export async function accessGuard(to: RouteLocationNormalized): Promise<true | R
     name: routesPath.forbidden.name,
     query: { what: String(to.meta.title ?? 'this page'), need: requires },
   };
+}
+
+/** Ends this device's session; it ends locally even when the API can't be reached. */
+async function signOutHere() {
+  try {
+    await (await import('@/api/helpers')).postRequest('/v1/auth/logout');
+  } catch {
+    // Ends locally.
+  }
 }

@@ -204,7 +204,14 @@ function begin(mode: 'suggested' | 'tuition') {
             <span class="text-muted-foreground">{{ s.type }} · {{ s.charged }}</span>
           </li>
         </ul>
-        <div v-if="can('finance.invoice')" class="mt-4 flex flex-wrap gap-2">
+        <InlineNotice
+          v-if="!can('finance.invoice')"
+          class="mt-4"
+          tone="info"
+          title="Your Bursar sets the fees"
+          description="Setting fees needs the Finance › Invoices permission, which your role doesn’t have. Invite your Bursar from Staff, or give your role that permission in Users & Roles."
+        />
+        <div v-else class="mt-4 flex flex-wrap gap-2">
           <Button
             :disabled="!!data.prerequisites.length || start.isPending.value"
             @click="begin('suggested')"
