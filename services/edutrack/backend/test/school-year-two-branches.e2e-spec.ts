@@ -187,13 +187,11 @@ describe('Setup 2: two campuses, each with its own admin and staff (e2e)', () =>
       expect(remove.status).toBe(403);
       // A Lekki teacher isn't offered for an Ikeja class either.
       const viaOwner = await refused(
-        (await s.api())
-          .post(`${A}/assignments`)
-          .send({
-            teacherId: staff.eng.staffId,
-            subject: 'ENG',
-            armId: arm(IKEJA, 'Primary 1').id,
-          }),
+        (await s.api()).post(`${A}/assignments`).send({
+          teacherId: staff.eng.staffId,
+          subject: 'ENG',
+          armId: arm(IKEJA, 'Primary 1').id,
+        }),
       );
       expect(viaOwner.status).toBe(422);
     },
@@ -306,15 +304,13 @@ describe('Setup 2: two campuses, each with its own admin and staff (e2e)', () =>
         [
           'add a level',
           () =>
-            lekki
-              .post(`${A}/classes/levels`)
-              .send({
-                branchId: s.branches[IKEJA],
-                section: 'Primary',
-                name: 'Primary 7',
-                arms: ['A'],
-                capacity: 30,
-              }),
+            lekki.post(`${A}/classes/levels`).send({
+              branchId: s.branches[IKEJA],
+              section: 'Primary',
+              name: 'Primary 7',
+              arms: ['A'],
+              capacity: 30,
+            }),
         ],
         ['a timetable', () => lekki.put(`${A}/timetable`).send({ armId: p1.id, grid: {} })],
         ['read the class register', () => lekki.get(`${A}/attendance/${p1.id}`)],

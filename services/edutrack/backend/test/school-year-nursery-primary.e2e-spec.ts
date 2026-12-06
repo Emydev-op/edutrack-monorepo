@@ -198,15 +198,13 @@ describe('Setup 1: one campus, Nursery and Primary, class teachers teach everyth
       await ok(api.put(`${F}/fees/structure`).send({ termId: s.termIds[0], branchId, amounts }));
       await ok(api.post(`${F}/fees/structure/publish`).send({ termId: s.termIds[0], branchId }));
       await ok(
-        api
-          .post(`${F}/accounts`)
-          .send({
-            name: 'Bursary cash',
-            kind: 'Cash',
-            branchId: null,
-            openingBalance: 0,
-            openingDate: s.cal.start,
-          }),
+        api.post(`${F}/accounts`).send({
+          name: 'Bursary cash',
+          kind: 'Cash',
+          branchId: null,
+          openingBalance: 0,
+          openingDate: s.cal.start,
+        }),
       );
 
       await s.confirmBranches();
@@ -248,20 +246,18 @@ describe('Setup 1: one campus, Nursery and Primary, class teachers teach everyth
       for (const k of s.kids.filter((x) => x.first !== 'Dami')) {
         const owed = (await ok(api.get(`${F}/students/${k.id}`))).outstanding;
         await ok(
-          api
-            .post(`${F}/payments`)
-            .send({
-              studentKey: k.id,
-              amount: owed,
-              date: s.today(),
-              method: 'Cash',
-              accountId: cash,
-              reference: '',
-              payer: '',
-              note: '',
-              allocations: [],
-              matched: false,
-            }),
+          api.post(`${F}/payments`).send({
+            studentKey: k.id,
+            amount: owed,
+            date: s.today(),
+            method: 'Cash',
+            accountId: cash,
+            reference: '',
+            payer: '',
+            note: '',
+            allocations: [],
+            matched: false,
+          }),
         );
       }
       expect((await ok(api.get(`${F}/students/${s.kid('Dami').id}`))).outstanding).toBeGreaterThan(
@@ -393,13 +389,11 @@ describe('Setup 1: one campus, Nursery and Primary, class teachers teach everyth
         }
         for (const k of inArm(n1().id))
           await ok(
-            (await s.as(nt))
-              .put(`/api/v1/class-teacher/report-cards/${k.id}`)
-              .send({
-                remark: `${k.first} had a cheerful, curious term with us.`,
-                height: 100 + i,
-                weight: 16 + i,
-              }),
+            (await s.as(nt)).put(`/api/v1/class-teacher/report-cards/${k.id}`).send({
+              remark: `${k.first} had a cheerful, curious term with us.`,
+              height: 100 + i,
+              weight: 16 + i,
+            }),
           );
 
         for (const arm of [p1(), p6(), n1()]) {
@@ -502,20 +496,18 @@ describe('Setup 1: one campus, Nursery and Primary, class teachers teach everyth
       const owed = (await ok(b.get(`${F}/students/${s.kid('Dami').id}`))).outstanding;
       const cash = (await ok(b.get(`${F}/accounts`))).rows[0].id;
       await ok(
-        b
-          .post(`${F}/payments`)
-          .send({
-            studentKey: s.kid('Dami').id,
-            amount: owed,
-            date: s.today(),
-            method: 'Cash',
-            accountId: cash,
-            reference: '',
-            payer: '',
-            note: '',
-            allocations: [],
-            matched: false,
-          }),
+        b.post(`${F}/payments`).send({
+          studentKey: s.kid('Dami').id,
+          amount: owed,
+          date: s.today(),
+          method: 'Cash',
+          accountId: cash,
+          reference: '',
+          payer: '',
+          note: '',
+          allocations: [],
+          matched: false,
+        }),
       );
       expect((await refused(api.post(`${P}/${key}/apply`))).code).toBe('REASON_REQUIRED');
       decisions[1]!.reason = 'Improved strongly in Third Term; on watch';
@@ -534,26 +526,22 @@ describe('Setup 1: one campus, Nursery and Primary, class teachers teach everyth
       // No score rule for Nursery: no suggestion, staff decide.
       expect((n.view.students as Json[]).every((x) => x.suggestion === null)).toBe(true);
       await ok(
-        api
-          .put(`${P}/${n.key}`)
-          .send({
-            decisions: inArm(n1().id).map((k) => ({
-              studentId: k.id,
-              decision: 'Promote',
-              reason: '',
-            })),
-          }),
+        api.put(`${P}/${n.key}`).send({
+          decisions: inArm(n1().id).map((k) => ({
+            studentId: k.id,
+            decision: 'Promote',
+            reason: '',
+          })),
+        }),
       );
       expect((await ok(api.post(`${P}/${n.key}/apply`))).applied).toBe(true);
 
       const p = await s.promotion(CAMPUS, 'Primary 6');
       expect(p.view.nextLevel).toBeNull();
       const bad = await refused(
-        api
-          .put(`${P}/${p.key}`)
-          .send({
-            decisions: [{ studentId: s.kid('Gbenga').id, decision: 'Promote', reason: '' }],
-          }),
+        api.put(`${P}/${p.key}`).send({
+          decisions: [{ studentId: s.kid('Gbenga').id, decision: 'Promote', reason: '' }],
+        }),
       );
       expect(bad.code).toBe('DECISION_INVALID');
       await ok(

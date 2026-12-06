@@ -488,8 +488,17 @@ describe('Finance (e2e)', () => {
       for (const label of check.notApproved as string[]) {
         const name = label.replace(/ \(.*\)$/, '');
         const subject = await t.prisma.subject.findFirstOrThrow({ where: { schoolId, name } });
-        const sheet = await t.prisma.resultSheet.create({
-          data: {
+        // The publish check already made sheets for electives the arm takes.
+        const sheet = await t.prisma.resultSheet.upsert({
+          where: {
+            termId_armId_subjectId: {
+              termId: firstTermId,
+              armId: armRow.id,
+              subjectId: subject.id,
+            },
+          },
+          update: { status: 'APPROVED' },
+          create: {
             schoolId,
             sessionId: session.id,
             termId: firstTermId,
