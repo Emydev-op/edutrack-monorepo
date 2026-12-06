@@ -193,3 +193,19 @@ export class CorrectionDecisionDto {
   @MaxLength(1000)
   note?: string;
 }
+
+/** `POST /v1/academics/results/past/:termId/:armId[/preview]`: a filled class template. */
+export class PastResultsUploadDto {
+  @ApiProperty({ example: 'jss-1a-first-term-results.xlsx' })
+  @MaxLength(200, { message: 'Keep the file name under 200 characters.' })
+  @IsString({ message: 'Choose a file.' })
+  fileName!: string;
+
+  @ApiProperty({
+    description:
+      'The CSV text, or the filled .xlsx class template as base64 (up to 4 MB): Admission No, then one column per subject with the term total out of 100.',
+  })
+  @MaxLength(5_600_000, { message: 'The file is larger than 4 MB.' })
+  @IsString({ message: 'The file has no results rows. Use the class template.' })
+  text!: string;
+}

@@ -627,6 +627,14 @@ export class ResultsCoreService {
     const { term, sheet } = ctx;
     const reason = TeacherScopeService.lockReason(term);
     if (reason) return { code: 'TERM_LOCKED' as const, title: 'Read-only term', reason };
+    // No scores before the term starts (a session set up ahead of time has its first term active).
+    const starts = term.startsOn.toISOString().slice(0, 10);
+    if (TeacherScopeService.local(this.now()).slice(0, 10) < starts)
+      return {
+        code: 'TERM_LOCKED' as const,
+        title: 'Term not started',
+        reason: `${term.session.name} ${term.name} starts on ${fmtDate(starts)}. Scores can be entered from then.`,
+      };
     switch (sheet.status) {
       case 'SUBMITTED':
       case 'UNDER_REVIEW':

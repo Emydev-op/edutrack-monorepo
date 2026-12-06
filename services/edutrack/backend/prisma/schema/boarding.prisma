@@ -78,6 +78,8 @@ model HostelRoom {
   capacity   Int
   /// Bed or bunk labels ("1", "2", "Bunk 3 top"…); empty = places are just counted.
   beds       String[]  @default([])
+  /// Classes the room is kept for (e.g. a JSS 1 intake room); empty = any class the hostel takes.
+  levelIds   String[]  @default([]) @map("level_ids") @db.Uuid
   sortOrder  Int       @default(0) @map("sort_order")
   archivedAt DateTime? @map("archived_at") @db.Timestamptz(3)
   createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)

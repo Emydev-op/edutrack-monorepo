@@ -34,6 +34,8 @@ enum SheetAction {
   CORRECTION_APPLIED
   /// The teacher took a submitted sheet back to Draft before anyone acted on it.
   RECALLED
+  /// Past results (a term from before the school used EduTrack) uploaded by the office.
+  UPLOADED
 
   @@map("sheet_action")
 }
@@ -363,6 +365,8 @@ model PromotionDecision {
   /// Level and arm the decision places the student in next session.
   nextLevelId  String?           @map("next_level_id") @db.Uuid
   nextArmId    String?           @map("next_arm_id") @db.Uuid
+  /// Campus the decision moves the student to (promoted into a class another campus runs).
+  nextBranchId String?           @map("next_branch_id") @db.Uuid
   decidedById  String?           @map("decided_by_id") @db.Uuid
   decidedAt    DateTime?         @map("decided_at") @db.Timestamptz(3)
   appliedAt    DateTime?         @map("applied_at") @db.Timestamptz(3)
@@ -374,6 +378,7 @@ model PromotionDecision {
   toSession  AcademicSession? @relation("PromotionTarget", fields: [schoolId, toSessionId], references: [schoolId, id], onDelete: Restrict)
   nextLevel  ClassLevel?      @relation("PromotionNextLevel", fields: [schoolId, nextLevelId], references: [schoolId, id], onDelete: Restrict)
   nextArm    ClassArm?        @relation("PromotionNextArm", fields: [schoolId, nextArmId], references: [schoolId, id], onDelete: Restrict)
+  nextBranch Branch?          @relation("PromotionNextBranch", fields: [schoolId, nextBranchId], references: [schoolId, id], onDelete: Restrict)
 
   @@unique([enrollmentId])
   @@index([schoolId, toSessionId])

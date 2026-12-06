@@ -101,6 +101,10 @@ export function evenTerms(start: string, end: string, names: string[]) {
 }
 
 /** Academics › Sessions & Terms: sessions, their terms and term events. */
+/** A result sheet nobody has filled in. */
+const untouched = (s: { status: string; _count: { entries: number } }) =>
+  s.status === 'NOT_STARTED' && s._count.entries === 0;
+
 @Injectable()
 export class SessionsService {
   constructor(
@@ -191,23 +195,38 @@ export class SessionsService {
   }
 
   /** Closing checklist for the active term, from its result sheets. */
+  /** Whether a term ended before the school started on EduTrack (its results were kept on paper). */
+  private async beforeEduTrack(term: { endsOn: Date }) {
+    const sub = await this.db.subscription.findFirst({ select: { startedOn: true } });
+    return !!sub && isoDate(term.endsOn) < isoDate(sub.startedOn);
+  }
+
   private async termChecklist(session: SessionRow | null): Promise<SessionsView['termChecklist']> {
     const term = session?.terms.find((t) => t.status === 'ACTIVE');
     if (!session || !term) return null;
-    const [sheets, published] = await Promise.all([
+    const [all, published, past] = await Promise.all([
       this.db.resultSheet.findMany({
         where: { termId: term.id },
-        select: { status: true, armId: true },
+        select: { status: true, armId: true, _count: { select: { entries: true } } },
       }),
       this.db.resultPublication.findMany({ where: { termId: term.id }, select: { armId: true } }),
+      this.beforeEduTrack(term),
     ]);
+    // A term from before the school used EduTrack: sheets nobody filled in (opened by a teacher
+    // or the office before the term was closed) don't hold it up, and are removed when it closes.
+    const sheets = past ? all.filter((s) => !untouched(s)) : all;
     const notIn = sheets.filter((s) => ['NOT_STARTED', 'DRAFT'].includes(s.status)).length;
     const waiting = sheets.filter((s) =>
       ['SUBMITTED', 'UNDER_REVIEW', 'RETURNED'].includes(s.status),
     ).length;
     const returned = sheets.filter((s) => s.status === 'RETURNED').length;
     const armIds = [...new Set(sheets.map((s) => s.armId))];
-    const pub = armIds.filter((id) => published.some((p) => p.armId === id)).length;
+    // Uploaded past results are published without a report-card publication.
+    const pub = armIds.filter(
+      (id) =>
+        published.some((p) => p.armId === id) ||
+        sheets.filter((s) => s.armId === id).every((s) => s.status === 'PUBLISHED'),
+    ).length;
     const results = { name: 'results' };
     const items: ChecklistItemView[] = [
       {
@@ -253,6 +272,16 @@ export class SessionsService {
         status: 'Optional',
         to: null,
       },
+      ...(past
+        ? [
+            {
+              label: 'Past results',
+              detail: `${term.name} ended before your school started on EduTrack. Upload its results from your records (Results › Upload past results) so averages and promotion include them. You can do this after closing too.`,
+              status: 'Optional' as const,
+              to: results,
+            },
+          ]
+        : []),
     ];
     const blocking = items.filter((i) => ['Blocking', 'Pending', 'In progress'].includes(i.status));
     const end = isoDate(term.endsOn);
@@ -595,6 +624,17 @@ export class SessionsService {
       await tx.academicSession.update({ where: { id: session.id }, data: { status: 'ACTIVE' } });
       const first = session.terms[0];
       if (first) await tx.term.update({ where: { id: first.id }, data: { status: 'ACTIVE' } });
+      // Students promoted into a class at another campus belong to that campus from now on.
+      const enrolled = await tx.enrollment.findMany({
+        where: { sessionId: session.id, status: 'ACTIVE' },
+        select: { studentId: true, branchId: true, student: { select: { branchId: true } } },
+      });
+      const moving = new Map<string, string[]>();
+      for (const e of enrolled)
+        if (e.student.branchId !== e.branchId)
+          moving.set(e.branchId, [...(moving.get(e.branchId) ?? []), e.studentId]);
+      for (const [branchId, ids] of moving)
+        await tx.student.updateMany({ where: { id: { in: ids } }, data: { branchId } });
       await this.audit.record(
         {
           action: 'session.start',
@@ -634,7 +674,18 @@ export class SessionsService {
         HttpStatus.CONFLICT,
       );
     const next = session.terms.find((t) => t.sequence > term.sequence && t.status === 'UPCOMING');
+    const past = await this.beforeEduTrack(term);
     await this.db.$transaction(async (tx) => {
+      if (past)
+        await tx.resultSheet.deleteMany({
+          where: {
+            termId: term.id,
+            status: 'NOT_STARTED',
+            entries: { none: {} },
+            events: { none: {} },
+            corrections: { none: {} },
+          },
+        });
       await tx.term.update({
         where: { id: term.id },
         data: { status: 'CLOSED', closedAt: this.clock.now() },
@@ -692,7 +743,10 @@ export class SessionsService {
     const unapproved = sheets.filter((x) => !['APPROVED', 'PUBLISHED'].includes(x.status)).length;
     const published_ = new Set(published.map((p) => `${p.termId}:${p.armId}`));
     const toPublish = new Set(sheets.map((x) => `${x.termId}:${x.armId}`));
-    const unpublished = [...toPublish].filter((k) => !published_.has(k)).length;
+    // Uploaded past results are published without a report-card publication.
+    const allPublished = (k: string) =>
+      sheets.filter((x) => `${x.termId}:${x.armId}` === k).every((x) => x.status === 'PUBLISHED');
+    const unpublished = [...toPublish].filter((k) => !published_.has(k) && !allPublished(k)).length;
     const transfers = left.filter((e) => e.student.status === 'TRANSFERRED').length;
     const withdrawals = left.filter((e) => e.student.status === 'WITHDRAWN').length;
     const sessions = { name: 'sessions' };

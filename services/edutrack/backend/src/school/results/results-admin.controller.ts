@@ -1,6 +1,16 @@
 import { plural } from '../academics/academic-format.js';
 import { RequiresModule } from '../../common/plan/plan-access.js';
-import { Body, Controller, Get, HttpCode, Param, Post, Put, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Param,
+  Post,
+  Put,
+  Query,
+  StreamableFile,
+} from '@nestjs/common';
 import {
   ApiConflictResponse,
   ApiForbiddenResponse,
@@ -25,12 +35,15 @@ import {
   ReopenEntryDto,
   SheetDecisionDto,
   TermBodyDto,
+  PastResultsUploadDto,
 } from './dto/results.dto.js';
 import { OfficeResultsService } from './office-results.service.js';
+import { PastResultsService } from './past-results.service.js';
 import { PublishingService } from './publishing.service.js';
 
 const armId = new RecordIdPipe('Class not found');
 const studentId = new RecordIdPipe('Student not found');
+const termId = new RecordIdPipe('That term doesn’t exist.');
 const termQuery = ApiQuery({
   name: 'term',
   required: false,
@@ -51,7 +64,72 @@ export class ResultsAdminController {
     private readonly office: OfficeResultsService,
     private readonly publishing: PublishingService,
     private readonly corrections: CorrectionsService,
+    private readonly past: PastResultsService,
   ) {}
+
+  /* ---------------- Past results (terms before EduTrack) ---------------- */
+
+  @ResponseMessage('Past terms loaded.')
+  @Get('past')
+  @RequirePermission('results.view')
+  @ApiOperation({
+    summary: 'Terms from before the school started on EduTrack, and each class’s upload progress',
+    description:
+      'A school that starts partway through a session uploads the terms it kept on paper (term totals per subject), so cumulative averages and promotion include them. Only terms that ended before the subscription’s start date take an upload.',
+  })
+  pastOverview() {
+    return this.past.overview();
+  }
+
+  @RawResponse()
+  @Get('past/:termId/:armId/template')
+  @RequirePermission('results.publish')
+  @ApiOperation({ summary: 'A class’s past-results template (.xlsx): students × subjects' })
+  async pastTemplate(@Param('termId', termId) term: string, @Param('armId', armId) arm: string) {
+    const { file, fileName } = await this.past.template(term, arm);
+    return new StreamableFile(file, {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      disposition: `attachment; filename="${fileName}"`,
+    });
+  }
+
+  @ResponseMessage('File checked.')
+  @Post('past/:termId/:armId/preview')
+  @HttpCode(200)
+  @RequirePermission('results.publish')
+  @ApiOperation({ summary: 'Check a past-results upload (nothing is saved)' })
+  @ApiConflictResponse({ description: 'TERM_NOT_STARTED · NOT_A_PAST_TERM · NO_SCHEME' })
+  pastPreview(
+    @Param('termId', termId) term: string,
+    @Param('armId', armId) arm: string,
+    @Body() dto: PastResultsUploadDto,
+  ) {
+    return this.past.preview(term, arm, dto.fileName, dto.text);
+  }
+
+  @ResponseMessage((r: unknown) => {
+    const x = r as { saved: number; subjectsSaved: number };
+    return `${plural(x.saved, 'score')} saved across ${plural(x.subjectsSaved, 'subject')}.`;
+  })
+  @Post('past/:termId/:armId')
+  @HttpCode(200)
+  @RequirePermission('results.publish')
+  @ApiOperation({
+    summary: 'Save a past-results upload (every row, or none if any row has an issue)',
+    description:
+      'Each subject with totals is published for that term. Uploading again replaces the totals; a subject teachers entered in EduTrack is refused (SHEET_ENTERED).',
+  })
+  @ApiConflictResponse({
+    description: 'TERM_NOT_STARTED · NOT_A_PAST_TERM · SHEET_ENTERED · NO_SCHEME',
+  })
+  @ApiUnprocessableEntityResponse({ description: 'IMPORT_FORMAT · IMPORT_INVALID' })
+  pastCommit(
+    @Param('termId', termId) term: string,
+    @Param('armId', armId) arm: string,
+    @Body() dto: PastResultsUploadDto,
+  ) {
+    return this.past.commit(term, arm, dto.fileName, dto.text);
+  }
 
   @ResponseMessage('Results loaded.')
   @Get()

@@ -294,6 +294,8 @@ export class BoardersService {
       warnings.push(`${room.hostel.name} is a girls’ hostel and this student is a ${kind}.`);
     if (room.hostel.levelIds.length && !room.hostel.levelIds.includes(e.levelId))
       warnings.push(`${room.hostel.name} doesn’t usually take ${e.level.name} students.`);
+    else if (room.levelIds.length && !room.levelIds.includes(e.levelId))
+      warnings.push(`${room.name} is kept for other classes, not ${e.level.name}.`);
     if (warnings.length && !confirm) throw new AllocationWarning(warnings);
     return { room, bed: chosenBed, warnings };
   }
@@ -576,8 +578,11 @@ export class BoardersService {
       const u = use.get(room.id) ?? { taken: 0, beds: new Set<string>() };
       let free = room.capacity - u.taken;
       const freeBeds = room.beds.filter((b) => !u.beds.has(b));
-      while (free > 0 && queue.length) {
-        const next = queue.shift()!;
+      // A room kept for some classes takes only boarders in them.
+      const fits = (w: (typeof queue)[number]) =>
+        !room.levelIds.length || room.levelIds.includes(w.levelId);
+      while (free > 0 && queue.some(fits)) {
+        const next = queue.splice(queue.findIndex(fits), 1)[0]!;
         placed.push({
           enrollmentId: next.id,
           roomId: room.id,

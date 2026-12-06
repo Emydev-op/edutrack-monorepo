@@ -322,6 +322,7 @@ model Branch {
   headStaff             Staff?                 @relation("BranchHead", fields: [schoolId, headStaffId], references: [schoolId, id], onDelete: Restrict)
   staff                 StaffBranch[]
   classArms             ClassArm[]
+  promotionsInto        PromotionDecision[]    @relation("PromotionNextBranch")
   announcements         Announcement[]
   feeStructures         FeeStructure[]
   invoices              Invoice[]

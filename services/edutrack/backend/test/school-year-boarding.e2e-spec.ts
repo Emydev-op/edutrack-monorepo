@@ -132,6 +132,27 @@ describe('Setup 4: full school, boarding in secondary only, day and boarders mix
         );
         hostels[gender] = { id: hostel.id, room: built.rooms[0].id };
       }
+      // The girls' house keeps a room for the JSS 1 intake.
+      const jss1Room = await ok(
+        api.post(`${B}/hostels/${hostels.Girls!.id}/rooms`).send({
+          name: 'JSS 1 Room',
+          capacity: 2,
+          beds: ['A', 'B'],
+          levelIds: [s.level(CAMPUS, 'JSS 1').id.split('~')[0]],
+        }),
+      );
+      const intake = (jss1Room.rooms as Json[]).find((r) => r.name === 'JSS 1 Room');
+      expect(intake.levels).toEqual(['JSS 1']);
+      hostels.Intake = { id: hostels.Girls!.id, room: intake.id };
+      // A room can only be kept for classes its hostel takes.
+      const nursery = await refused(
+        api.post(`${B}/hostels/${hostels.Girls!.id}/rooms`).send({
+          name: 'Little Room',
+          capacity: 2,
+          levelIds: [s.level(CAMPUS, 'Nursery 1').id.split('~')[0]],
+        }),
+      );
+      expect(nursery.status).toBe(422);
       await ok(
         api
           .put(`${B}/hostels/${hostels.Girls!.id}/staff`)
@@ -172,10 +193,17 @@ describe('Setup 4: full school, boarding in secondary only, day and boarders mix
           status: 'Boarder',
         });
         const house = first === 'Bayo' ? 'Boys' : 'Girls';
-        const placed = await ok(
-          api.put(`${B}/allocations`).send({ studentId: k.id, roomId: hostels[house]!.room }),
-        );
+        // Ada (JSS 1) sleeps in the JSS 1 room; the others in Room 1 of their house.
+        const roomId = first === 'Ada' ? hostels.Intake!.room : hostels[house]!.room;
+        const placed = await ok(api.put(`${B}/allocations`).send({ studentId: k.id, roomId }));
         expect(placed.place).toMatchObject({ hostel: `${house} House` });
+        // Efe (SSS 1) isn't put in the JSS 1 room without a warning.
+        if (first === 'Efe') {
+          const warned = await refused(
+            api.put(`${B}/allocations`).send({ studentId: k.id, roomId: hostels.Intake!.room }),
+          );
+          expect(JSON.stringify(warned)).toMatch(/kept for other classes/);
+        }
       }
       for (const first of ['Chika', 'Dayo'])
         expect(await ok(api.get(`${B}/students/${s.kid(first).id}`))).toMatchObject({
@@ -365,7 +393,8 @@ describe('Setup 4: full school, boarding in secondary only, day and boarders mix
         const b = await ok(now.get(`${B}/students/${k.id}`));
         if (BOARDERS.includes(k.first)) {
           expect(b.status, `${k.first} still boards`).toBe('Boarder');
-          // …in last year's room and bed.
+          // Bayo and Efe keep last year's room and bed; Ada leaves the JSS 1 room for a free
+          // place in her house that takes JSS 2.
           expect(b.place, `${k.first}'s place`).toMatchObject({
             hostel: `${k.first === 'Bayo' ? 'Boys' : 'Girls'} House`,
             room: 'Room 1',

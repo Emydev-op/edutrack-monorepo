@@ -112,6 +112,15 @@ export class RoomDto {
   @ArrayMaxSize(200)
   @IsString({ each: true })
   beds?: string[];
+  @ApiPropertyOptional({
+    type: [String],
+    description:
+      'Class levels the room is kept for, e.g. a JSS 1 intake room (empty: any class the hostel takes). Promotion moves boarders out of rooms kept for their old class.',
+  })
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  levelIds?: string[];
 }
 export class GenerateRoomsDto {
   @ApiPropertyOptional() @IsOptional() @IsString() floorId?: string | null;

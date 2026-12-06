@@ -1236,12 +1236,14 @@ describe('A school year, from provisioning into the next session (e2e)', () => {
 
     const crossBranch = plan.classes.filter((c) => c.promotedAt);
     for (const cp of crossBranch) {
-      // BUG: promotion keeps students at their branch, and moving branch keeps their class level, so
-      // Primary 6 at a Nursery/Primary campus can't move up to JSS 1 at the group's secondary campus.
-      it.fails(
+      // Primary 6 at a Nursery/Primary campus moves up to JSS 1 at the group's secondary campus.
+      it(
         `promotes ${cp.level} at ${cp.branch} into the next class at ${cp.promotedAt}`,
         async () => {
-          await decideAndApply(s.classes.find((x) => x.plan === cp)!);
+          const c = s.classes.find((x) => x.plan === cp)!;
+          const applied = await decideAndApply(c);
+          expect(applied.applied).toBe(true);
+          expect(applied.nextBranch).toBe(cp.promotedAt);
         },
         STEP,
       );

@@ -13,6 +13,7 @@ import { PublishingService } from './publishing.service.js';
 import { ReportCardsService } from './report-cards.service.js';
 import { ResultsAdminController } from './results-admin.controller.js';
 import { ResultsCoreService } from './results-core.service.js';
+import { PastResultsService } from './past-results.service.js';
 import { ResultsFrameService } from './results-frame.service.js';
 import { ResultsTeacherController } from './results-teacher.controller.js';
 import { TeacherResultsService } from './teacher-results.service.js';
@@ -37,6 +38,7 @@ import { TeacherResultsService } from './teacher-results.service.js';
     PublishingService,
     ReportCardsService,
     CorrectionsService,
+    PastResultsService,
     ResultsFrameService,
     SectionAccessService,
     SchoolAuditService,
