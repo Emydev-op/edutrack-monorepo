@@ -1206,25 +1206,28 @@ describe('A school year, from provisioning into the next session (e2e)', () => {
     };
 
     if (plan.classes.some((c) => c.kids.some((k) => k.boarder && k.decision !== 'Graduate'))) {
-      // BUG: bed_allocations has a unique index on (room_id, bed) across every session, while a
-      // place is per session. Carrying a boarder into the same bed next session (what promotion
-      // does when the hostel still fits) hits it, and the whole class's promotion fails (DUPLICATE).
-      it.fails(
-        'promotes a boarder who keeps their room and bed into 2028/2029',
-        async () => {
-          for (const c of s.classes.filter(boardersStaying)) await decideAndApply(c);
-        },
-        STEP,
-      );
-
       it(
-        'promotes the boarders’ classes once their beds are given up (the workaround)',
+        'promotes boarders, who keep their room and bed in 2028/2029',
         async () => {
-          const api = await admin();
           for (const c of s.classes.filter(boardersStaying)) {
-            for (const k of kidsOf(c).filter((x) => x.kid.boarder))
-              await ok(api.delete(`/api/v1/boarding/allocations/${k.id}`));
             expect((await decideAndApply(c)).applied).toBe(true);
+            for (const k of kidsOf(c).filter(
+              (x) => x.kid.boarder && x.kid.decision !== 'Graduate',
+            )) {
+              const [before, after] = await Promise.all(
+                [s.sessionId, s.nextSessionId].map((sessionId) =>
+                  t.prisma.enrollment.findFirstOrThrow({
+                    where: { studentId: k.id, sessionId },
+                    select: {
+                      boarding: true,
+                      bedAllocation: { select: { roomId: true, bed: true } },
+                    },
+                  }),
+                ),
+              );
+              expect(after.boarding, `${k.kid.first} still boards`).toBe(true);
+              expect(after.bedAllocation, `${k.kid.first}'s bed`).toEqual(before!.bedAllocation);
+            }
           }
         },
         STEP,

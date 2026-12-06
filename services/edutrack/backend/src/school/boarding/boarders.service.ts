@@ -329,6 +329,7 @@ export class BoardersService {
         create: {
           schoolId: this.schoolId(),
           enrollmentId: e.id,
+          sessionId: session.id,
           roomId: place.room.id,
           bed: place.bed,
           allocatedOn: today,
@@ -592,6 +593,7 @@ export class BoardersService {
           data: placed.map((p) => ({
             schoolId: this.schoolId(),
             enrollmentId: p.enrollmentId,
+            sessionId: session.id,
             roomId: p.roomId,
             bed: p.bed,
             allocatedOn: today,

@@ -83,7 +83,14 @@ export async function carryBoarding(
   if ((use?.taken ?? 0) >= room.capacity || (a.bed && use?.beds.has(a.bed)))
     return { boarding: true, placed: false };
   await db.bedAllocation.create({
-    data: { schoolId, enrollmentId: to.id, roomId: room.id, bed: a.bed, allocatedOn: on },
+    data: {
+      schoolId,
+      enrollmentId: to.id,
+      sessionId: to.sessionId,
+      roomId: room.id,
+      bed: a.bed,
+      allocatedOn: on,
+    },
   });
   return { boarding: true, placed: true };
 }

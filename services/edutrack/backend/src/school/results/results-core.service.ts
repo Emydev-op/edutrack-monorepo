@@ -337,7 +337,43 @@ export class ResultsCoreService {
       ids.push(created.id);
     }
     if (!ids.length) return [];
-    return this.db.resultSheet.findMany({ where: { id: { in: ids } }, include: SHEET_INCLUDE });
+    const sheets = await this.db.resultSheet.findMany({
+      where: { id: { in: ids } },
+      include: SHEET_INCLUDE,
+    });
+    return this.dropEmptyElectives(sheets, term);
+  }
+
+  /**
+   * An elective nobody in the arm takes (everyone chose another option in its group) has no one
+   * to score: its untouched sheet is removed rather than left Not started, where it would hold
+   * up publishing and closing the term. It comes back if a student later chooses the subject.
+   */
+  private async dropEmptyElectives(sheets: SheetRecord[], term: TermInfo) {
+    const candidates = sheets.filter(
+      (s) => s.curriculumEntry.offering !== 'COMPULSORY' && s.status === 'NOT_STARTED',
+    );
+    if (!candidates.length) return sheets;
+    const empty = (await this.contexts(candidates, term))
+      .filter((c) => c.students.length === 0)
+      .map((c) => c.sheet.id);
+    if (!empty.length) return sheets;
+    const removed = await this.db.resultSheet.deleteMany({
+      where: {
+        id: { in: empty },
+        status: 'NOT_STARTED',
+        entries: { none: {} },
+        events: { none: {} },
+        corrections: { none: {} },
+      },
+    });
+    if (!removed.count) return sheets;
+    const still = new Set(
+      (
+        await this.db.resultSheet.findMany({ where: { id: { in: empty } }, select: { id: true } })
+      ).map((s) => s.id),
+    );
+    return sheets.filter((s) => !empty.includes(s.id) || still.has(s.id));
   }
 
   /** armId → its class teacher's staff id this session (current assignment). */
@@ -390,10 +426,14 @@ export class ResultsCoreService {
           }),
           this.db.electiveGroupSubject.findMany({
             where: { group: { sessionId: t.sessionId } },
-            select: { groupId: true, subjectId: true },
+            select: { groupId: true, subjectId: true, group: { select: { minPicks: true } } },
           }),
         ])
       : [[], []];
+    /** Groups a student may leave empty (e.g. one of two SSS tracks). */
+    const optional = new Set(
+      groupSubjects.filter((g) => g.group.minPicks === 0).map((g) => g.groupId),
+    );
     /** The subjects of each elective group, and the groups each subject is in. */
     const groupOf = new Map<string, Set<string>>();
     const subjectsIn = new Map<string, Set<string>>();
@@ -421,8 +461,11 @@ export class ResultsCoreService {
         onRoll = onRoll.filter((e) => {
           const mine = electives.filter((c) => c.studentId === e.studentId);
           if (mine.some((c) => c.subjectId === sheet.subjectId)) return true;
+          // In a group that may be left empty, a student whose choices are recorded (they
+          // took the other track, say) has decided against it.
           const decided = groups
-            ? mine.some((c) => (c.groupId && groups.has(c.groupId)) || options.has(c.subjectId))
+            ? mine.some((c) => (c.groupId && groups.has(c.groupId)) || options.has(c.subjectId)) ||
+              (mine.length > 0 && [...groups].every((g) => optional.has(g)))
             : mine.length > 0;
           if (!decided) undecided.push(e.studentId);
           return !decided;

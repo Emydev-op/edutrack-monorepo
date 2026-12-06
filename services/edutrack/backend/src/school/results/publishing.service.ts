@@ -54,8 +54,19 @@ export class PublishingService {
   /* ---------------- Publish check ---------------- */
 
   private async checkFor(term: TermInfo, arm: ArmInfo) {
-    const [subjects, sheets, roll, remarks] = await Promise.all([
-      this.cards.armSubjects(term, arm),
+    // Electives nobody in the arm takes have no sheet to approve (see ensureSheets).
+    const offered = await this.cards.armSubjects(term, arm);
+    const electives = offered.filter((s) => s.offering !== 'COMPULSORY');
+    const taken = new Set(
+      (
+        await this.core.ensureSheets(
+          term,
+          electives.map((s) => ({ armId: arm.id, subjectId: s.subjectId })),
+        )
+      ).map((s) => s.subjectId),
+    );
+    const subjects = offered.filter((s) => s.offering === 'COMPULSORY' || taken.has(s.subjectId));
+    const [sheets, roll, remarks] = await Promise.all([
       this.db.resultSheet.findMany({
         where: { termId: term.id, armId: arm.id },
         select: { id: true, subjectId: true, status: true, reviewerStaffId: true },

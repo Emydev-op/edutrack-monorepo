@@ -1,4 +1,5 @@
 import { offeredInArm } from '../academics/academic-catalog.service.js';
+import { BranchAccessService } from '../shared/branch-access.service.js';
 import { SectionAccessService } from '../shared/section-access.service.js';
 import { HttpStatus, Injectable } from '@nestjs/common';
 import type { TimetableStatus } from '../../generated/prisma/enums.js';
@@ -45,6 +46,7 @@ export class TimetableService {
     private readonly catalog: AcademicCatalogService,
     private readonly audit: SchoolAuditService,
     private readonly sectionAccess: SectionAccessService,
+    private readonly branchAccess: BranchAccessService,
   ) {}
 
   private get db() {
@@ -283,6 +285,7 @@ export class TimetableService {
 
   async save(p: { armId: string; termId?: string; grid?: Grid }) {
     await this.sectionAccess.requireArm(p.armId, 'timetables');
+    await this.branchAccess.requireArm(p.armId);
     const { term } = await this.requireTerm(p.termId);
     requireOpenTerm(term);
     const grid = p.grid ?? {};
@@ -306,6 +309,7 @@ export class TimetableService {
    */
   async suggest(p: { armId: string; termId?: string; grid?: Grid }) {
     await this.sectionAccess.requireArm(p.armId, 'timetables');
+    await this.branchAccess.requireArm(p.armId);
     const { term } = await this.requireTerm(p.termId);
     requireOpenTerm(term);
     const v = await this.view(p.armId, term.id);
@@ -343,6 +347,7 @@ export class TimetableService {
   /** Starts this term's draft from another term's timetable for the same arm. */
   async copy(p: { armId: string; termId?: string; fromTermId: string }) {
     await this.sectionAccess.requireArm(p.armId, 'timetables');
+    await this.branchAccess.requireArm(p.armId);
     const { term } = await this.requireTerm(p.termId);
     requireOpenTerm(term);
     const source = await this.db.timetable.findFirst({
@@ -373,6 +378,7 @@ export class TimetableService {
 
   async act(action: string, p: { armId: string; termId?: string }) {
     await this.sectionAccess.requireArm(p.armId, 'timetables');
+    await this.branchAccess.requireArm(p.armId);
     const { term } = await this.requireTerm(p.termId);
     requireOpenTerm(term);
     const v = await this.view(p.armId, term.id);

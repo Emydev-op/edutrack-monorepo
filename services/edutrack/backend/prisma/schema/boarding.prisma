@@ -122,6 +122,9 @@ model BedAllocation {
   schoolId      String   @map("school_id") @db.Uuid
   /// The boarder's enrolment for the session (one place per student per session).
   enrollmentId  String   @map("enrollment_id") @db.Uuid
+  /// The enrolment's session: a labelled bed is held once per session (unique index in SQL), so a
+  /// boarder can keep last year's bed into the new session.
+  sessionId     String   @map("session_id") @db.Uuid
   roomId        String   @map("room_id") @db.Uuid
   bed           String?
   allocatedOn   DateTime @map("allocated_on") @db.Date
@@ -129,9 +132,10 @@ model BedAllocation {
   createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt     DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  school     School     @relation(fields: [schoolId], references: [id], onDelete: Restrict)
-  enrollment Enrollment @relation(fields: [schoolId, enrollmentId], references: [schoolId, id], onDelete: Cascade)
-  room       HostelRoom @relation(fields: [schoolId, roomId], references: [schoolId, id], onDelete: Restrict)
+  school     School          @relation(fields: [schoolId], references: [id], onDelete: Restrict)
+  enrollment Enrollment      @relation(fields: [schoolId, enrollmentId], references: [schoolId, id], onDelete: Cascade)
+  session    AcademicSession @relation(fields: [schoolId, sessionId], references: [schoolId, id], onDelete: Restrict)
+  room       HostelRoom      @relation(fields: [schoolId, roomId], references: [schoolId, id], onDelete: Restrict)
 
   @@unique([schoolId, enrollmentId])
   @@index([schoolId, roomId])

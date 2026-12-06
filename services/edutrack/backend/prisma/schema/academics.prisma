@@ -187,6 +187,7 @@ model AcademicSession {
   studentSubjects       StudentSubject[]
   admissionApplications AdmissionApplication[]
   enrollments           Enrollment[]
+  bedAllocations        BedAllocation[]
   curriculumEntries     CurriculumEntry[]
   electiveGroups        ElectiveGroup[]
 
