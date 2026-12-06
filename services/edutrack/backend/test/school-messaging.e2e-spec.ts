@@ -64,9 +64,18 @@ describe('Parent messaging (e2e)', () => {
     contacts = (await parent.get(`${P}/contacts`)).body.data as ParentContacts;
     // A teacher of one of Funke's children who has signed in to the Teacher Workspace.
     const ids = contacts.children.flatMap((c) => c.teachers.map((x) => x.staffId));
+    // The seed gives one teacher an expired password on purpose, so skip old passwords.
+    const freshPassword = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
     const staff = await t.prisma.staff.findFirstOrThrow({
-      where: { id: { in: ids }, membership: { status: 'ACTIVE', user: { status: 'ACTIVE' } } },
+      where: {
+        id: { in: ids },
+        membership: {
+          status: 'ACTIVE',
+          user: { status: 'ACTIVE', passwordChangedAt: { gte: freshPassword } },
+        },
+      },
       include: { membership: { include: { user: true } } },
+      orderBy: { id: 'asc' },
     });
     teacherId = staff.id;
     teacherEmail = staff.membership!.user.email!;
