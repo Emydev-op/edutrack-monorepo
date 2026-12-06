@@ -8,6 +8,7 @@ import { isUuid } from '../../platform/shared/params.js';
 import { TenantPrismaService } from '../../tenancy/tenant-prisma.service.js';
 import { fail, plural } from '../academics/academic-format.js';
 import { outstandingBalances } from '../finance/finance-balances.js';
+import { BranchAccessService } from '../shared/branch-access.service.js';
 import { SchoolAuditService } from '../shared/school-audit.service.js';
 import { SectionAccessService } from '../shared/section-access.service.js';
 import { carryBoarding } from '../boarding/boarding-use.js';
@@ -118,6 +119,7 @@ export class PromotionService {
   constructor(
     private readonly tenant: TenantPrismaService,
     private readonly sections: SectionAccessService,
+    private readonly branches: BranchAccessService,
     private readonly access: StudentAccessService,
     private readonly audit: SchoolAuditService,
     private readonly clock: Clock,
@@ -267,7 +269,11 @@ export class PromotionService {
     const { from, to } = await this.sessions();
     if (!from) return null;
     const levels = await this.levels();
-    const classes = await this.classes(from.id, levels);
+    // A branch-scoped admin works on their own campuses' classes only.
+    const scope = this.branches.scope();
+    const classes = (await this.classes(from.id, levels)).filter(
+      (c) => !scope || scope.ids.includes(c.branchId),
+    );
     if (!classes.length) return null;
     const cls = classKey
       ? classes.find((c) => c.key === classKey.toLowerCase())
@@ -485,6 +491,7 @@ export class PromotionService {
   /** A class for a write: 404 when it isn't one, 403 outside a section admin's sections. */
   private async writable(classKey: string): Promise<ClassState> {
     if (!this.validKey(classKey)) throw AppException.notFound(CLASS_NOT_FOUND, 'CLASS_NOT_FOUND');
+    await this.branches.requireBranch(classKey.split('~')[1]);
     const st = await this.state(classKey);
     if (!st) throw AppException.notFound(CLASS_NOT_FOUND, 'CLASS_NOT_FOUND');
     await this.sections.require(st.cls.level.sectionId, 'promotion decisions');

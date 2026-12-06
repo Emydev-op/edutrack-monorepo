@@ -12,6 +12,7 @@ import { Portal } from '../../generated/prisma/enums.js';
 import { isUuid } from '../../platform/shared/params.js';
 import { TenantPrismaService } from '../../tenancy/tenant-prisma.service.js';
 import { matchesClass, placements, type Placement } from '../guardians/family-records.js';
+import { BranchAccessService } from '../shared/branch-access.service.js';
 import { SchoolAuditService } from '../shared/school-audit.service.js';
 import { asTx } from '../shared/tenant-tx.js';
 import type { CreateStudentLoginsDto, StudentLoginsQueryDto } from './dto/student-logins.dto.js';
@@ -53,15 +54,22 @@ export class StudentLoginsService {
     private readonly links: PortalLinksService,
     private readonly sessions: SessionService,
     private readonly clock: Clock,
+    private readonly branches: BranchAccessService,
   ) {}
 
   private get db() {
     return this.tenant.db;
   }
 
+  /** Current students (a branch-scoped admin's own campuses only) and where each is placed. */
   private async current() {
+    const scope = this.branches.scope();
     const students = await this.db.student.findMany({
-      where: { deletedAt: null, status: { in: [...CURRENT_STUDENT_STATUSES] } },
+      where: {
+        deletedAt: null,
+        status: { in: [...CURRENT_STUDENT_STATUSES] },
+        ...(scope && { branchId: { in: scope.ids } }),
+      },
       include: studentInclude,
       orderBy: [{ surname: 'asc' }, { firstName: 'asc' }, { id: 'asc' }],
     });

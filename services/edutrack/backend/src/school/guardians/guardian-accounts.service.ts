@@ -9,6 +9,7 @@ import { AppException } from '../../common/errors/app.exception.js';
 import type { Prisma } from '../../generated/prisma/client.js';
 import { isUuid } from '../../platform/shared/params.js';
 import { TenantPrismaService } from '../../tenancy/tenant-prisma.service.js';
+import { BranchAccessService } from '../shared/branch-access.service.js';
 import { SchoolAuditService } from '../shared/school-audit.service.js';
 import { asTx, type TenantTx } from '../shared/tenant-tx.js';
 import { grants, splitName } from '../users/access.js';
@@ -50,6 +51,7 @@ export class GuardianAccountsService {
     private readonly sessions: SessionService,
     private readonly audit: SchoolAuditService,
     private readonly clock: Clock,
+    private readonly branches: BranchAccessService,
   ) {}
 
   private get db() {
@@ -83,12 +85,17 @@ export class GuardianAccountsService {
    * child in a class or branch). Guardians who can't be invited are listed with the reason.
    */
   async inviteMany(dto: InviteGuardiansDto) {
+    // A branch-scoped admin invites parents of children at their own campuses only.
+    const scope = this.branches.scope();
     const where: Prisma.GuardianWhereInput = {
       ...LIVE_GUARDIAN,
       ...(dto.ids
         ? { id: { in: dto.ids.filter(isUuid) } }
         : { OR: [{ membership: null }, { membership: { status: 'REVOKED' } }] }),
-      ...(dto.branchId && { students: { some: { student: { branchId: dto.branchId } } } }),
+      AND: [
+        ...(dto.branchId ? [{ students: { some: { student: { branchId: dto.branchId } } } }] : []),
+        ...(scope ? [{ students: { some: { student: { branchId: { in: scope.ids } } } } }] : []),
+      ],
     };
     let list = await this.db.guardian.findMany({
       where,

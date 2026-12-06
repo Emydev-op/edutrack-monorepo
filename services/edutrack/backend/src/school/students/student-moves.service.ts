@@ -5,6 +5,7 @@ import { RequestContext } from '../../common/context/request-context.js';
 import { AppException } from '../../common/errors/app.exception.js';
 import { isUuid } from '../../platform/shared/params.js';
 import { StorageService } from '../../storage/storage.service.js';
+import { BranchAccessService } from '../shared/branch-access.service.js';
 import { SchoolAuditService } from '../shared/school-audit.service.js';
 import { asTx, type TenantTx } from '../shared/tenant-tx.js';
 import { plural, withNotice } from '../staff/staff-audit.js';
@@ -51,6 +52,7 @@ export class StudentMovesService {
     private readonly access: StudentAccessService,
     private readonly storage: StorageService,
     private readonly audit: SchoolAuditService,
+    private readonly branches: BranchAccessService,
   ) {}
 
   private get db() {
@@ -338,6 +340,7 @@ export class StudentMovesService {
     if (new Set(enrollments.map((x) => x.e.branchId)).size > 1)
       throw unprocessable('Choose students from one branch to move them to another arm.');
     const { e: first } = enrollments[0]!;
+    await this.branches.requireBranch(first.branchId);
     const level = first.level.name;
     const arm = await this.db.classArm.findFirst({
       where: { branchId: first.branchId, levelId: first.levelId, name: dto.arm, archivedAt: null },
@@ -413,6 +416,7 @@ export class StudentMovesService {
     if (branches.size > 1)
       throw unprocessable('Choose students from one branch to enroll them together.');
     const branchId = enrollments[0]!.e!.branchId;
+    await this.branches.requireBranch(branchId);
     const arm = await this.db.classArm.findFirst({
       where: { branchId, name: dto.arm, archivedAt: null, level: { name: dto.level } },
       include: { level: { select: { id: true, name: true } } },

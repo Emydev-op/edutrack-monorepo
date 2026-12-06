@@ -5,6 +5,7 @@ import type { TeachingAssignmentType } from '../../generated/prisma/enums.js';
 import { AcademicCatalogService, type ArmInfo } from '../academics/academic-catalog.service.js';
 import { fail, plural, requireOpenTerm, staffName } from '../academics/academic-format.js';
 import { SCORED } from '../curriculum/curriculum.service.js';
+import { BranchAccessService } from '../shared/branch-access.service.js';
 import { SchoolAuditService } from '../shared/school-audit.service.js';
 import { SetupStateService } from '../shared/setup-state.service.js';
 import { asTx, type TenantTx } from '../shared/tenant-tx.js';
@@ -48,6 +49,7 @@ export class AssignmentsService {
     private readonly audit: SchoolAuditService,
     private readonly setup: SetupStateService,
     private readonly sectionAccess: SectionAccessService,
+    private readonly branchAccess: BranchAccessService,
   ) {}
 
   private get db() {
@@ -320,6 +322,7 @@ export class AssignmentsService {
     const { session, term } = await this.requireTerm(termId);
     requireOpenTerm(term);
     await this.sectionAccess.requireArm(p.armId, 'teacher assignments');
+    await this.branchAccess.requireArm(p.armId);
     const teacher = p.teacherId
       ? await this.db.staff.findFirst({
           where: { id: p.teacherId, kind: 'TEACHING', status: 'ACTIVE' },
@@ -430,6 +433,7 @@ export class AssignmentsService {
     });
     if (!a) throw fail('Assignment not found', 'ASSIGNMENT_NOT_FOUND', HttpStatus.NOT_FOUND);
     await this.sectionAccess.requireArm(a.armId, 'teacher assignments');
+    await this.branchAccess.requireArm(a.armId);
     const term = await this.db.term.findFirst({ where: { id: a.termId } });
     if (term) requireOpenTerm(term);
     if (
@@ -482,12 +486,14 @@ export class AssignmentsService {
     const { session, term } = await this.requireTerm(termId);
     requireOpenTerm(term);
     const previous = await this.catalog.previousTerm(term.id);
+    // A branch-scoped admin copies their own campuses' classes.
+    const scope = this.branchAccess.scope();
     const source = previous
       ? await this.db.teachingAssignment.findMany({
           where: {
             termId: previous.id,
             staff: { status: 'ACTIVE', kind: 'TEACHING' },
-            arm: { archivedAt: null },
+            arm: { archivedAt: null, ...(scope && { branchId: { in: scope.ids } }) },
           },
         })
       : [];

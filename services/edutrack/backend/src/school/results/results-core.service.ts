@@ -337,7 +337,43 @@ export class ResultsCoreService {
       ids.push(created.id);
     }
     if (!ids.length) return [];
-    return this.db.resultSheet.findMany({ where: { id: { in: ids } }, include: SHEET_INCLUDE });
+    const sheets = await this.db.resultSheet.findMany({
+      where: { id: { in: ids } },
+      include: SHEET_INCLUDE,
+    });
+    return this.dropEmptyElectives(sheets, term);
+  }
+
+  /**
+   * An elective nobody in the arm takes (everyone chose another option in its group) has no one
+   * to score: its untouched sheet is removed rather than left Not started, where it would hold
+   * up publishing and closing the term. It comes back if a student later chooses the subject.
+   */
+  private async dropEmptyElectives(sheets: SheetRecord[], term: TermInfo) {
+    const candidates = sheets.filter(
+      (s) => s.curriculumEntry.offering !== 'COMPULSORY' && s.status === 'NOT_STARTED',
+    );
+    if (!candidates.length) return sheets;
+    const empty = (await this.contexts(candidates, term))
+      .filter((c) => c.students.length === 0)
+      .map((c) => c.sheet.id);
+    if (!empty.length) return sheets;
+    const removed = await this.db.resultSheet.deleteMany({
+      where: {
+        id: { in: empty },
+        status: 'NOT_STARTED',
+        entries: { none: {} },
+        events: { none: {} },
+        corrections: { none: {} },
+      },
+    });
+    if (!removed.count) return sheets;
+    const still = new Set(
+      (
+        await this.db.resultSheet.findMany({ where: { id: { in: empty } }, select: { id: true } })
+      ).map((s) => s.id),
+    );
+    return sheets.filter((s) => !empty.includes(s.id) || still.has(s.id));
   }
 
   /** armId → its class teacher's staff id this session (current assignment). */

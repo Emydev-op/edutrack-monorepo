@@ -80,7 +80,9 @@ export class TeacherResultsService {
       }
     }
     const sheets = await this.core.ensureSheets(term, pairs);
-    return this.core.contexts(sheets, term);
+    // Only sheets I can open: a teacher assigned to a Nursery learning area (for its lessons)
+    // doesn't rate it; the class teacher does.
+    return (await this.core.contexts(sheets, term)).filter((c) => c.teacherIds.includes(staffId));
   }
 
   private static order(a: SheetCtx, b: SheetCtx) {
