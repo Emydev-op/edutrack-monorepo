@@ -11,6 +11,9 @@ import type {
   Correction,
   CurriculumView,
   LoginResponse,
+  PastResultsOverview,
+  PastResultsPreview,
+  PastResultsSaved,
   PromotionView,
   PublishCheck,
   ReportCard,
@@ -24,6 +27,7 @@ import type {
 } from '@/types';
 
 import { installMockApi } from '..';
+import { academicsData } from '../academics-db';
 import { hodDecision } from '../handlers/academics-results';
 
 async function signIn(email: string): Promise<AxiosInstance> {
@@ -245,6 +249,56 @@ describe('Academics · established school (Greenfield)', () => {
       expect(applied.data.status).toBe('Applied');
     },
   );
+
+  it('lets promoted students move campus', async () => {
+    const { data } = await api.get<PromotionView>('/v1/academics/promotion');
+    expect(data.nextBranches.length).toBeGreaterThan(1);
+    expect(data.nextBranch).toBe(data.branch);
+    const lekki = data.nextBranches.find((b) => b.name !== data.branch)!;
+    const moved = await api.put<PromotionView>(`/v1/academics/promotion/${data.classId}`, {
+      decisions: [],
+      nextBranchId: lekki.id,
+    });
+    expect(moved.data.nextBranch).toBe(lekki.name);
+    const err = await failure(
+      api.put(`/v1/academics/promotion/${data.classId}`, { decisions: [], nextBranchId: 'nope' }),
+    );
+    expect(err.status).toBe(422);
+    await api.put(`/v1/academics/promotion/${data.classId}`, {
+      decisions: [],
+      nextBranchId: data.nextBranchId,
+    });
+  });
+
+  it('uploads past results for terms before EduTrack', async () => {
+    const none = await api.get<PastResultsOverview>('/v1/academics/results/past');
+    expect(none.data.terms).toEqual([]);
+    academicsData.greenfield!.startedOn = '2026-01-10';
+    const { data } = await api.get<PastResultsOverview>('/v1/academics/results/past');
+    expect(data.terms.map((t) => t.name)).toEqual(['First Term']);
+    const term = data.terms[0]!;
+    const cls = term.classes[0]!;
+    const base = `/v1/academics/results/past/${term.id}/${cls.armId}`;
+    const xlsx = await api.post<PastResultsPreview>(`${base}/preview`, {
+      fileName: 'class.xlsx',
+      text: 'UEsDBA==',
+    });
+    expect(xlsx.data.withIssues).toBe(0);
+    const bad = await api.post<PastResultsPreview>(`${base}/preview`, {
+      fileName: 'class.csv',
+      text: `Admission No,${xlsx.data.subjects[0]!.code}\nNOPE,120\n`,
+    });
+    expect(bad.data.withIssues).toBe(1);
+    expect(bad.data.rows[0]!.issues.length).toBe(2);
+    expect((await failure(api.post(base, { fileName: 'class.csv', text: 'x' }))).status).toBe(422);
+    const saved = await api.post<PastResultsSaved>(base, { fileName: 'class.xlsx', text: 'x' });
+    expect(saved.data.subjectsSaved).toBe(cls.subjects);
+    const after = await api.get<PastResultsOverview>('/v1/academics/results/past');
+    expect(after.data.terms[0]!.classes.find((c) => c.armId === cls.armId)!.uploaded).toBe(
+      cls.subjects,
+    );
+    delete academicsData.greenfield!.startedOn;
+  });
 
   it('requires reasons for promotion exceptions and creates enrollments', LONG, async () => {
     const { data } = await api.get<PromotionView>('/v1/academics/promotion');

@@ -151,6 +151,8 @@ export interface PromotionClassRec {
   level: string;
   arm: string;
   nextLevel: string | null;
+  /** The campus promoted students move to (branch id); unset = their own campus. */
+  nextBranchId?: string;
   status: 'Pending' | 'Complete' | 'Graduated';
   total: number;
   students: PromotionStudentRec[];
@@ -186,6 +188,11 @@ export interface AcademicsData {
   /** Subjects only some arms take (unset = none). */
   arms?: CurriculumArms;
   groups: ElectiveGroup[];
+  /**
+   * When the school started on EduTrack (mock only; the real API uses the subscription's start).
+   * Terms that ended before it take a past-results upload. Unset: none do.
+   */
+  startedOn?: string;
   teachers: TeacherRec[];
   assignments: AssignmentRec[];
   /** Last term's assignments, for "Copy from previous term". */
@@ -403,6 +410,8 @@ export const PUBLIC_HOLIDAYS: [string, string][] = [
 /* ---------------- Departments and HODs ---------------- */
 
 export interface DepartmentRec {
+  /** Given when first listed (mock only). */
+  id?: string;
   name: string;
   /** Staff id of the HOD, or null when the post is vacant. */
   hodId: string | null;

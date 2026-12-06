@@ -376,6 +376,14 @@ const onCopied = (h: Hostel) => router.push({ name: b.hostel.name, params: { id:
                 <span v-if="r.beds.length" class="truncate text-xs text-faint">{{
                   bedSummary(r.beds)
                 }}</span>
+                <span v-if="r.levels?.length" class="mt-1 flex flex-wrap gap-1">
+                  <span
+                    v-for="l in r.levels"
+                    :key="l"
+                    class="rounded-full bg-brand-subtle px-1.5 py-px text-[11px] font-medium text-brand-strong"
+                    >{{ l }}</span
+                  >
+                </span>
               </button>
               <span class="relative z-10 -mr-1.5 -mt-1">
                 <RowActions

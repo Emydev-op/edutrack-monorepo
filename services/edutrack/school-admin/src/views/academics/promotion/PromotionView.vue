@@ -48,14 +48,18 @@ const studentsNeed = (n: number) =>
 
 /** Local edits: studentId → decision and reason. */
 const edits = ref<Record<string, { decision: PromotionDecision | null; reason: string }>>({});
+/** The campus promoted students move to (branch id), as chosen here. */
+const campus = ref('');
 const dirty = ref(false);
 watch(
   () =>
-    view.value?.classId + JSON.stringify(view.value?.students.map((s) => [s.decision, s.reason])),
+    `${view.value?.classId}|${view.value?.nextBranchId}|` +
+    JSON.stringify(view.value?.students.map((s) => [s.decision, s.reason])),
   () => {
     edits.value = Object.fromEntries(
       (view.value?.students ?? []).map((s) => [s.id, { decision: s.decision, reason: s.reason }]),
     );
+    campus.value = view.value?.nextBranchId ?? '';
     dirty.value = false;
   },
   { immediate: true },
@@ -70,6 +74,28 @@ const level = computed(() => view.value?.level ?? '');
 const choices = computed(() =>
   DECISIONS.filter((d) => (nextLevel.value ? d !== 'Graduate' : d !== 'Promote')),
 );
+/** The chosen campus's name; null for a final class. */
+const campusName = computed(
+  () =>
+    view.value?.nextBranches.find((b) => b.id === campus.value)?.name ??
+    view.value?.nextBranch ??
+    null,
+);
+/** Promoted students change campus (e.g. Primary 6 moving up to the secondary campus). */
+const movesCampus = computed(() => !!campusName.value && campusName.value !== view.value?.branch);
+/** Offer the choice when more than one campus runs the next class, or the class moves anyway. */
+const showCampus = computed(
+  () =>
+    !!view.value?.nextLevel &&
+    ((view.value?.nextBranches.length ?? 0) > 1 ||
+      (!!view.value?.nextBranch && view.value.nextBranch !== view.value.branch)),
+);
+const campusChanged = computed(() => campus.value !== (view.value?.nextBranchId ?? ''));
+const atCampus = computed(() => (movesCampus.value ? ` at ${campusName.value}` : ''));
+function setCampus(id: string) {
+  campus.value = id;
+  dirty.value = true;
+}
 const mustPass = computed(() => view.value?.mustPass ?? []);
 const columns = computed(
   () =>
@@ -94,10 +120,10 @@ const place = (lvl: string, arm: string | null) =>
 const nextFor = (s: PromotionStudent) => {
   const d = decisionOf(s);
   // The server's placement is exact for saved decisions; local edits are a preview.
-  if (applied.value || d === s.decision) return s.next;
+  if (applied.value || (d === s.decision && !campusChanged.value)) return s.next;
   switch (d) {
     case 'Promote':
-      return nextLevel.value ? place(nextLevel.value, s.arm) : 'Graduates';
+      return nextLevel.value ? `${place(nextLevel.value, s.arm)}${atCampus.value}` : 'Graduates';
     case 'Repeat':
       return `${place(level.value, s.arm)} (repeat)`;
     case 'Graduate':
@@ -151,6 +177,7 @@ async function saveDecisions(quiet = false) {
     await save.mutateAsync({
       classId: view.value!.classId,
       decisions: Object.entries(edits.value).map(([studentId, e]) => ({ studentId, ...e })),
+      ...(nextLevel.value && campus.value ? { nextBranchId: campus.value } : {}),
     });
     dirty.value = false;
     if (!quiet) toast.success('Decisions saved.');
@@ -170,7 +197,7 @@ async function confirmApply() {
     details: [
       [
         'Promote',
-        `${count('Promote')} · new ${v.to} enrollment in ${nextLevel.value ?? 'the next class'}`,
+        `${count('Promote')} · new ${v.to} enrollment in ${nextLevel.value ?? 'the next class'}${campusName.value ? ` at ${campusName.value}` : ''}${movesCampus.value ? ` (moving from ${v.branch})` : ''}`,
       ],
       ['Repeat', `${count('Repeat')} · new ${v.to} enrollment in ${level.value}`],
       ...(count('Graduate')
@@ -308,6 +335,12 @@ async function confirmApply() {
 
     <section class="flex flex-col gap-1 rounded-lg border bg-card px-4.5 py-3.5">
       <span class="text-xs font-medium tracking-[0.04em] text-faint uppercase">Promotion rule</span>
+      <span v-if="view.nextLevel" class="text-[13px]"
+        >Promoted students go to
+        <span class="font-medium"
+          >{{ view.nextLevel }}{{ campusName ? ` at ${campusName}` : '' }}</span
+        >.</span
+      >
       <span class="text-[13px]">{{ view.rule }}</span>
       <span class="text-xs text-muted-foreground"
         >{{
@@ -321,6 +354,36 @@ async function confirmApply() {
             : 'Eligibility suggestions are turned off in Settings → Academic.'
         }}</span
       >
+    </section>
+
+    <section
+      v-if="showCampus"
+      class="flex flex-wrap items-end gap-x-6 gap-y-2 rounded-lg border bg-card px-4.5 py-3.5"
+      aria-label="Next campus"
+    >
+      <label class="flex flex-col gap-1.5">
+        <span class="text-xs font-medium tracking-[0.04em] text-faint uppercase"
+          >Moves to campus</span
+        >
+        <span v-if="applied" class="text-[13px] font-medium">{{ campusName }}</span>
+        <select
+          v-else
+          :value="campus"
+          aria-label="Campus promoted students move to"
+          :disabled="!can('students.promote')"
+          class="h-9 min-w-[220px] rounded-md border bg-card px-2.5 text-sm"
+          @change="setCampus(($event.target as HTMLSelectElement).value)"
+        >
+          <option v-for="b in view.nextBranches" :key="b.id" :value="b.id">
+            {{ b.name }}{{ b.name === view.branch ? ' (same campus)' : '' }}
+          </option>
+        </select>
+      </label>
+      <span class="pb-2 text-xs text-muted-foreground">{{
+        movesCampus
+          ? `Promoted students move to ${campusName} when ${view.to || 'the next session'} starts.`
+          : `Promoted students stay at ${view.branch}.`
+      }}</span>
     </section>
 
     <section

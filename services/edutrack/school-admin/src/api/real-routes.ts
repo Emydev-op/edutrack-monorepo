@@ -63,6 +63,9 @@ export const REAL_ROUTES: readonly string[] = [
   'POST /v1/academics/subjects',
   'PUT /v1/academics/subjects/:code',
   'DELETE /v1/academics/subjects/:code',
+  // Subjects › Departments (departments and their HODs).
+  '* /v1/academics/departments',
+  '* /v1/academics/departments/:id',
   'GET /v1/academics/assignments',
   'POST /v1/academics/assignments',
   'POST /v1/academics/assignments/check',
@@ -92,6 +95,11 @@ export const REAL_ROUTES: readonly string[] = [
   'PUT /v1/academics/results/head-remarks/:armId',
   'GET /v1/academics/results/corrections',
   'POST /v1/academics/results/corrections/:id/:action',
+  // Past results: terms from before the school started on EduTrack, uploaded from paper.
+  'GET /v1/academics/results/past',
+  'GET /v1/academics/results/past/:termId/:armId/template',
+  'POST /v1/academics/results/past/:termId/:armId/preview',
+  'POST /v1/academics/results/past/:termId/:armId',
   'GET /v1/academics/promotion',
   'PUT /v1/academics/promotion/:classId',
   'POST /v1/academics/promotion/:classId/apply',

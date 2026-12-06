@@ -65,6 +65,7 @@ export const queryKeys = {
     classes: ['academics', 'classes'] as const,
     classDetail: (id: string) => ['academics', 'class', id] as const,
     curriculum: ['academics', 'curriculum'] as const,
+    departments: ['academics', 'departments'] as const,
     assignments: (branch: string) => ['academics', 'assignments', branch] as const,
     timetableArms: (term: string, branch: string) =>
       ['academics', 'timetable-arms', term, branch] as const,
@@ -75,6 +76,7 @@ export const queryKeys = {
     reportCard: (id: string) => ['academics', 'report-card', id] as const,
     headRemarks: (arm: string) => ['academics', 'head-remarks', arm] as const,
     corrections: ['academics', 'corrections'] as const,
+    pastResults: ['academics', 'past-results'] as const,
     attendance: (params: object) => ['academics', 'attendance', params] as const,
     attendanceArm: (arm: string, params: object) =>
       ['academics', 'attendance-arm', arm, params] as const,

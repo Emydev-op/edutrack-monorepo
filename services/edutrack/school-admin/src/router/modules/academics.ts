@@ -124,6 +124,10 @@ export const academicsRoutes: RouteRecordRaw[] = [
         ...a.groups,
         component: () => import('@/views/academics/subjects/ElectiveGroupsTab.vue'),
       },
+      {
+        ...a.departments,
+        component: () => import('@/views/academics/subjects/DepartmentsTab.vue'),
+      },
     ],
   },
   {
@@ -185,6 +189,15 @@ export const academicsRoutes: RouteRecordRaw[] = [
       title: 'Result corrections',
       nav: a.results.name,
       breadcrumb: [ACADEMICS, RESULTS, { label: 'Corrections' }],
+    },
+  },
+  {
+    ...a.pastResults,
+    component: () => import('@/views/academics/results/PastResultsView.vue'),
+    meta: {
+      title: 'Upload past results',
+      nav: a.results.name,
+      breadcrumb: [ACADEMICS, RESULTS, { label: 'Past results' }],
     },
   },
   {
