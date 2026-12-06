@@ -356,7 +356,9 @@ export class School {
     const api = await this.api();
     await ok(api.post(`${A}/subjects/defaults`));
     const v = await ok(api.get(`${A}/curriculum`));
-    for (const sub of v.subjects as Json[]) if (sub.id) this.subjectIds[sub.code] = sub.id;
+    // The curriculum screen works by code; choices are sent as the subjects' ids.
+    for (const sub of await this.t.prisma.subject.findMany({ where: { schoolId: this.schoolId } }))
+      this.subjectIds[sub.code] = sub.id;
     const curriculum: Record<string, Record<string, Record<string, 'C' | 'E'>>> = {};
     for (const [section, levels] of Object.entries(v.curriculum as Record<string, Json>))
       curriculum[section] = Object.fromEntries(
@@ -480,28 +482,24 @@ export class School {
       );
     else
       top = await ok(
-        api
-          .post('/api/v1/organogram/positions')
-          .send({
-            title: 'Head of School',
-            parentId: null,
-            holderIds: [headStaffId],
-            suggestedRoles: [],
-            responsibilities: '',
-            approvals: [],
-          }),
-      );
-    await ok(
-      api
-        .post('/api/v1/organogram/positions')
-        .send({
-          title: 'Teachers',
-          parentId: top.id,
-          holderIds: underStaffIds,
-          suggestedRoles: ['Teacher'],
+        api.post('/api/v1/organogram/positions').send({
+          title: 'Head of School',
+          parentId: null,
+          holderIds: [headStaffId],
+          suggestedRoles: [],
           responsibilities: '',
           approvals: [],
         }),
+      );
+    await ok(
+      api.post('/api/v1/organogram/positions').send({
+        title: 'Teachers',
+        parentId: top.id,
+        holderIds: underStaffIds,
+        suggestedRoles: ['Teacher'],
+        responsibilities: '',
+        approvals: [],
+      }),
     );
     return ok(api.post('/api/v1/setup/steps/organogram-roles/complete'));
   }
@@ -548,6 +546,8 @@ export class School {
     arm?: string;
     religious?: string;
     elective?: string;
+    /** Subject choices by code: `{ electives: ['BIO'] }` (sent as the subjects' ids). */
+    subjects?: { religious?: string; electives?: string[] };
     by?: Person;
   }): Promise<Kid> {
     const api = await this.as(o.by ?? this.admin);
@@ -576,6 +576,12 @@ export class School {
         documents: { birth: 'birth.pdf', photo: null, report: null },
         billing: 'full',
         siblingDiscount: false,
+        ...(o.subjects && {
+          subjects: {
+            religious: o.subjects.religious ? this.subjectIds[o.subjects.religious] : null,
+            electives: (o.subjects.electives ?? []).map((c) => this.subjectIds[c]),
+          },
+        }),
       }),
     );
     const kid: Kid = {
@@ -659,26 +665,24 @@ export class School {
       const ct = await this.as(c.classTeacher);
       for (const k of this.kids.filter((x) => x.armId === c.armId))
         await ok(
-          ct
-            .put(`/api/v1/class-teacher/report-cards/${k.id}`)
-            .send(
-              c.nursery
-                ? {
-                    remark: `${k.first} had a cheerful, curious term with us.`,
-                    height: 100 + i,
-                    weight: 16 + i,
-                  }
-                : {
-                    remark: `${k.first} worked steadily through the term.`,
-                    ratings: {
-                      Punctuality: 4,
-                      Neatness: 4,
-                      Attentiveness: 4,
-                      'Relationship with others': 4,
-                      Leadership: 3,
-                    },
+          ct.put(`/api/v1/class-teacher/report-cards/${k.id}`).send(
+            c.nursery
+              ? {
+                  remark: `${k.first} had a cheerful, curious term with us.`,
+                  height: 100 + i,
+                  weight: 16 + i,
+                }
+              : {
+                  remark: `${k.first} worked steadily through the term.`,
+                  ratings: {
+                    Punctuality: 4,
+                    Neatness: 4,
+                    Attentiveness: 4,
+                    'Relationship with others': 4,
+                    Leadership: 3,
                   },
-            ),
+                },
+          ),
         );
       await ok(approver.post(`${R}/publish/${c.armId}`).send({ acknowledged: true }));
     }
