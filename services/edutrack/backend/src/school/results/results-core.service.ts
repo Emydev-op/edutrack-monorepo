@@ -426,10 +426,14 @@ export class ResultsCoreService {
           }),
           this.db.electiveGroupSubject.findMany({
             where: { group: { sessionId: t.sessionId } },
-            select: { groupId: true, subjectId: true },
+            select: { groupId: true, subjectId: true, group: { select: { minPicks: true } } },
           }),
         ])
       : [[], []];
+    /** Groups a student may leave empty (e.g. one of two SSS tracks). */
+    const optional = new Set(
+      groupSubjects.filter((g) => g.group.minPicks === 0).map((g) => g.groupId),
+    );
     /** The subjects of each elective group, and the groups each subject is in. */
     const groupOf = new Map<string, Set<string>>();
     const subjectsIn = new Map<string, Set<string>>();
@@ -457,8 +461,11 @@ export class ResultsCoreService {
         onRoll = onRoll.filter((e) => {
           const mine = electives.filter((c) => c.studentId === e.studentId);
           if (mine.some((c) => c.subjectId === sheet.subjectId)) return true;
+          // In a group that may be left empty, a student whose choices are recorded (they
+          // took the other track, say) has decided against it.
           const decided = groups
-            ? mine.some((c) => (c.groupId && groups.has(c.groupId)) || options.has(c.subjectId))
+            ? mine.some((c) => (c.groupId && groups.has(c.groupId)) || options.has(c.subjectId)) ||
+              (mine.length > 0 && [...groups].every((g) => optional.has(g)))
             : mine.length > 0;
           if (!decided) undecided.push(e.studentId);
           return !decided;

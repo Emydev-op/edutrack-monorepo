@@ -6,6 +6,7 @@ import { SessionService } from '../../auth/session.service.js';
 import { Clock } from '../../common/clock/clock.js';
 import { RequestContext } from '../../common/context/request-context.js';
 import { AppException } from '../../common/errors/app.exception.js';
+import { moduleLocked, planIncludes } from '../../common/plan/plan-access.js';
 import type { Prisma } from '../../generated/prisma/client.js';
 import { isUuid } from '../../platform/shared/params.js';
 import { TenantPrismaService } from '../../tenancy/tenant-prisma.service.js';
@@ -58,8 +59,17 @@ export class GuardianAccountsService {
     return this.tenant.db;
   }
 
+  /** No invitations (and no SMS) for a portal the school's plan doesn't include. */
+  private async requireParentPortal() {
+    const sub = await this.db.subscription.findFirst({
+      select: { plan: { select: { name: true, modules: true } } },
+    });
+    if (!planIncludes(sub?.plan.modules, 'parent')) throw moduleLocked('parent', sub?.plan.name);
+  }
+
   /** "Add guardian" with "Invite to parent portal" also needs the invite permission. */
   async requireInvitePermission() {
+    await this.requireParentPortal();
     const ctx = RequestContext.get();
     const m = await this.db.schoolMembership.findFirst({
       where: { id: ctx?.membershipId ?? '', userId: ctx?.userId ?? '', status: 'ACTIVE' },
@@ -74,6 +84,7 @@ export class GuardianAccountsService {
 
   /** Invites (or re-sends to) one guardian. Returns how the link went out, for the message. */
   async inviteOne(id: string): Promise<{ sentTo: string; resent: boolean }> {
+    await this.requireParentPortal();
     const g = await this.guardians.load(id);
     const { invitationId, resent } = await this.db.$transaction((tx) => this.prepare(tx, g));
     await this.deliver(invitationId, resent);
@@ -85,6 +96,7 @@ export class GuardianAccountsService {
    * child in a class or branch). Guardians who can't be invited are listed with the reason.
    */
   async inviteMany(dto: InviteGuardiansDto) {
+    await this.requireParentPortal();
     // A branch-scoped admin invites parents of children at their own campuses only.
     const scope = this.branches.scope();
     const where: Prisma.GuardianWhereInput = {
