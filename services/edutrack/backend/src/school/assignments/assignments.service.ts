@@ -514,6 +514,7 @@ export class AssignmentsService {
           subjectId: a.subjectId,
           staffId: a.staffId,
           type: a.type,
+          lead: a.lead,
           periodsPerWeek: a.periodsPerWeek,
         })),
       });

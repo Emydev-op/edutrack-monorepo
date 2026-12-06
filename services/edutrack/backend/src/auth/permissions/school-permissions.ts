@@ -71,8 +71,8 @@ export const PREDEFINED_SCHOOL_ROLES: readonly PredefinedRole[] = [
     permissions: {
       students: ['view', 'create', 'edit', 'archive', 'promote'],
       academics: ['view', 'configure', 'timetable'],
-      results: ['view', 'publish'],
-      finance: ['view'],
+      results: ['view', 'approve', 'publish'],
+      finance: ['view', 'invoice'],
       inventory: ['view'],
       comms: ['view', 'class', 'school'],
       settings: ['profile', 'branches', 'users', 'roles'],

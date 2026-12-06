@@ -100,7 +100,9 @@ describe('Platform schools and subscriptions (e2e)', () => {
         expect((res.body.data as School[]).map((s) => s.id)).toContain(ids[slug]);
       }
       const enterprise = await api.get('/api/v1/platform/schools?plan=Enterprise');
-      expect((enterprise.body.data as School[]).map((s) => s.id)).toEqual([ids.kingsway]);
+      // Other specs (the full school year) provision Enterprise schools too.
+      expect((enterprise.body.data as School[]).map((s) => s.id)).toContain(ids.kingsway);
+      expect((enterprise.body.data as School[]).every((s) => s.plan === 'Enterprise')).toBe(true);
       const rivers = await api.get('/api/v1/platform/schools?state=Rivers');
       expect((rivers.body.data as School[]).map((s) => s.id)).toEqual([ids.kingsway]);
       const byAdmin = await api.get('/api/v1/platform/schools?search=briggs');

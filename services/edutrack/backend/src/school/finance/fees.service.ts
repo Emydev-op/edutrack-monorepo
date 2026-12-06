@@ -167,7 +167,7 @@ export class FeesService {
           description: 'Invoices can only be created from a published fee structure.',
           action: {
             label: 'Open structure',
-            to: { name: FIN_ROUTE.fees, query: { tab: 'structures', term: term.id, branch: b.id } },
+            to: { name: FIN_ROUTE.feeStructure, query: { term: term.id, branch: b.id } },
           },
         });
     }
@@ -183,8 +183,8 @@ export class FeesService {
           action: {
             label: 'Open structure',
             to: {
-              name: FIN_ROUTE.fees,
-              query: { tab: 'structures', term: next.id, branch: missing[0]!.id },
+              name: FIN_ROUTE.feeStructure,
+              query: { term: next.id, branch: missing[0]!.id },
             },
           },
         });

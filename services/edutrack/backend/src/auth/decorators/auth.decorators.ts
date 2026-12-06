@@ -29,6 +29,17 @@ export const RequirePermission = (...permissions: SchoolPermission[]) =>
   );
 
 /**
+ * School routes open to a role holding any one of these, e.g. the school's bank accounts, which
+ * whoever sets the fees or records the payments keeps up to date. Stored as one "a|b" entry.
+ */
+export const RequireAnyPermission = (...permissions: SchoolPermission[]) =>
+  applyDecorators(
+    SetMetadata(REQUIRED_PERMISSIONS, [permissions.join('|')]),
+    ApiBearerAuth(),
+    ApiForbiddenResponse({ description: `Needs one of: ${permissions.join(', ')}` }),
+  );
+
+/**
  * Back-office routes: a platform session of an ACTIVE platform staff member whose role holds every
  * listed permission (`@PlatformOnly('Schools.View')`). With no arguments, any active staff member.
  */

@@ -6,7 +6,11 @@ import {
   ApiTags,
   ApiUnprocessableEntityResponse,
 } from '@nestjs/swagger';
-import { Portals, RequirePermission } from '../../auth/decorators/auth.decorators.js';
+import {
+  Portals,
+  RequireAnyPermission,
+  RequirePermission,
+} from '../../auth/decorators/auth.decorators.js';
 import { ResponseMessage } from '../../common/http/api-response.js';
 import { plural } from './finance-format.js';
 import { AccountsService } from './accounts.service.js';
@@ -44,7 +48,7 @@ export class AccountsController {
 
   @ResponseMessage((a: AccountView) => `${a.name} added.`)
   @Post('accounts')
-  @RequirePermission('finance.payment')
+  @RequireAnyPermission('finance.invoice', 'finance.payment')
   @ApiOperation({ summary: 'Adds a bank or cash account' })
   @ApiUnprocessableEntityResponse({ description: 'VALIDATION' })
   create(@Body() dto: AccountDto) {
@@ -103,7 +107,7 @@ export class AccountsController {
 
   @ResponseMessage((a: AccountView) => `${a.name} saved.`)
   @Put('accounts/:id')
-  @RequirePermission('finance.payment')
+  @RequireAnyPermission('finance.invoice', 'finance.payment')
   @ApiOperation({ summary: 'Edits an account' })
   update(@Param('id') id: string, @Body() dto: AccountDto) {
     return this.accounts.update(id, dto);

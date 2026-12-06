@@ -154,7 +154,7 @@ function removePosition(p: Position) {
     :description="
       stepDone
         ? 'You can keep editing positions here. Changes don’t affect the step.'
-        : 'Add the positions in your school and who holds them, then mark this step complete. At least one position must report to the top.'
+        : 'Add the positions in your school and who holds them, then mark this step complete. The top position needs someone in it, and at least one position must report to it.'
     "
   >
     <template #action>

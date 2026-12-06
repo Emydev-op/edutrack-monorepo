@@ -273,8 +273,8 @@ export const SUGGESTED_GROUPS: Record<string, [string, string[], number, number,
   ],
   SSS: [
     ['Religious Studies', ['CRS', 'IRS'], 0, 1, ''],
-    ['Science track', ['BIO', 'CHE', 'PHY', 'FMT', 'AGR'], 3, 4, 'Requires Academic Head approval'],
-    ['Commercial & arts track', ['ECO', 'GOV', 'LIE', 'GEO', 'COM', 'ACC'], 3, 4, ''],
+    ['Science track', ['BIO', 'CHE', 'PHY', 'FMT', 'AGR'], 0, 4, 'Requires Academic Head approval'],
+    ['Commercial & arts track', ['ECO', 'GOV', 'LIE', 'GEO', 'COM', 'ACC'], 0, 4, ''],
   ],
 };
 

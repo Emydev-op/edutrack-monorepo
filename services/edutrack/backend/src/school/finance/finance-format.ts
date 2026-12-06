@@ -420,6 +420,7 @@ export const classOf = (s: { level: string; arm: string | null }) =>
 export const FIN_ROUTE = {
   overview: 'finance',
   fees: 'fees',
+  feeStructure: 'fee-structure',
   invoices: 'invoices',
   invoiceGenerate: 'invoices-generate',
   invoiceDetail: 'invoice',
