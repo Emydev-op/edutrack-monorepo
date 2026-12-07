@@ -42,6 +42,8 @@ const props = defineProps<{
   student: PlaceTarget | null;
   /** The hostel to start with (e.g. from a hostel's Beds view). */
   hostelId?: string;
+  /** `next`: place them for next session (promoted boarders, before it starts). */
+  session?: 'next';
 }>();
 const open = defineModel<boolean>('open', { required: true });
 const emit = defineEmits<{ placed: [] }>();
@@ -63,7 +65,10 @@ const hostels = computed(() => {
   );
 });
 const hostel = computed(() => hostels.value.find((h) => h.id === hostelSel.value));
-const { data: occupancy, isFetching: occupancyLoading } = useHostelOccupancyQuery(hostelSel);
+const { data: occupancy, isFetching: occupancyLoading } = useHostelOccupancyQuery(
+  hostelSel,
+  () => props.session,
+);
 const rooms = computed(() =>
   occupancy.value?.hostel.id === hostelSel.value ? occupancy.value.rooms : [],
 );
@@ -142,10 +147,14 @@ async function submit() {
       studentId: s.studentId,
       roomId: roomId.value,
       ...(bed.value ? { bed: bed.value } : {}),
+      ...(props.session ? { session: props.session } : {}),
     });
     if (!result) return;
+    // The reply is the student's place this session; next session's is the room just chosen.
+    const where =
+      !props.session && result.place ? placeLabel(result.place) : (room.value?.name ?? 'the room');
     toast.success(
-      `${s.name} ${s.place ? 'moved to' : 'placed in'} ${result.place ? placeLabel(result.place) : (room.value?.name ?? 'the room')}.`,
+      `${s.name} ${s.place ? 'moved to' : 'placed in'} ${where}${props.session ? ' for next session' : ''}.`,
     );
     open.value = false;
     emit('placed');

@@ -460,6 +460,22 @@ describe('Setup 3: secondary only, Student Portal without Parent Portal, plan li
       expect((await ok(api.post(`${A}/sessions/${s.sessionId}/close`))).session.status).toBe(
         'Closed',
       );
+      // The closed session's results are final: no more score corrections.
+      const old = await t.prisma.resultEntry.findFirstOrThrow({
+        where: {
+          studentId: s.kid('Chi').id,
+          sheet: { sessionId: s.sessionId, status: 'PUBLISHED', subject: { code: 'ENG' } },
+        },
+        include: { scores: { include: { component: true } } },
+      });
+      const late = await (await s.as(staff.eng!.person)).post('/api/v1/corrections').send({
+        sheetId: old.sheetId,
+        studentId: s.kid('Chi').id,
+        componentKey: old.scores[0]!.component.key,
+        proposed: 1,
+        reason: 'Script re-marked after the session closed.',
+      });
+      expect([late.status, late.body.error?.code]).toEqual([409, 'SESSION_CLOSED']);
       s.at(s.cal.next.firstDay);
       for (const k of kidsIn('SSS 3')) {
         const res = await s.signIn(k.student!);

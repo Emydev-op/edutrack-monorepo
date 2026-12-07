@@ -392,6 +392,8 @@ export interface DepartmentsView {
   departments: Department[];
   /** Active subjects in no department (their sheets go straight to the academic office). */
   unassignedSubjects: DepartmentSubject[];
+  /** Each subject's teachers this session (by subject id), to pick an HOD before saving. */
+  subjectTeachers: Record<string, { staffId: string; name: string }[]>;
 }
 
 export interface DepartmentInput {

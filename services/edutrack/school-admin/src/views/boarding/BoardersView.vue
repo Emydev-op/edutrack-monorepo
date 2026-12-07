@@ -48,6 +48,9 @@ const hostelId = useRouteQuery<string>('hostel', '');
 const levelId = useRouteQuery<string>('class', '');
 const unplaced = useRouteQuery<string>('unplaced', '');
 const q = useRouteQuery<string>('q', '');
+/** `next`: the Upcoming session, so promoted boarders can be roomed before it starts. */
+const sessionQ = useRouteQuery<string>('session', '');
+const session = computed(() => (sessionQ.value === 'next' ? ('next' as const) : undefined));
 const search = ref(q.value);
 const debounced = refDebounced(search, 300);
 watch(debounced, (v) => (q.value = v.trim()));
@@ -58,6 +61,7 @@ const { data, isPending, isError, refetch } = useBoardersQuery(() => ({
   levelId: levelId.value || undefined,
   unplaced: unplaced.value ? true : undefined,
   q: q.value || undefined,
+  session: session.value,
 }));
 const rows = computed(() => data.value?.boarders ?? []);
 const filtered = computed(
@@ -125,7 +129,7 @@ function takeOut(r: BoarderRow) {
     confirmLabel: 'Take out of room',
     tone: 'destructive',
     action: async () => {
-      await unplace.mutateAsync(r.studentId);
+      await unplace.mutateAsync({ studentId: r.studentId, session: session.value });
       toast.success(`${r.name} taken out of ${p.room}.`);
     },
   });
@@ -165,7 +169,11 @@ const columns: Column[] = [
 <template>
   <PageHeader
     title="Boarders"
-    :description="`${data?.session ?? ''}${data?.session ? ' · ' : ''}Students boarding this session and where they sleep.`"
+    :description="
+      data?.next
+        ? `${data.session} · Next session’s rooms. Promoted boarders keep their place when it still fits their new class; the rest need one.`
+        : `${data?.session ?? ''}${data?.session ? ' · ' : ''}Students boarding this session and where they sleep.`
+    "
   >
     <template #actions>
       <Button as-child variant="outline"
@@ -192,6 +200,28 @@ const columns: Column[] = [
         ></Button
       >
     </template>
+  </InlineNotice>
+
+  <div v-if="data?.nextSession || session" class="mb-4 flex flex-wrap items-center gap-2">
+    <Button size="sm" :variant="session ? 'outline' : 'default'" @click="sessionQ = ''"
+      >This session</Button
+    >
+    <Button size="sm" :variant="session ? 'default' : 'outline'" @click="sessionQ = 'next'"
+      >Next session{{ data?.nextSession ? ` · ${data.nextSession.name}` : '' }}</Button
+    >
+  </div>
+
+  <InlineNotice
+    v-if="!session && data?.nextSession?.unplaced"
+    tone="warning"
+    :title="`${formatCount(data.nextSession.unplaced)} boarder${data.nextSession.unplaced === 1 ? '' : 's'} need a place in ${data.nextSession.name}`"
+    description="Promoted boarders whose room doesn’t take their new class wait for a place. Room them before the session starts."
+  >
+    <template #action
+      ><Button variant="outline" size="sm" @click="sessionQ = 'next'"
+        >Room them now</Button
+      ></template
+    >
   </InlineNotice>
 
   <InlineNotice
@@ -279,5 +309,5 @@ const columns: Column[] = [
     </template>
   </DataTable>
 
-  <PlaceBoarderDialog v-model:open="placeOpen" :student="target" />
+  <PlaceBoarderDialog v-model:open="placeOpen" :student="target" :session="session" />
 </template>

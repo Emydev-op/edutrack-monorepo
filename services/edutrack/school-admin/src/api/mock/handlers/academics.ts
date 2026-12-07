@@ -1380,6 +1380,16 @@ function departmentsView(schoolId: string, acad: AcademicsData): DepartmentsView
       .filter((s) => s.status === 'Active' && !depts.some((d) => d.subjects.includes(s.code)))
       .map((s) => subject(s.code)!)
       .sort((a, b) => a.name.localeCompare(b.name)),
+    subjectTeachers: Object.fromEntries(
+      (acad.subjects ?? []).map((s) => [
+        s.code,
+        (acad.teachers ?? [])
+          .filter((t) =>
+            (acad.assignments ?? []).some((a) => a.subject === s.code && a.teacherId === t.id),
+          )
+          .map((t) => ({ staffId: t.id, name: t.name })),
+      ]),
+    ),
   };
 }
 

@@ -54,10 +54,35 @@ export class BoardersService {
     return RequestContext.schoolId()!;
   }
 
-  private async session() {
+  /**
+   * The session boarding works on, or (`next`) the Upcoming one after the Active session, so the
+   * office can room promoted boarders before the new session starts.
+   */
+  private async session(next = false) {
     const s = await boardingSession(this.db);
     if (!s) throw conflict('There’s no session set up yet.', 'NO_SESSION');
-    return s;
+    if (!next) return s;
+    const upcoming = await this.nextSession();
+    if (!upcoming)
+      throw conflict(
+        'There’s no next session yet. Create it in Sessions & Terms.',
+        'NO_NEXT_SESSION',
+      );
+    return upcoming;
+  }
+
+  /** The Upcoming session after the Active one (none while no session is Active). */
+  private async nextSession() {
+    const active = await this.db.academicSession.findFirst({
+      where: { status: 'ACTIVE' },
+      select: { id: true },
+    });
+    if (!active) return null;
+    return this.db.academicSession.findFirst({
+      where: { status: 'UPCOMING' },
+      orderBy: { startsOn: 'asc' },
+      select: { id: true, name: true },
+    });
   }
 
   /** The student's enrolment this session, with what boarding needs. */
@@ -306,8 +331,9 @@ export class BoardersService {
     roomId: string;
     bed?: string | null;
     confirm?: boolean;
+    session?: string;
   }) {
-    const session = await this.session();
+    const session = await this.session(dto.session === 'next');
     const e = await this.enrolment(dto.studentId, session.id);
     requireScopedBranch(e.branchId);
     const name = `${e.student.firstName} ${e.student.surname}`;
@@ -361,8 +387,8 @@ export class BoardersService {
   }
 
   /** Takes a boarder out of their room (they stay a boarder, waiting for a place). */
-  async unallocate(studentId: string) {
-    const session = await this.session();
+  async unallocate(studentId: string, next = false) {
+    const session = await this.session(next);
     const e = await this.enrolment(studentId, session.id);
     if (!e.bedAllocation) return this.student(studentId);
     await this.db.$transaction(async (tx) => {
@@ -388,8 +414,9 @@ export class BoardersService {
     levelId?: string;
     unplaced?: boolean;
     q?: string;
+    next?: boolean;
   }) {
-    const session = await this.session();
+    const session = await this.session(q.next);
     const text = (q.q ?? '').trim();
     const rows = await this.db.enrollment.findMany({
       where: {
@@ -454,8 +481,23 @@ export class BoardersService {
           }
         : null,
     }));
+    const upcoming = q.next ? session : await this.nextSession();
+    const waitingNext = upcoming
+      ? await this.db.enrollment.count({
+          where: {
+            sessionId: upcoming.id,
+            status: 'ACTIVE',
+            boarding: true,
+            bedAllocation: null,
+            ...(scopedBranchIds() && { branchId: { in: scopedBranchIds()! } }),
+          },
+        })
+      : 0;
     return {
       session: session.name,
+      next: !!q.next,
+      /** The Upcoming session, with how many of its boarders still need a place. */
+      nextSession: upcoming ? { name: upcoming.name, unplaced: waitingNext } : null,
       boarders: list,
       totals: {
         boarders: list.length,
@@ -466,8 +508,8 @@ export class BoardersService {
   }
 
   /** A hostel's rooms with who sleeps in each this session. */
-  async occupancy(hostelId: string) {
-    const session = await this.session();
+  async occupancy(hostelId: string, next = false) {
+    const session = await this.session(next);
     const hostel = await this.boarding.hostel(hostelId);
     const allocations = await this.db.bedAllocation.findMany({
       where: {
@@ -519,8 +561,8 @@ export class BoardersService {
    * Fills a hostel's free places with boarders at its campus who have no place yet, matching its
    * gender and classes. Classmates go into the same rooms, or are spread across rooms.
    */
-  async autoAllocate(hostelId: string, dto: { keepClassmates?: boolean }) {
-    const session = await this.session();
+  async autoAllocate(hostelId: string, dto: { keepClassmates?: boolean; session?: string }) {
+    const session = await this.session(dto.session === 'next');
     const hostel = await this.db.hostel.findFirst({
       where: { id: isUuid(hostelId) ? hostelId : undefined, archivedAt: null },
       include: {

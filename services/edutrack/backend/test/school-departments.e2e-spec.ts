@@ -81,6 +81,11 @@ describe('Departments (e2e)', () => {
       await staffId('c.nnamdi@greenfield.edu.ng'),
     );
     expect(res.body.data.unassignedSubjects.length).toBeGreaterThan(0);
+    // Each subject's teachers this session, to pick an HOD before a new department is saved.
+    const teachers = res.body.data.subjectTeachers as Record<string, { staffId: string }[]>;
+    const ofSciences = sciences.subjects.flatMap((s) => teachers[s.id] ?? []).map((p) => p.staffId);
+    expect(ofSciences.length).toBeGreaterThan(0);
+    for (const id of ofSciences) expect(sciences.candidates.map((c) => c.staffId)).toContain(id);
   });
 
   it('adds Science, moving its subjects from Sciences', async () => {

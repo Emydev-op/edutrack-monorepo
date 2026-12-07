@@ -203,10 +203,16 @@ export const useBoardersQuery = (params: MaybeRefOrGetter<BoarderQuery>) =>
   });
 
 /** A hostel's rooms this session with who sleeps in each. */
-export const useHostelOccupancyQuery = (hostelId: MaybeRefOrGetter<string>) =>
+export const useHostelOccupancyQuery = (
+  hostelId: MaybeRefOrGetter<string>,
+  session?: MaybeRefOrGetter<'next' | undefined>,
+) =>
   useQuery({
-    queryKey: computed(() => queryKeys.boarding.occupancy(toValue(hostelId))),
-    queryFn: () => getRequest<HostelOccupancy>(`${B}/hostels/${toValue(hostelId)}/occupancy`),
+    queryKey: computed(() => queryKeys.boarding.occupancy(toValue(hostelId), toValue(session))),
+    queryFn: () =>
+      getRequest<HostelOccupancy>(`${B}/hostels/${toValue(hostelId)}/occupancy`, {
+        params: cleanParams({ session: toValue(session) }),
+      }),
     enabled: computed(() => !!toValue(hostelId)),
   });
 
@@ -216,9 +222,12 @@ export const useAllocateMutation = () =>
 
 /** Takes a boarder out of their room; they stay a boarder, waiting for a place. */
 export const useUnplaceMutation = () =>
-  useBoardersMutation((studentId: string) =>
-    deleteRequest<StudentBoarding>(`${B}/allocations/${studentId}`),
-  );
+  useBoardersMutation((v: string | { studentId: string; session?: 'next' }) => {
+    const { studentId, session } = typeof v === 'string' ? { studentId: v, session: undefined } : v;
+    return deleteRequest<StudentBoarding>(`${B}/allocations/${studentId}`, {
+      params: cleanParams({ session }),
+    });
+  });
 
 export const useAutoAllocateMutation = () => {
   const qc = useQueryClient();

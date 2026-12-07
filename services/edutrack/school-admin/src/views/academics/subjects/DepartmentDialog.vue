@@ -66,8 +66,22 @@ const subjects = computed(() => {
 const movingIn = computed(() =>
   subjects.value.filter((s) => s.in && form.subjectCodes.includes(s.code)),
 );
-/** Saved candidates; subjects picked in this dialog count once it's saved. */
-const candidates = computed(() => props.department?.candidates ?? []);
+/**
+ * Who can head it: the saved department's candidates (its staff and teachers), plus teachers of
+ * the subjects picked in this dialog, so a new department gets its HOD in one step.
+ */
+const candidates = computed(() => {
+  const byId = new Map<string, { staffId: string; name: string }>();
+  for (const c of props.department?.candidates ?? []) byId.set(c.staffId, c);
+  for (const s of subjects.value)
+    if (form.subjectCodes.includes(s.code))
+      for (const t of props.view.subjectTeachers?.[s.id] ?? []) byId.set(t.staffId, t);
+  return [...byId.values()].sort((a, b) => a.name.localeCompare(b.name));
+});
+// An HOD who no longer teaches any picked subject (nor belongs to it) is cleared.
+watch(candidates, (list) => {
+  if (form.hodStaffId && !list.some((c) => c.staffId === form.hodStaffId)) form.hodStaffId = '';
+});
 
 const clearField = (k: string) => {
   if (fields.value[k])
@@ -185,16 +199,16 @@ async function submit() {
           label="Head of department"
           :error="err('hodStaffId')"
           :hint="
-            department
+            candidates.length
               ? 'Teachers of its subjects this session and its staff. A new HOD reviews sheets submitted from now on.'
-              : 'Save the department with its subjects first, then choose the HOD from their teachers.'
+              : 'Pick its subjects first: the HOD is chosen from their teachers.'
           "
         >
           <select
             id="dept-hod"
             v-model="form.hodStaffId"
             class="h-9 rounded-md border bg-card px-2.5 text-sm"
-            :disabled="!department"
+            :disabled="!candidates.length"
             :aria-invalid="!!err('hodStaffId')"
             @change="clearField('hodStaffId')"
           >

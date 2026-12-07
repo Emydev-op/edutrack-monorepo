@@ -183,12 +183,24 @@ export class AllocateDto {
   @IsOptional()
   @IsBoolean()
   confirm?: boolean;
+  @ApiPropertyOptional({
+    description: '`next`: the Upcoming session (room promoted boarders early)',
+  })
+  @IsOptional()
+  @IsIn(['current', 'next'])
+  session?: string;
 }
 export class AutoAllocateDto {
   @ApiPropertyOptional({ description: 'Keep classmates in the same rooms (else mix classes)' })
   @IsOptional()
   @IsBoolean()
   keepClassmates?: boolean;
+  @ApiPropertyOptional({
+    description: '`next`: the Upcoming session (room promoted boarders early)',
+  })
+  @IsOptional()
+  @IsIn(['current', 'next'])
+  session?: string;
 }
 
 /** School Admin › Boarding (`/v1/boarding`): where boarders are taken, and the hostels. */
@@ -216,6 +228,7 @@ export class BoardingController {
     @Query('levelId') levelId?: string,
     @Query('unplaced') unplaced?: string,
     @Query('q') q?: string,
+    @Query('session') session?: string,
   ) {
     return this.boarders.boarders({
       branchId,
@@ -223,6 +236,7 @@ export class BoardingController {
       levelId,
       unplaced: unplaced === 'true',
       q,
+      next: session === 'next',
     });
   }
 
@@ -280,16 +294,16 @@ export class BoardingController {
   @Delete('allocations/:studentId')
   @RequirePermission('boarding.manage')
   @ApiOperation({ summary: 'Take a boarder out of their room (they stay a boarder)' })
-  unallocate(@Param('studentId') studentId: string) {
-    return this.boarders.unallocate(studentId);
+  unallocate(@Param('studentId') studentId: string, @Query('session') session?: string) {
+    return this.boarders.unallocate(studentId, session === 'next');
   }
 
   @ResponseMessage('Rooms loaded.')
   @Get('hostels/:id/occupancy')
   @RequirePermission('boarding.view')
   @ApiOperation({ summary: 'A hostel’s rooms with who sleeps in each this session' })
-  occupancy(@Param('id') id: string) {
-    return this.boarders.occupancy(id);
+  occupancy(@Param('id') id: string, @Query('session') session?: string) {
+    return this.boarders.occupancy(id, session === 'next');
   }
 
   @ResponseMessage(
