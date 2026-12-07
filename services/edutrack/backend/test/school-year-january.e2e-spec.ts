@@ -4,6 +4,8 @@ import {
   A,
   addDays,
   ok,
+  R,
+  refused,
   School,
   STEP,
   type Calendar,
@@ -17,9 +19,13 @@ import {
  * schools go live in January 2027). First Term happened before EduTrack, on paper:
  * - the 2026/2027 session is set up with First Term already over; teachers are hired and look at
  *   their score sheets before First Term is closed;
- * - First Term closes with no results in EduTrack, and Second Term becomes the active term;
- * - Second and Third Term results are kept in EduTrack; the third-term (cumulative) average and
- *   promotion use the two terms there are, and nobody fails for First Term's missing scores;
+ * - First Term closes even though a teacher opened (empty) First Term sheets, and Second Term
+ *   becomes the active term;
+ * - the school uploads JSS 1's First Term results from its records (term totals per subject):
+ *   only terms that ended before it started on EduTrack take an upload, a check catches mistakes,
+ *   and uploading again fixes a typo;
+ * - Second and Third Term results are kept in EduTrack; the cumulative average uses all three
+ *   terms where First Term was uploaded, and the two there are where it wasn't (no zeros);
  * - Primary 6 moves up to JSS 1 at the same campus, and the school rolls into 2027/2028.
  */
 
@@ -126,37 +132,49 @@ describe('Setup 5: onboarding in January, halfway through the session (e2e)', ()
     STEP,
   );
 
-  // GAP (needs a product decision): score sheets are made when a teacher or the office opens
-  // Results. Opened while First Term is still the active term, they block closing it ("0 of 1
-  // sheets entered"), and nothing but entering made-up First Term scores clears them.
-  it.fails(
-    'closes First Term even though a teacher opened Results before it was closed',
+  it(
+    'takes past results only for terms that ended before the school started on EduTrack',
     async () => {
-      try {
-        const mine = await ok((await s.as(staff.eng!.person)).get('/api/v1/results'));
-        expect(mine.termId).toBe(s.termIds[0]);
-        const view = await ok((await s.api()).get(`${A}/sessions`));
-        expect((view.termChecklist.items as Json[]).filter((x) => x.status === 'Blocking')).toEqual(
-          [],
-        );
-      } finally {
-        // So the rest of the year runs: remove the untouched First Term sheets again.
-        await t.prisma.resultSheet.deleteMany({
-          where: { termId: s.termIds[0], status: 'NOT_STARTED', entries: { none: {} } },
-        });
-      }
+      const api = await s.api();
+      const past = await ok(api.get(`${R}/past`));
+      expect(past.startedOn).toBe(s.cal.start);
+      // Only First Term ended before the school started on EduTrack.
+      expect((past.terms as Json[]).map((x) => x.name)).toEqual(['First Term']);
+      const classes = past.terms[0].classes as Json[];
+      for (const l of ['Primary 6', 'JSS 1'])
+        expect(
+          classes.find((c) => c.armId === arm(l).id),
+          l,
+        ).toMatchObject({ uploaded: 0, subjects: 2 });
+      // Second Term hasn't started yet (it starts on 11 January): nothing can be uploaded for it.
+      const later = await refused(
+        api
+          .post(`${R}/past/${s.termIds[1]}/${arm('JSS 1').id}/preview`)
+          .send({ fileName: 'x.csv', text: 'x' }),
+      );
+      expect(later.code).toBe('TERM_NOT_STARTED');
+      const template = await api.get(`${R}/past/${s.termIds[0]}/${arm('JSS 1').id}/template`);
+      expect(template.status).toBe(200);
+      expect(template.headers['content-type']).toMatch(/spreadsheetml/);
     },
     STEP,
   );
 
   it(
-    'closes First Term with no results in EduTrack; Second Term becomes active',
+    'closes First Term even though a teacher opened Results while it was still active',
     async () => {
       s.at(addDays(s.cal.start, 1));
+      // A teacher signs in and opens Results while First Term is still the active term.
+      const mine = await ok((await s.as(staff.eng!.person)).get('/api/v1/results'));
+      expect(mine.termId).toBe(s.termIds[0]);
       const api = await s.api();
       const view = await ok(api.get(`${A}/sessions`));
-      const blocking = (view.termChecklist.items as Json[]).filter((x) => x.status === 'Blocking');
-      expect(blocking, JSON.stringify(view.termChecklist.items)).toEqual([]);
+      const items = view.termChecklist.items as Json[];
+      expect(
+        items.filter((x) => x.status === 'Blocking'),
+        JSON.stringify(items),
+      ).toEqual([]);
+      expect(items.find((x) => x.label === 'Past results')?.status).toBe('Optional');
       const closed = await ok(api.post(`${A}/terms/${s.termIds[0]}/close`));
       expect(closed.next).toBe('Second Term');
       await ok(api.post(`${A}/assignments/copy-previous`));
@@ -165,6 +183,64 @@ describe('Setup 5: onboarding in January, halfway through the session (e2e)', ()
       expect((await ok((await s.as(staff.eng!.person)).get('/api/v1/results'))).termId).toBe(
         s.termIds[1],
       );
+      // Once it has started, Second Term is still entered by teachers, not uploaded.
+      const running = await refused(
+        (await s.api())
+          .post(`${R}/past/${s.termIds[1]}/${arm('JSS 1').id}/preview`)
+          .send({ fileName: 'x.csv', text: 'x' }),
+      );
+      expect(running.code).toBe('NOT_A_PAST_TERM');
+    },
+    STEP,
+  );
+
+  it(
+    'uploads JSS 1’s First Term results from the school’s records, after a check catches mistakes',
+    async () => {
+      const api = await s.api();
+      const url = `${R}/past/${s.termIds[0]}/${arm('JSS 1').id}`;
+      const [kemi, lola] = [s.kid('Kemi'), s.kid('Lola')];
+      const header = 'Admission No*,Student name,English Language (ENG),Mathematics (MTH)';
+      const bad = await ok(
+        api.post(`${url}/preview`).send({
+          fileName: 'first-term.csv',
+          text: [header, `${kemi.admissionNo},Kemi,30,130`, 'NOPE-1,Someone,50,50'].join('\n'),
+        }),
+      );
+      expect(bad.withIssues).toBe(2);
+      expect((bad.rows as Json[])[0].issues.join(' ')).toMatch(/between 0 and 100/);
+      expect((bad.rows as Json[])[1].issues.join(' ')).toMatch(/isn’t in/);
+      expect(
+        (
+          await refused(
+            api.post(url).send({
+              fileName: 'first-term.csv',
+              text: [header, `${kemi.admissionNo},Kemi,30,130`].join('\n'),
+            }),
+          )
+        ).code,
+      ).toBe('IMPORT_INVALID');
+
+      const good = [
+        header,
+        `${kemi.admissionNo},Kemi,30,28`,
+        `${lola.admissionNo},Lola,80,70`,
+      ].join('\n');
+      expect(
+        await ok(api.post(url).send({ fileName: 'first-term.csv', text: good })),
+      ).toMatchObject({ saved: 4, subjectsSaved: 2 });
+      // A typo is fixed by uploading again.
+      const fixed = good.replace(
+        `${lola.admissionNo},Lola,80,70`,
+        `${lola.admissionNo},Lola,80,76`,
+      );
+      expect(
+        (await ok(api.post(url).send({ fileName: 'first-term.csv', text: fixed }))).saved,
+      ).toBe(4);
+      const past = await ok(api.get(`${R}/past`));
+      expect(
+        (past.terms[0].classes as Json[]).find((c) => c.armId === arm('JSS 1').id).uploaded,
+      ).toBe(2);
     },
     STEP,
   );
@@ -182,14 +258,28 @@ describe('Setup 5: onboarding in January, halfway through the session (e2e)', ()
           if (i === 2) {
             const cumulative = card.cumulative ?? card.card?.cumulative;
             expect(cumulative, `${k.first}'s cumulative`).toBeTruthy();
-            // Two terms in EduTrack: First Term is blank (not a zero), and each subject's cumulative
-            // is the mean of Second and Third Term.
+            // Primary 6 had no First Term upload: it's blank (not a zero) and the cumulative is
+            // the mean of Second and Third Term. JSS 1 uploaded First Term: all three count.
+            const uploaded = k.armId === arm('JSS 1').id;
             for (const sub of cumulative.subjects as {
+              name: string;
               totals: (number | null)[];
               average: number;
             }[]) {
-              expect(sub.totals[0], `${k.first}: First Term`).toBeNull();
-              expect(sub.average).toBeCloseTo((sub.totals[1]! + sub.totals[2]!) / 2, 0);
+              const [first, second, third] = sub.totals;
+              if (!uploaded) {
+                expect(first, `${k.first}: First Term`).toBeNull();
+                expect(sub.average).toBeCloseTo((second! + third!) / 2, 0);
+              } else {
+                const expected = {
+                  Kemi: { English: 30, Mathematics: 28 },
+                  Lola: { English: 80, Mathematics: 76 },
+                } as Record<string, Record<string, number>>;
+                expect(first, `${k.first}: First Term ${sub.name}`).toBe(
+                  expected[k.first]![sub.name.split(' ')[0]!],
+                );
+                expect(sub.average).toBeCloseTo((first! + second! + third!) / 3, 0);
+              }
             }
           }
         }
@@ -207,7 +297,7 @@ describe('Setup 5: onboarding in January, halfway through the session (e2e)', ()
   }
 
   it(
-    'promotes on the two terms there are: Primary 6 to JSS 1, a weak JSS 1 student repeats',
+    'promotes on the session’s results: Primary 6 to JSS 1, a weak JSS 1 student repeats',
     async () => {
       s.at(addDays(s.cal.terms[2]!.end, 3));
       await s.createNextSession();

@@ -4,6 +4,7 @@ import {
   A,
   addDays,
   ok,
+  P,
   R,
   refused,
   School,
@@ -19,9 +20,9 @@ import {
  *
  * Each branch admin hires their campus's staff, admits its students, approves and publishes its
  * results and promotes its classes, and is refused anything at the other campus or school-wide.
- * Then the session rolls over and the branch admins carry on in it.
- * (Primary 6 at Ikeja moving up to JSS 1 at Lekki is a known gap, marked in
- * test/school-year.e2e-spec.ts, so this school's Primary class here is Primary 1.)
+ * Primary 6 at Ikeja is promoted into JSS 1 at Lekki (Ikeja doesn't run JSS): the pupils move
+ * to Lekki when the new session starts. Then the session rolls over and the branch admins carry
+ * on in it.
  */
 
 const PLATFORM: Person = { id: 'tolu@edutrack.ng', password: PASSWORD, portal: 'platform' };
@@ -113,6 +114,13 @@ describe('Setup 2: two campuses, each with its own admin and staff (e2e)', () =>
         branches: [IKEJA],
         by: ikejaAdmin,
       });
+      staff.p6 = await s.hire({
+        key: 'p6',
+        first: 'PrimarySix',
+        role: 'Teacher',
+        branches: [IKEJA],
+        by: ikejaAdmin,
+      });
       staff.eng = await s.hire({
         key: 'eng',
         first: 'English',
@@ -157,6 +165,9 @@ describe('Setup 2: two campuses, each with its own admin and staff (e2e)', () =>
       await s.classTeacher(arm(IKEJA, 'Nursery 1').id, staff.n1.staffId, ikejaAdmin);
       for (const code of ['ENG', 'MTH'])
         await s.assign(staff.p1.staffId, arm(IKEJA, 'Primary 1').id, code, { by: ikejaAdmin });
+      await s.classTeacher(arm(IKEJA, 'Primary 6').id, staff.p6.staffId, ikejaAdmin);
+      for (const code of ['ENG', 'MTH'])
+        await s.assign(staff.p6.staffId, arm(IKEJA, 'Primary 6').id, code, { by: ikejaAdmin });
       for (const l of ['JSS 1', 'SSS 3']) {
         await s.assign(staff.eng.staffId, arm(LEKKI, l).id, 'ENG', { by: lekkiAdmin });
         await s.assign(staff.mth.staffId, arm(LEKKI, l).id, 'MTH', { by: lekkiAdmin });
@@ -204,6 +215,8 @@ describe('Setup 2: two campuses, each with its own admin and staff (e2e)', () =>
       s.at(addDays(s.cal.session.start, 1));
       for (const first of ['Ada', 'Bayo'])
         await s.admit({ first, last: 'Ikeja', branch: IKEJA, level: 'Primary 1', by: ikejaAdmin });
+      for (const first of ['Femi', 'Gbenga'])
+        await s.admit({ first, last: 'Ikeja', branch: IKEJA, level: 'Primary 6', by: ikejaAdmin });
       await s.admit({
         first: 'Nkem',
         last: 'Ikeja',
@@ -352,6 +365,12 @@ describe('Setup 2: two campuses, each with its own admin and staff (e2e)', () =>
         teachers: [],
       },
       {
+        armId: arm(IKEJA, 'Primary 6').id,
+        armName: arm(IKEJA, 'Primary 6').name,
+        classTeacher: staff.p6!.person,
+        teachers: [],
+      },
+      {
         armId: arm(IKEJA, 'Nursery 1').id,
         armName: arm(IKEJA, 'Nursery 1').name,
         classTeacher: staff.n1!.person,
@@ -456,6 +475,23 @@ describe('Setup 2: two campuses, each with its own admin and staff (e2e)', () =>
       );
       expect((await s.promote(LEKKI, 'JSS 1', () => ['Promote'], lekkiAdmin)).applied).toBe(true);
       expect((await s.promote(LEKKI, 'SSS 3', () => ['Graduate'], lekkiAdmin)).applied).toBe(true);
+
+      // Primary 6 at Ikeja moves up to JSS 1 at Lekki, the campus that runs it.
+      const ikeja = await s.as(ikejaAdmin);
+      const p6 = await s.promotion(IKEJA, 'Primary 6', ikeja);
+      expect(p6.view).toMatchObject({
+        nextLevel: 'JSS 1',
+        nextBranch: LEKKI,
+        nextBranches: [{ id: s.branches[LEKKI], name: LEKKI }],
+      });
+      const wrongCampus = await refused(
+        ikeja.put(`${P}/${p6.key}`).send({ decisions: [], nextBranchId: s.branches[IKEJA] }),
+      );
+      expect(wrongCampus.code).toBe('NEXT_BRANCH_INVALID');
+      const applied = await s.promote(IKEJA, 'Primary 6', () => ['Promote'], ikejaAdmin);
+      expect(applied.applied).toBe(true);
+      for (const row of applied.students as Json[])
+        expect(row.next, row.name).toBe(`JSS 1 · arm A at ${LEKKI}`);
     },
     STEP,
   );
@@ -487,6 +523,22 @@ describe('Setup 2: two campuses, each with its own admin and staff (e2e)', () =>
       const ikeja = await s.as(ikejaAdmin);
       expect((await ok(ikeja.get(`/api/v1/students/${s.kid('Ada').id}`))).className).toBe(
         arm(IKEJA, 'Primary 2').name,
+      );
+      // Primary 6 moved to Lekki with the new session: JSS 1 there, out of Ikeja's reach.
+      for (const first of ['Femi', 'Gbenga']) {
+        expect((await ok(lekki.get(`/api/v1/students/${s.kid(first).id}`))).className).toBe(
+          arm(LEKKI, 'JSS 1').name,
+        );
+        expect((await refused(ikeja.get(`/api/v1/students/${s.kid(first).id}`))).code).toBe(
+          'BRANCH_SCOPE',
+        );
+      }
+      // Lekki's JSS 1 teachers have them on their sheets.
+      const jss1 = (await s.sheets(staff.eng!.person, arm(LEKKI, 'JSS 1').name)).ENG;
+      const rows = (await ok((await s.as(staff.eng!.person)).get(`/api/v1/results/${jss1.id}`)))
+        .rows as Json[];
+      expect(rows.map((r) => r.studentId)).toEqual(
+        expect.arrayContaining([s.kid('Femi').id, s.kid('Gbenga').id]),
       );
       // Teachers' sheets carried into the new First Term at their own campus.
       const eng = await ok((await s.as(staff.eng!.person)).get('/api/v1/results'));

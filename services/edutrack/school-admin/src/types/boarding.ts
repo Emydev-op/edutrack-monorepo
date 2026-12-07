@@ -58,6 +58,10 @@ export interface HostelRoom {
   floorId: string | null;
   capacity: number;
   beds: string[];
+  /** Class levels the room is kept for (empty: any class the hostel takes). */
+  levelIds: string[];
+  /** Their names, e.g. ['JSS 1']. */
+  levels: string[];
   /** Places taken by boarders this session. */
   taken: number;
 }
@@ -104,6 +108,8 @@ export interface RoomPayload {
   floorId?: string | null;
   /** One label per place, or none. */
   beds?: string[];
+  /** Class levels the room is kept for, e.g. a JSS 1 intake room (empty: any the hostel takes). */
+  levelIds?: string[];
 }
 
 export type BedStyle = 'none' | 'numbers' | 'letters';

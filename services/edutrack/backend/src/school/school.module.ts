@@ -9,6 +9,7 @@ import { AdmissionsModule } from './admissions/admissions.module.js';
 import { CommunicationModule } from './communication/communication.module.js';
 import { ContextModule } from './context/context.module.js';
 import { CurriculumModule } from './curriculum/curriculum.module.js';
+import { DepartmentsModule } from './departments/departments.module.js';
 import { FinanceModule } from './finance/finance.module.js';
 import { PublicSchoolController } from './public/public-school.controller.js';
 import { SchoolProfileModule } from './profile/profile.module.js';
@@ -48,6 +49,8 @@ import { StudentsModule } from './students/students.module.js';
     SchoolUsersModule,
     AcademicsModule,
     CurriculumModule,
+    // Subjects › Departments: /v1/academics/departments (departments and their HODs).
+    DepartmentsModule,
     SetupModule,
     ContextModule,
     // Before any /v1/students/:id route: GET /v1/students/logins.

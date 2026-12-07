@@ -21,8 +21,14 @@ import type {
   Correction,
   CurriculumInput,
   CurriculumView,
+  DepartmentInput,
+  DepartmentSaved,
+  DepartmentsView,
   LevelInput,
   NewSessionPayload,
+  PastResultsOverview,
+  PastResultsPreview,
+  PastResultsSaved,
   PromotionDecisionInput,
   PromotionView,
   PublishCheck,
@@ -43,6 +49,7 @@ import type {
 import {
   cleanParams,
   deleteRequest,
+  downloadFile,
   getBlob,
   getRequest,
   postRequest,
@@ -206,6 +213,26 @@ export const useSaveSubjectMutation = () =>
 
 export const useDeleteSubjectMutation = () =>
   useAcademicsMutation((code: string) => deleteRequest<CurriculumView>(`${A}/subjects/${code}`));
+
+/* Departments: subjects grouped under a head of department (optional; mostly secondary). */
+
+export const useDepartmentsQuery = () =>
+  useQuery({
+    queryKey: k.departments,
+    queryFn: () => getRequest<DepartmentsView>(`${A}/departments`),
+  });
+
+export const useSaveDepartmentMutation = () =>
+  useAcademicsMutation(({ id, ...p }: DepartmentInput & { id?: string }) =>
+    id
+      ? putRequest<DepartmentSaved>(`${A}/departments/${id}`, p)
+      : postRequest<DepartmentSaved>(`${A}/departments`, p),
+  );
+
+export const useDeleteDepartmentMutation = () =>
+  useAcademicsMutation((id: string) =>
+    deleteRequest<{ ok: true; subjectsDetached: number }>(`${A}/departments/${id}`),
+  );
 
 /* Bulk upload: download the template, check a filled-in file, then import the corrected rows. */
 
@@ -450,6 +477,37 @@ export const useCorrectionActionMutation = () =>
       postRequest<Correction>(`${A}/results/corrections/${id}/${action}`, { note }),
   );
 
+/* ---------------- Past results (terms before EduTrack) ---------------- */
+
+/** Terms that ended before the school started on EduTrack, with each class's upload progress. */
+export const usePastResultsQuery = () =>
+  useQuery({
+    queryKey: k.pastResults,
+    queryFn: () => getRequest<PastResultsOverview>(`${A}/results/past`),
+  });
+
+/** A class's past-results template (.xlsx): its students × subjects. */
+export const downloadPastResultsTemplate = (termId: string, armId: string, fallbackName: string) =>
+  downloadFile(`${A}/results/past/${termId}/${armId}/template`, fallbackName);
+
+/** A file as the upload takes it: CSV text, or the filled .xlsx template as base64. */
+export interface PastResultsUpload {
+  termId: string;
+  armId: string;
+  fileName: string;
+  text: string;
+}
+
+/** Checks an upload; nothing is saved. */
+export const previewPastResults = ({ termId, armId, ...p }: PastResultsUpload) =>
+  postRequest<PastResultsPreview>(`${A}/results/past/${termId}/${armId}/preview`, p);
+
+/** Saves an upload: every row, or none when any row has an issue. */
+export const useSavePastResultsMutation = () =>
+  useAcademicsMutation(({ termId, armId, ...p }: PastResultsUpload) =>
+    postRequest<PastResultsSaved>(`${A}/results/past/${termId}/${armId}`, p),
+  );
+
 /* ---------------- Attendance (read-only) ---------------- */
 
 export const useAttendanceQuery = (params: MaybeRefOrGetter<{ term?: string; branch?: string }>) =>
@@ -484,8 +542,16 @@ export const usePromotionQuery = (classId: MaybeRefOrGetter<string>) =>
 
 export const useSaveDecisionsMutation = () =>
   useAcademicsMutation(
-    ({ classId, decisions }: { classId: string; decisions: PromotionDecisionInput[] }) =>
-      putRequest<PromotionView>(`${A}/promotion/${classId}`, { decisions }),
+    ({
+      classId,
+      decisions,
+      nextBranchId,
+    }: {
+      classId: string;
+      decisions: PromotionDecisionInput[];
+      /** The campus promoted students move to (one of the view's `nextBranches`). */
+      nextBranchId?: string | null;
+    }) => putRequest<PromotionView>(`${A}/promotion/${classId}`, { decisions, nextBranchId }),
   );
 
 export const useApplyPromotionMutation = () =>

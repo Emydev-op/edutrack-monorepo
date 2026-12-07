@@ -92,6 +92,13 @@ interface ClassState {
   classes: ClassRef[];
   cls: ClassRef;
   next: Level | null;
+  /**
+   * Campuses that run the next class, and the one promoted students move to: their own when it
+   * runs the next class, else the one chosen (Primary 6 at a nursery/primary campus moving up
+   * to JSS 1 at the secondary campus), else the first.
+   */
+  targets: { id: string; name: string }[];
+  target: { id: string; name: string } | null;
   rule: PromotionRule | null;
   ruleNote: string;
   suggestions: boolean;
@@ -291,6 +298,23 @@ export class PromotionService {
   ): Promise<ClassState> {
     const next = nextLevelOf(levels, cls.levelId);
     const studentIds = cls.enrollments.map((e) => e.studentId);
+    const targets = next
+      ? (
+          await this.db.branchLevel.findMany({
+            where: { levelId: next.id, branch: { status: 'ACTIVE' } },
+            select: { branch: { select: { id: true, name: true } } },
+            orderBy: [{ branch: { isOriginal: 'desc' } }, { branch: { createdAt: 'asc' } }],
+          })
+        ).map((r) => r.branch)
+      : [];
+    const saved = cls.enrollments
+      .map((e) => e.promotionDecisions[0]?.nextBranchId)
+      .find((id) => id && targets.some((t) => t.id === id));
+    const target =
+      targets.find((t) => t.id === saved) ??
+      targets.find((t) => t.id === cls.branchId) ??
+      targets[0] ??
+      null;
     const [{ rule, note }, settings, entries, arms] = await Promise.all([
       this.rule(from.id, cls.level),
       this.db.schoolSettings.findFirst({
@@ -309,7 +333,7 @@ export class PromotionService {
       }),
       this.db.classArm.findMany({
         where: {
-          branchId: cls.branchId,
+          branchId: { in: [cls.branchId, ...(target ? [target.id] : [])] },
           levelId: { in: [cls.levelId, ...(next ? [next.id] : [])] },
           archivedAt: null,
         },
@@ -355,6 +379,8 @@ export class PromotionService {
       classes,
       cls,
       next,
+      targets,
+      target,
       rule,
       ruleNote: note,
       suggestions,
@@ -367,10 +393,30 @@ export class PromotionService {
 
   /* ---------------- View ---------------- */
 
-  /** The arm a student keeps at a level: the same letter if that arm exists there. */
-  private armAt(st: ClassState, levelId: string, armName: string | null | undefined) {
+  /**
+   * The arm a student keeps at a level and campus: the same letter if that arm exists there, else
+   * (moving campus, where the letters differ) the campus's first arm of the level.
+   */
+  private armAt(
+    st: ClassState,
+    levelId: string,
+    armName: string | null | undefined,
+    branchId = st.cls.branchId,
+  ) {
+    const here = st.arms
+      .filter((a) => a.levelId === levelId && a.branchId === branchId)
+      .sort((a, b) => a.name.localeCompare(b.name));
     if (!armName) return null;
-    return st.arms.find((a) => a.levelId === levelId && a.name === armName) ?? null;
+    return (
+      here.find((a) => a.name === armName) ??
+      (branchId !== st.cls.branchId ? here[0] : null) ??
+      null
+    );
+  }
+
+  /** The campus a decision moves the student to (promoted students may change campus). */
+  private branchFor(st: ClassState, d: PromotionOutcome | null) {
+    return d === 'PROMOTE' && st.target ? st.target.id : st.cls.branchId;
   }
 
   /** Where a decision puts the student next session. */
@@ -385,12 +431,18 @@ export class PromotionService {
       const repeat = d === 'REPEAT' ? ' (repeat)' : '';
       if (line.applied && row?.nextLevelId) {
         const arm = st.arms.find((a) => a.id === row.nextArmId)?.name ?? null;
-        return place(levelName(row.nextLevelId), arm) + repeat;
+        const moved = row.nextBranchId && row.nextBranchId !== st.cls.branchId;
+        const campus = moved
+          ? ` at ${st.targets.find((t) => t.id === row.nextBranchId)?.name ?? 'another campus'}`
+          : '';
+        return place(levelName(row.nextLevelId), arm) + campus + repeat;
       }
       const target = d === 'PROMOTE' ? st.next : st.cls.level;
       if (!target) return 'Graduates';
-      const arm = this.armAt(st, target.id, line.enrollment.arm?.name);
-      return place(target.name, arm?.name ?? null) + repeat;
+      const branchId = this.branchFor(st, d);
+      const arm = this.armAt(st, target.id, line.enrollment.arm?.name, branchId);
+      const campus = branchId !== st.cls.branchId ? ` at ${st.target!.name}` : '';
+      return place(target.name, arm?.name ?? null) + campus + repeat;
     }
     if (d === 'GRADUATE') return 'Graduates';
     if (d === 'TRANSFER' || d === 'WITHDRAW') return 'Leaves school';
@@ -425,6 +477,10 @@ export class PromotionService {
       level: st.cls.level.name,
       branch: st.cls.branch,
       nextLevel: st.next?.name ?? null,
+      /** Where promoted students go: the campus, and the campuses that run the next class. */
+      nextBranchId: st.target?.id ?? null,
+      nextBranch: st.target?.name ?? null,
+      nextBranches: st.targets,
       students: st.lines.map((l) => ({
         id: l.enrollment.studentId,
         name: l.name,
@@ -462,6 +518,9 @@ export class PromotionService {
       level: '',
       branch: '',
       nextLevel: null,
+      nextBranchId: null,
+      nextBranch: null,
+      nextBranches: [] as { id: string; name: string }[],
       students: [],
       applied: false,
       empty: true,
@@ -516,8 +575,20 @@ export class PromotionService {
 
   /* ---------------- Save decisions ---------------- */
 
-  async save(schoolId: string, classKey: string, decisions: PromotionDecisionInputDto[]) {
+  async save(
+    schoolId: string,
+    classKey: string,
+    decisions: PromotionDecisionInputDto[],
+    nextBranchId?: string | null,
+  ) {
     const st = await this.writable(classKey);
+    if (nextBranchId && !st.targets.some((t) => t.id === nextBranchId))
+      throw fail(
+        st.next
+          ? `That campus doesn’t run ${st.next.name}. Choose ${listText(st.targets.map((t) => t.name)) || 'a campus that runs it (add the class in Classes & Arms)'}.`
+          : `${st.cls.level.name} is the final class, so there’s no next campus to choose.`,
+        'NEXT_BRANCH_INVALID',
+      );
     const userId = RequestContext.get()?.userId ?? null;
     const now = this.clock.now();
     const writes: { line: StudentLine; decision: PromotionOutcome | null; reason: string }[] = [];
@@ -546,6 +617,14 @@ export class PromotionService {
           update: data,
         });
       }
+      // The class's campus for promoted students, kept on each of its decisions.
+      if (nextBranchId)
+        await tx.promotionDecision.updateMany({
+          where: {
+            enrollmentId: { in: st.lines.filter((l) => !l.applied).map((l) => l.enrollment.id) },
+          },
+          data: { nextBranchId },
+        });
       const decided = st.lines.filter((l) => {
         const w = writes.find((x) => x.line === l);
         return w ? !!w.decision : !!l.decision;
@@ -598,16 +677,11 @@ export class PromotionService {
         `Give a reason for each exception: ${noReason.map((l) => l.name).join(', ')}.`,
         'REASON_REQUIRED',
       );
-    if (st.next && pending.some((l) => l.decision === 'PROMOTE')) {
-      const runs = await this.db.branchLevel.count({
-        where: { branchId: st.cls.branchId, levelId: st.next.id },
-      });
-      if (!runs)
-        throw fail(
-          `${st.cls.branch} doesn’t run ${st.next.name}, so promoted students have no class to go to. Add ${st.next.name} there in Classes & Arms, or record a transfer.`,
-          'NEXT_LEVEL_NOT_RUN',
-        );
-    }
+    if (st.next && !st.target && pending.some((l) => l.decision === 'PROMOTE'))
+      throw fail(
+        `No campus runs ${st.next.name}, so promoted students have no class to go to. Add ${st.next.name} in Classes & Arms, or record a transfer.`,
+        'NEXT_LEVEL_NOT_RUN',
+      );
 
     const userId = RequestContext.get()?.userId ?? null;
     const now = this.clock.now();
@@ -635,17 +709,20 @@ export class PromotionService {
         const e = l.enrollment;
         let nextLevelId: string | null = null;
         let nextArmId: string | null = null;
+        let nextBranchId: string | null = null;
         let summary: string;
         if (d === 'PROMOTE' || d === 'REPEAT') {
           const target = d === 'PROMOTE' ? st.next! : st.cls.level;
           nextLevelId = target.id;
+          nextBranchId = this.branchFor(st, d);
           const existing = already.find((x) => x.studentId === e.studentId);
           if (existing) {
             // Already enrolled for next session (e.g. admitted into it): left as it is.
             nextLevelId = existing.levelId;
             nextArmId = existing.armId;
+            nextBranchId = existing.branchId;
           } else {
-            const arm = this.armAt(st, target.id, e.arm?.name);
+            const arm = this.armAt(st, target.id, e.arm?.name, nextBranchId);
             if (arm && (taken.get(arm.id) ?? 0) < arm.capacity) {
               nextArmId = arm.id;
               taken.set(arm.id, (taken.get(arm.id) ?? 0) + 1);
@@ -655,26 +732,31 @@ export class PromotionService {
                 schoolId,
                 studentId: e.studentId,
                 sessionId: to.id,
-                branchId: e.branchId,
+                branchId: nextBranchId,
                 levelId: target.id,
                 armId: nextArmId,
                 status: 'ACTIVE',
                 enrolledOn: to.startsOn,
               },
             });
-            // Boarders stay boarders (and keep their bed when the hostel still fits).
+            // Boarders stay boarders where the class boards (keeping their bed when it still fits,
+            // else a free place that fits, else waiting for one).
             await carryBoarding(
               tx,
               schoolId,
               e.id,
-              { id: next.id, sessionId: to.id, branchId: e.branchId, levelId: target.id },
+              { id: next.id, sessionId: to.id, branchId: nextBranchId, levelId: target.id },
               to.startsOn,
             );
             carry.push({ studentId: e.studentId, levelId: target.id });
             created++;
           }
           const armName = st.arms.find((a) => a.id === nextArmId)?.name;
-          const place = `${target.name}${armName ? ` · arm ${armName}` : ' · awaiting an arm'}`;
+          const campus =
+            nextBranchId !== e.branchId
+              ? ` at ${st.targets.find((t) => t.id === nextBranchId)?.name ?? 'another campus'}`
+              : '';
+          const place = `${target.name}${armName ? ` · arm ${armName}` : ' · awaiting an arm'}${campus}`;
           summary = d === 'PROMOTE' ? `Promoted to ${place}` : `Repeating ${place}`;
         } else if (d === 'GRADUATE') {
           await tx.student.update({
@@ -715,6 +797,7 @@ export class PromotionService {
           toSessionId: to.id,
           nextLevelId,
           nextArmId,
+          nextBranchId,
           appliedAt: now,
         };
         await tx.promotionDecision.upsert({
@@ -743,7 +826,7 @@ export class PromotionService {
             ]
               .filter(Boolean)
               .join(' · '),
-            after: { decision: DECISION_LABEL[d], nextLevelId, nextArmId },
+            after: { decision: DECISION_LABEL[d], nextLevelId, nextArmId, nextBranchId },
           },
           asTx(tx),
         );

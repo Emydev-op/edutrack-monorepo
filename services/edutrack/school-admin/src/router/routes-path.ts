@@ -56,6 +56,7 @@ export const routesPath = {
     subjects: { name: 'subjects', path: '/academics/subjects' },
     curriculum: { name: 'curriculum', path: 'curriculum' },
     groups: { name: 'elective-groups', path: 'groups' },
+    departments: { name: 'subject-departments', path: 'departments' },
     assignments: { name: 'teacher-assignments', path: '/academics/assignments' },
     timetable: { name: 'timetable', path: '/academics/timetable' },
     assessments: { name: 'assessments', path: '/academics/assessments' },
@@ -65,6 +66,7 @@ export const routesPath = {
     reportCard: { name: 'report-card', path: '/academics/report-card/:studentId' },
     headRemarks: { name: 'head-remarks', path: '/academics/remarks/:armId' },
     corrections: { name: 'corrections', path: '/academics/corrections' },
+    pastResults: { name: 'past-results', path: '/academics/results/past' },
     promotion: { name: 'promotion', path: '/academics/promotion' },
   },
   students: {

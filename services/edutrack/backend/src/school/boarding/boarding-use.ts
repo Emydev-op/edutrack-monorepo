@@ -48,10 +48,29 @@ export async function boardsAt(db: TenantTx, branchId: string, levelId: string) 
   return !!bs && (!bs.boardingLevelIds.length || bs.boardingLevelIds.includes(levelId));
 }
 
+/** Whether a hostel room takes a student of this class and gender (its own and its hostel's rules). */
+export function placeFits(
+  room: { archivedAt: Date | null; levelIds: string[] },
+  hostel: { archivedAt: Date | null; branchId: string; levelIds: string[]; gender: string },
+  student: { branchId: string; levelId: string; gender: string },
+) {
+  return (
+    !room.archivedAt &&
+    !hostel.archivedAt &&
+    hostel.branchId === student.branchId &&
+    (!hostel.levelIds.length || hostel.levelIds.includes(student.levelId)) &&
+    (!room.levelIds.length || room.levelIds.includes(student.levelId)) &&
+    (hostel.gender === 'MIXED' ||
+      (hostel.gender === 'BOYS' && student.gender === 'MALE') ||
+      (hostel.gender === 'GIRLS' && student.gender === 'FEMALE'))
+  );
+}
+
 /**
  * Carries a boarder into the next session's enrolment: they stay a boarder where their new class
- * still boards at the campus, and keep their room and bed when that hostel still takes the class
- * and the place is free; otherwise they wait for a place.
+ * boards. They keep their room and bed when it still takes their class and is free; otherwise
+ * (a room kept for JSS 1, say, or a hostel for juniors) they get the first free place that fits
+ * at the campus, in their old hostel first; with none free they wait for a place.
  */
 export async function carryBoarding(
   db: TenantTx,
@@ -64,35 +83,61 @@ export async function carryBoarding(
     where: { id: fromEnrollmentId },
     select: {
       boarding: true,
+      student: { select: { gender: true } },
       bedAllocation: { include: { room: { include: { hostel: true } } } },
     },
   });
   if (!from?.boarding) return { boarding: false, placed: false };
   const boards = await boardsAt(db, to.branchId, to.levelId);
   await db.enrollment.update({ where: { id: to.id }, data: { boarding: boards } });
+  if (!boards) return { boarding: false, placed: false };
+  const who = { branchId: to.branchId, levelId: to.levelId, gender: from.student.gender };
   const a = from.bedAllocation;
-  if (!boards || !a) return { boarding: boards, placed: false };
-  const room = a.room;
-  const fits =
-    !room.archivedAt &&
-    !room.hostel.archivedAt &&
-    room.hostel.branchId === to.branchId &&
-    (!room.hostel.levelIds.length || room.hostel.levelIds.includes(to.levelId));
-  if (!fits) return { boarding: true, placed: false };
-  const use = (await roomUse(db, to.sessionId, [room.id])).get(room.id);
-  if ((use?.taken ?? 0) >= room.capacity || (a.bed && use?.beds.has(a.bed)))
-    return { boarding: true, placed: false };
-  await db.bedAllocation.create({
-    data: {
-      schoolId,
-      enrollmentId: to.id,
-      sessionId: to.sessionId,
-      roomId: room.id,
-      bed: a.bed,
-      allocatedOn: on,
-    },
+  const place = (roomId: string, bed: string | null) =>
+    db.bedAllocation.create({
+      data: {
+        schoolId,
+        enrollmentId: to.id,
+        sessionId: to.sessionId,
+        roomId,
+        bed,
+        allocatedOn: on,
+      },
+    });
+
+  if (a && placeFits(a.room, a.room.hostel, who)) {
+    const use = (await roomUse(db, to.sessionId, [a.room.id])).get(a.room.id);
+    if ((use?.taken ?? 0) < a.room.capacity && !(a.bed && use?.beds.has(a.bed))) {
+      await place(a.room.id, a.bed);
+      return { boarding: true, placed: true, moved: false };
+    }
+  }
+  // Another place that fits: the old hostel's rooms first, then the campus's other hostels.
+  const rooms = await db.hostelRoom.findMany({
+    where: { archivedAt: null, hostel: { branchId: to.branchId, archivedAt: null } },
+    include: { hostel: true },
+    orderBy: [{ hostel: { name: 'asc' } }, { sortOrder: 'asc' }, { name: 'asc' }],
   });
-  return { boarding: true, placed: true };
+  const fitting = rooms
+    .filter((r) => placeFits(r, r.hostel, who))
+    .sort(
+      (x, y) => Number(y.hostelId === a?.room.hostelId) - Number(x.hostelId === a?.room.hostelId),
+    );
+  if (!fitting.length) return { boarding: true, placed: false, moved: false };
+  const use = await roomUse(
+    db,
+    to.sessionId,
+    fitting.map((r) => r.id),
+  );
+  for (const r of fitting) {
+    const u = use.get(r.id) ?? { taken: 0, beds: new Set<string>() };
+    if (u.taken >= r.capacity) continue;
+    const bed = r.beds.length ? (r.beds.find((b) => !u.beds.has(b)) ?? null) : null;
+    if (r.beds.length && !bed) continue;
+    await place(r.id, bed);
+    return { boarding: true, placed: true, moved: true };
+  }
+  return { boarding: true, placed: false, moved: false };
 }
 
 export interface BoardingPlace {

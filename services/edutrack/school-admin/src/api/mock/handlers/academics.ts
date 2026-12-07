@@ -2,6 +2,9 @@ import { mock, MockHttpError } from '@edutrack/web-core/mock';
 
 import { routesPath } from '@/router/routes-path';
 import type {
+  Department,
+  DepartmentInput,
+  DepartmentsView,
   AcademicSession,
   ArmInput,
   AssessmentConfig,
@@ -38,6 +41,7 @@ import {
   autoTimetable,
   curriculumFromSuggestions,
   DEFAULT_LEVELS,
+  DEPARTMENTS,
   LESSON_SLOTS,
   MAX_CONSECUTIVE,
   offeredSubjects,
@@ -46,6 +50,7 @@ import {
   syncStudentClasses,
   teacherBusy,
   type AcademicsData,
+  type DepartmentRec,
   type LevelRec,
   type TimetableRec,
 } from '../academics-db';
@@ -1332,6 +1337,122 @@ mock.put('/v1/academics/curriculum', (req) => {
 });
 
 /* ======================= Teachers & assignments ======================= */
+
+/* ---------------- Departments ---------------- */
+
+const NON_ACADEMIC = new Set(['Administration', 'Finance', 'ICT', 'Operations']);
+const deptsOf = (schoolId: string) => (DEPARTMENTS[schoolId] ??= []);
+const deptId = (d: DepartmentRec) =>
+  (d.id ??= `dept-${d.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`);
+
+/** Who can be HOD: teachers of the department's subjects (the mock has no staff departments). */
+function deptCandidates(acad: AcademicsData, d: DepartmentRec) {
+  const ids = new Set(
+    acad.assignments.filter((a) => d.subjects.includes(a.subject)).map((a) => a.teacherId),
+  );
+  return acad.teachers
+    .filter((t) => ids.has(t.id))
+    .map((t) => ({ staffId: t.id, name: t.name }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+function departmentsView(schoolId: string, acad: AcademicsData): DepartmentsView {
+  const subject = (code: string) => {
+    const s = acad.subjects.find((x) => x.code === code);
+    return s ? { id: s.code, code: s.code, name: s.name, section: s.section ?? null } : null;
+  };
+  const depts = deptsOf(schoolId);
+  const view = (d: DepartmentRec): Department => {
+    const hod = d.hodId ? acad.teachers.find((t) => t.id === d.hodId) : undefined;
+    return {
+      id: deptId(d),
+      name: d.name,
+      isAcademic: !NON_ACADEMIC.has(d.name),
+      subjects: d.subjects.map(subject).filter((s) => s !== null),
+      hod: hod ? { staffId: hod.id, name: hod.name } : null,
+      members: 0,
+      candidates: deptCandidates(acad, d),
+    };
+  };
+  return {
+    departments: [...depts].sort((a, b) => a.name.localeCompare(b.name)).map(view),
+    unassignedSubjects: acad.subjects
+      .filter((s) => s.status === 'Active' && !depts.some((d) => d.subjects.includes(s.code)))
+      .map((s) => subject(s.code)!)
+      .sort((a, b) => a.name.localeCompare(b.name)),
+  };
+}
+
+function saveDepartment(
+  schoolId: string,
+  acad: AcademicsData,
+  p: Partial<DepartmentInput>,
+  d?: DepartmentRec,
+) {
+  const depts = deptsOf(schoolId);
+  const name = p.name?.trim() ?? d?.name ?? '';
+  if (!name) fail('Name the department.');
+  const taken = depts.find((x) => x !== d && x.name.toLowerCase() === name.toLowerCase());
+  if (taken) fail(`There’s already a department called ${taken.name}.`, 409);
+  const codes = p.subjectCodes ? [...new Set(p.subjectCodes.map((c) => c.toUpperCase()))] : null;
+  const missing = (codes ?? []).filter((c) => !acad.subjects.some((s) => s.code === c));
+  if (missing.length) fail(`No subject with the code ${missing.join(', ')}.`);
+  const rec: DepartmentRec = d ?? { name, hodId: null, subjects: [] };
+  const moved = (codes ?? [])
+    .map((c) => ({ code: c, from: depts.find((x) => x !== rec && x.subjects.includes(c)) }))
+    .filter((m) => m.from)
+    .map((m) => ({
+      code: m.code,
+      name: acad.subjects.find((s) => s.code === m.code)!.name,
+      from: m.from!.name,
+    }));
+  const subjects = codes ?? rec.subjects;
+  const hodId = p.hodStaffId === undefined ? rec.hodId : p.hodStaffId;
+  if (hodId && !deptCandidates(acad, { ...rec, subjects }).some((c) => c.staffId === hodId)) {
+    const who = acad.teachers.find((t) => t.id === hodId)?.name ?? 'That staff member';
+    fail(
+      `${who} doesn’t teach any of ${name}’s subjects this session and isn’t a member of the department. Choose the HOD from its teachers.`,
+    );
+  }
+  for (const x of depts)
+    if (x !== rec) x.subjects = x.subjects.filter((c) => !subjects.includes(c));
+  Object.assign(rec, { name, subjects, hodId });
+  if (!d) depts.push(rec);
+  const v = departmentsView(schoolId, acad).departments.find((x) => x.id === deptId(rec))!;
+  return { ...v, moved };
+}
+
+mock.get('/v1/academics/departments', (req) => {
+  const { acad, schoolId } = acadFor(req);
+  return departmentsView(schoolId, acad);
+});
+
+mock.post('/v1/academics/departments', (req) => {
+  const { acad, log, schoolId } = acadFor(req);
+  const saved = saveDepartment(schoolId, acad, req.body as DepartmentInput);
+  log('Academics', `Department added: ${saved.name}`, saved.subjects.map((s) => s.code).join(', '));
+  return saved;
+});
+
+const deptFor = (schoolId: string, id: string) =>
+  deptsOf(schoolId).find((d) => deptId(d) === id) ?? fail('This department doesn’t exist.', 404);
+
+mock.put('/v1/academics/departments/:id', (req) => {
+  const { acad, log, schoolId } = acadFor(req);
+  const d = deptFor(schoolId, req.params.id!);
+  const saved = saveDepartment(schoolId, acad, req.body as Partial<DepartmentInput>, d);
+  log('Academics', `Department saved: ${saved.name}`);
+  return saved;
+});
+
+mock.delete('/v1/academics/departments/:id', (req) => {
+  const { log, schoolId } = acadFor(req);
+  const d = deptFor(schoolId, req.params.id!);
+  const depts = deptsOf(schoolId);
+  depts.splice(depts.indexOf(d), 1);
+  log('Academics', `Department removed: ${d.name}`);
+  return { ok: true as const, subjectsDetached: d.subjects.length };
+});
 
 function teachersOf(acad: AcademicsData) {
   return acad.teachers.map((t) => ({

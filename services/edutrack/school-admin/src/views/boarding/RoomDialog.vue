@@ -15,12 +15,15 @@ import { toast } from 'vue-sonner';
 import InlineNotice from '@edutrack/app-kit/components/common/InlineNotice.vue';
 import FieldShell from '@edutrack/app-kit/components/form/FieldShell.vue';
 
-import { useSaveRoomMutation } from '@/api/services/boarding';
+import { useBoardingSettingsQuery, useSaveRoomMutation } from '@/api/services/boarding';
 import type { BedStyle, Hostel, HostelRoom } from '@/types';
 
-import { bedLabels, bedSummary, MAX_ROOM_CAPACITY } from './boarding-format';
+import { bedLabels, bedSummary, boardingLevels, MAX_ROOM_CAPACITY } from './boarding-format';
 
-/** Adds one room or edits one: name, floor, places and bed labels (generated or typed). */
+/**
+ * Adds one room or edits one: name, floor, places, bed labels (generated or typed) and the
+ * classes it's kept for (optional).
+ */
 const props = defineProps<{
   hostel: Hostel;
   room: HostelRoom | null;
@@ -30,6 +33,22 @@ const props = defineProps<{
 const open = defineModel<boolean>('open', { required: true });
 
 const save = useSaveRoomMutation();
+const { data: settings } = useBoardingSettingsQuery();
+
+/** The classes the hostel takes: its own list, else every boarding class at its campus. */
+const levels = computed(() => {
+  const all = boardingLevels(
+    settings.value?.campuses.find((c) => c.branchId === props.hostel.branchId),
+  );
+  return props.hostel.levelIds.length
+    ? all.filter((l) => props.hostel.levelIds.includes(l.id))
+    : all;
+});
+function toggleLevel(id: string) {
+  form.levelIds = form.levelIds.includes(id)
+    ? form.levelIds.filter((x) => x !== id)
+    : [...form.levelIds, id];
+}
 
 type BedMode = BedStyle | 'custom';
 const BED_MODES: { value: BedMode; label: string }[] = [
@@ -51,6 +70,7 @@ const form = reactive({
   capacity: '4',
   bedMode: 'none' as BedMode,
   custom: '',
+  levelIds: [] as string[],
 });
 const fields = ref<Record<string, string>>({});
 const serverError = ref('');
@@ -65,6 +85,7 @@ watch(open, (o) => {
     capacity: String(r?.capacity ?? 4),
     bedMode: modeOf(r?.beds ?? []),
     custom: (r?.beds ?? []).join(', '),
+    levelIds: [...(r?.levelIds ?? [])],
   });
   fields.value = {};
   serverError.value = '';
@@ -116,6 +137,7 @@ async function submit() {
       capacity: capacity.value,
       floorId: form.floorId || null,
       beds: beds.value,
+      levelIds: levels.value.map((l) => l.id).filter((id) => form.levelIds.includes(id)),
     });
     toast.success(
       messageOf(result, props.room ? `${form.name.trim()} saved.` : `${form.name.trim()} added.`),
@@ -222,6 +244,37 @@ async function submit() {
             placeholder="A, B, C, D"
             :aria-invalid="!!err('beds')"
           />
+        </FieldShell>
+
+        <FieldShell
+          v-if="levels.length > 1 || form.levelIds.length"
+          id="room-classes"
+          label="Kept for classes"
+          :error="err('levelIds')"
+          :hint="`${form.levelIds.length ? 'Optional' : `None picked: any class ${hostel.name} takes`}, e.g. a room for the JSS 1 intake. At promotion, boarders move to a place that fits their new class.`"
+        >
+          <div
+            id="room-classes"
+            class="flex flex-wrap gap-1.5"
+            role="group"
+            aria-label="Classes this room is kept for"
+          >
+            <button
+              v-for="l in levels"
+              :key="l.id"
+              type="button"
+              class="rounded-full border px-2.5 py-0.5 text-xs"
+              :class="
+                form.levelIds.includes(l.id)
+                  ? 'border-primary bg-brand-subtle font-medium text-brand-strong'
+                  : 'bg-card hover:border-primary'
+              "
+              :aria-pressed="form.levelIds.includes(l.id)"
+              @click="toggleLevel(l.id)"
+            >
+              {{ l.name }}
+            </button>
+          </div>
         </FieldShell>
 
         <div class="flex justify-end gap-2">

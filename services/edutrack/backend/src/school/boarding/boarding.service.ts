@@ -72,6 +72,8 @@ export interface RoomInput {
   capacity: number;
   floorId?: string | null;
   beds?: string[];
+  /** Class levels the room is kept for (empty: any class the hostel takes). */
+  levelIds?: string[];
 }
 export interface GenerateInput {
   floorId?: string | null;
@@ -296,6 +298,8 @@ export class BoardingService {
       floorId: r.floorId,
       capacity: r.capacity,
       beds: r.beds,
+      levelIds: r.levelIds,
+      levels: r.levelIds.map((id) => levelNames.get(id) ?? '').filter(Boolean),
       taken: takenIn(r.id),
     });
     const staff = (s: (typeof h.staff)[number]) => ({
@@ -531,6 +535,7 @@ export class BoardingService {
             name: r.name,
             capacity: r.capacity,
             beds: r.beds,
+            levelIds: r.levelIds,
             sortOrder: r.sortOrder,
           })),
         });
@@ -594,6 +599,8 @@ export class BoardingService {
     h: { name: string; floors: { id: string }[]; rooms: { id: string; name: string }[] },
     dto: RoomInput,
     exceptId?: string,
+    /** The classes the hostel takes (the room may be kept for some of them). */
+    hostelLevels: { id: string; name: string }[] = [],
   ) {
     const errors: Record<string, string> = {};
     const name = clean(dto.name);
@@ -611,13 +618,24 @@ export class BoardingService {
       errors.beds = `Give ${capacity} bed labels, one per place, or none.`;
     if (new Set(beds.map((b) => b.toLowerCase())).size !== beds.length)
       errors.beds = 'Each bed label must be different.';
+    const picked = [...new Set(dto.levelIds ?? [])];
+    if (picked.some((id) => !hostelLevels.some((l) => l.id === id)))
+      errors.levelIds = `Choose classes ${h.name} takes.`;
+    // Every class the hostel takes is the same as no restriction.
+    const levelIds = picked.length === hostelLevels.length ? [] : picked;
     if (Object.keys(errors).length) throw invalid(errors);
-    return { name, capacity, floorId, beds };
+    return { name, capacity, floorId, beds, levelIds };
+  }
+
+  /** The classes a hostel takes: its own list, else every boarding class at the campus. */
+  private async hostelLevels(h: { branchId: string; levelIds: string[] }) {
+    const all = await this.boardingLevels(h.branchId);
+    return h.levelIds.length ? all.filter((l) => h.levelIds.includes(l.id)) : all;
   }
 
   async addRoom(hostelId: string, dto: RoomInput) {
     const h = await this.findHostel(hostelId);
-    const data = this.checkRoom(h, dto);
+    const data = this.checkRoom(h, dto, undefined, await this.hostelLevels(h));
     await this.db.hostelRoom.create({
       data: { schoolId: this.schoolId(), hostelId: h.id, ...data, sortOrder: h.rooms.length },
     });
@@ -628,7 +646,7 @@ export class BoardingService {
     const h = await this.findHostel(hostelId);
     const r = h.rooms.find((x) => x.id === roomId);
     if (!r) throw notFound('room');
-    const data = this.checkRoom(h, dto, r.id);
+    const data = this.checkRoom(h, dto, r.id, await this.hostelLevels(h));
     const u = (await this.use([r.id])).get(r.id);
     if (u && data.capacity < u.taken)
       throw invalid({

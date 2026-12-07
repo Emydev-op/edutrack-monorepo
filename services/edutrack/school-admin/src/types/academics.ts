@@ -356,6 +356,56 @@ export interface SubjectInput {
   section: string | null;
 }
 
+/* ---------------- Departments (Subjects › Departments) ---------------- */
+
+export interface DepartmentSubject {
+  id: string;
+  code: string;
+  name: string;
+  /** Section name; null = shared by every section. */
+  section: string | null;
+}
+
+export interface DepartmentPerson {
+  staffId: string;
+  name: string;
+}
+
+/**
+ * A department: its subjects and head of department. Result sheets and lesson notes for its
+ * subjects go to the HOD before the academic office. Optional: primary schools usually have none.
+ */
+export interface Department {
+  id: string;
+  name: string;
+  /** False for Administration, Finance, ICT and Operations (staff-only departments). */
+  isAcademic: boolean;
+  subjects: DepartmentSubject[];
+  hod: DepartmentPerson | null;
+  /** Active staff who belong to it. */
+  members: number;
+  /** Who can be HOD: teachers of its subjects this session, plus its staff members. */
+  candidates: DepartmentPerson[];
+}
+
+export interface DepartmentsView {
+  departments: Department[];
+  /** Active subjects in no department (their sheets go straight to the academic office). */
+  unassignedSubjects: DepartmentSubject[];
+}
+
+export interface DepartmentInput {
+  name: string;
+  /** The full list of subject codes; one in another department moves here. */
+  subjectCodes: string[];
+  hodStaffId: string | null;
+}
+
+/** A saved department, with the subjects that moved from other departments. */
+export interface DepartmentSaved extends Department {
+  moved: { code: string; name: string; from: string }[];
+}
+
 /** One subject row of a bulk upload, as the school edits it in the preview. */
 export interface SubjectImportRow {
   /** The row in the file, for messages. */
@@ -856,7 +906,7 @@ export interface PromotionStudent {
   decision: PromotionDecision | null;
   reason: string;
   balance: number;
-  /** Where the decision puts them next session. */
+  /** Where the decision puts them next session (ends " at <Campus>" when they move campus). */
   next: string;
 }
 
@@ -883,6 +933,11 @@ export interface PromotionView {
   branch: string;
   /** Where promoted students go; null for a final class (they graduate). */
   nextLevel: string | null;
+  /** The campus promoted students move to (id and name); null for a final class. */
+  nextBranchId: string | null;
+  nextBranch: string | null;
+  /** The campuses that run the next class (the choices for `nextBranchId`). */
+  nextBranches: { id: string; name: string }[];
   students: PromotionStudent[];
   applied: boolean;
   /** No session to promote from (a new school). */
@@ -897,4 +952,59 @@ export interface PromotionDecisionInput {
   studentId: string;
   decision: PromotionDecision | null;
   reason: string;
+}
+
+/* ---------------- Past results (terms before EduTrack) ---------------- */
+
+/** A class arm's upload progress for a past term. */
+export interface PastResultsClass {
+  armId: string;
+  className: string;
+  branch: string;
+  /** Subjects the class takes. */
+  subjects: number;
+  /** Subjects with results saved for the term. */
+  uploaded: number;
+}
+
+export interface PastResultsTerm {
+  id: string;
+  name: string;
+  session: string;
+  status: 'Closed' | 'Active' | 'Upcoming';
+  classes: PastResultsClass[];
+}
+
+/** Terms that ended before the school started on EduTrack, which take a paper-results upload. */
+export interface PastResultsOverview {
+  /** When the school started on EduTrack (ISO date); null when not known. */
+  startedOn: string | null;
+  terms: PastResultsTerm[];
+}
+
+/** One student row of a past-results upload: each subject's term total out of 100. */
+export interface PastResultsRow {
+  line: number;
+  admissionNo: string;
+  name: string;
+  /** Subject code → term total. */
+  totals: Record<string, number>;
+  issues: string[];
+}
+
+/** A checked past-results upload (nothing saved yet). */
+export interface PastResultsPreview {
+  term: string;
+  className: string;
+  subjects: { code: string; name: string }[];
+  rows: PastResultsRow[];
+  valid: number;
+  withIssues: number;
+  /** Scores in the rows without issues. */
+  scores: number;
+}
+
+export interface PastResultsSaved extends PastResultsPreview {
+  saved: number;
+  subjectsSaved: number;
 }

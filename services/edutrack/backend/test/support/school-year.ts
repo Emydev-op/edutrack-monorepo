@@ -647,6 +647,8 @@ export class School {
     }[],
     office: Person,
     score: (k: Kid, components: number) => number[] = (_k, n) => [15, 15, 55].slice(0, n),
+    /** Heads of department by staff id: a sheet submitted to one is forwarded by them first. */
+    hods: Record<string, Person> = {},
   ) {
     this.at(this.cal.terms[i]!.midterm);
     const approver = await this.as(office);
@@ -659,6 +661,16 @@ export class School {
           done.add(code);
           await this.enter(teacher, sh.id, c.nursery ? () => [1] : score);
           await ok((await this.as(teacher)).post(`/api/v1/results/${sh.id}/submit`));
+          const sent = await this.t.prisma.resultSheet.findUniqueOrThrow({
+            where: { id: sh.id },
+            select: { status: true, reviewerStaffId: true },
+          });
+          if (sent.status === 'SUBMITTED' && sent.reviewerStaffId) {
+            const hod = hods[sent.reviewerStaffId];
+            if (!hod)
+              throw new Error(`${c.armName} ${code} waits for an HOD the test doesn't know`);
+            await ok((await this.as(hod)).post(`/api/v1/reviews/sheets/${sh.id}/forward`));
+          }
           await ok(approver.post(`${R}/sheets/${c.armId}/${code}/approve`).send({}));
         }
       }

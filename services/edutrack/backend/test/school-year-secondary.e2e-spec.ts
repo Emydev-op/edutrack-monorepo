@@ -188,6 +188,19 @@ describe('Setup 3: secondary only, Student Portal without Parent Portal, plan li
       await s.classTeacher(arm('JSS 3').id, staff.eng.staffId);
       await s.classTeacher(arm('SSS 1').id, staff.mth.staffId);
       await s.classTeacher(arm('SSS 3').id, staff.mth2.staffId);
+
+      // The session is set up in August: First Term (from 13 September) takes no scores yet.
+      const early = (await s.sheets(staff.mth.person, arm('JSS 3').name)).MTH;
+      const sheet = await ok((await s.as(staff.mth.person)).get(`/api/v1/results/${early.id}`));
+      const refusedEarly = await refused(
+        (await s.as(staff.mth.person))
+          .put(`/api/v1/results/${early.id}/scores`)
+          .send({ rows: [], revision: sheet.revision }),
+      );
+      expect([refusedEarly.code, refusedEarly.message]).toEqual([
+        'TERM_LOCKED',
+        expect.stringMatching(/starts on 13 Sep/),
+      ]);
     },
     STEP,
   );
@@ -320,6 +333,29 @@ describe('Setup 3: secondary only, Student Portal without Parent Portal, plan li
     STEP,
   );
 
+  it(
+    'sets up a Science department whose HOD reviews its subjects’ sheets',
+    async () => {
+      const api = await s.api();
+      const D = '/api/v1/academics/departments';
+      const made = await ok(
+        api.post(D).send({ name: 'Science', subjectCodes: ['MTH', 'BIO', 'CHE'] }),
+      );
+      const id = made.id ?? made.department?.id;
+      // The HOD comes from the department's own teachers.
+      const notHere = await refused(api.put(`${D}/${id}`).send({ hodStaffId: staff.eng!.staffId }));
+      expect(notHere.code).toBe('HOD_NOT_IN_DEPARTMENT');
+      await ok(api.put(`${D}/${id}`).send({ hodStaffId: staff.mth!.staffId }));
+      const list = await ok(api.get(D));
+      const science = (list.departments as Json[]).find((d) => d.name === 'Science');
+      expect(science.hod).toMatchObject({ staffId: staff.mth!.staffId });
+      expect((science.subjects as Json[]).map((x) => x.code).sort()).toEqual(['BIO', 'CHE', 'MTH']);
+      // The Principal can't change departments.
+      expect((await (await s.as(principal)).post(D).send({ name: 'Arts' })).status).toBe(403);
+    },
+    STEP,
+  );
+
   for (const [i, termName] of ['First Term', 'Second Term', 'Third Term'].entries()) {
     it(
       `${termName}: subject teachers enter, the co-teacher can’t submit, the Principal approves and publishes`,
@@ -357,7 +393,14 @@ describe('Setup 3: secondary only, Student Portal without Parent Portal, plan li
           ],
           principal,
           weak,
+          { [staff.mth!.staffId]: staff.mth!.person },
         );
+        // Biology went through the Science HOD; the HOD's own Mathematics sheets skip that step.
+        const forwarded = await t.prisma.resultSheetEvent.findMany({
+          where: { action: 'FORWARDED', sheet: { termId: s.termIds[i] } },
+          select: { sheet: { select: { subject: { select: { code: true } } } } },
+        });
+        expect([...new Set(forwarded.map((f) => f.sheet.subject.code))]).toEqual(['BIO']);
         for (const k of s.kids) {
           const r = await ok(
             (await s.as(k.student!)).get(`/api/v1/student/results?term=${s.termIds[i]}`),

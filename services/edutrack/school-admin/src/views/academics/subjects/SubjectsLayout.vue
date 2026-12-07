@@ -62,6 +62,7 @@ const tabs = computed(() =>
       [`Subjects${view.value ? ` (${view.value.subjects.length})` : ''}`, a.subjects.name],
       ['Curriculum by class', a.curriculum.name],
       [`Elective groups${view.value ? ` (${view.value.groups.length})` : ''}`, a.groups.name],
+      ['Departments', a.departments.name],
     ] as const
   ).map(([label, name]) => ({
     label,

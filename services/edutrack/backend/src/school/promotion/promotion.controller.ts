@@ -59,7 +59,7 @@ export class PromotionController {
     @Param('classId') classId: string,
     @Body() dto: SavePromotionDto,
   ) {
-    return this.promotion.save(schoolId, classId, dto.decisions);
+    return this.promotion.save(schoolId, classId, dto.decisions, dto.nextBranchId);
   }
 
   @ResponseMessage('Decisions applied.')

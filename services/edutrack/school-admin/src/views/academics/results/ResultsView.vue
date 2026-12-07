@@ -22,6 +22,7 @@ import { getRequest } from '@/api/helpers';
 import {
   getPublishCheck,
   useCorrectionsQuery,
+  usePastResultsQuery,
   usePublishResultsMutation,
   useResultsQuery,
 } from '@/api/services/academics';
@@ -63,6 +64,7 @@ const { data, isPending } = useResultsQuery(() => ({
   branch: context.current.branch,
 }));
 const { data: corrections } = useCorrectionsQuery();
+const { data: past } = usePastResultsQuery();
 const publish = usePublishResultsMutation();
 const can = useCan();
 const justPublished = ref('');
@@ -173,6 +175,11 @@ async function startPublish(row: Row) {
     <template #actions>
       <Button v-if="data?.rows.length" variant="outline" @click="openReportCard()"
         >Report card template</Button
+      >
+      <Button v-if="past?.terms.length && can('results.publish')" as-child variant="outline"
+        ><RouterLink :to="{ name: routesPath.academics.pastResults.name }"
+          >Upload past results</RouterLink
+        ></Button
       >
       <Button as-child variant="outline"
         ><RouterLink :to="{ name: routesPath.academics.corrections.name }"

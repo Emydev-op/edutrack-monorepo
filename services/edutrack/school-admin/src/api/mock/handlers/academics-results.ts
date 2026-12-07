@@ -1,9 +1,12 @@
-import { mock, MockHttpError } from '@edutrack/web-core/mock';
+import { mock, MockHttpError, type MockRequest } from '@edutrack/web-core/mock';
 
 import { CONDUCT_TRAITS } from '@/types';
 import type {
   AssessmentScheme,
   Correction,
+  PastResultsOverview,
+  PastResultsPreview,
+  PastResultsRow,
   PromotionDecisionInput,
   PromotionView,
   PublishCheck,
@@ -35,6 +38,7 @@ import {
   acadFor,
   activeBranches,
   allArms,
+  branchName,
   currentTerm,
   findArm,
   nowLabel,
@@ -45,6 +49,7 @@ import {
 } from './academics-shared';
 import { academicPolicy } from '../settings-db';
 import { requireText } from './shared';
+import { parseCsv } from './staff';
 
 const ABILITY: Record<string, number> = {
   emmanuel: 0.72,
@@ -782,10 +787,20 @@ mock.post('/v1/academics/results/corrections/:id/:action', (req) => {
 const eligibleOf = (acad: AcademicsData, s: { average: number; maths: number; english: number }) =>
   s.average >= 45 && s.maths >= acad.assessment.passMark && s.english >= acad.assessment.passMark;
 
+/** The class's own campus, and the campuses that run the next class (mock: both run every class). */
+const PROMOTION_BRANCH = { id: 'br-main', name: 'Main Campus' };
+const PROMOTION_BRANCHES = [PROMOTION_BRANCH, { id: 'br-lekki', name: 'Lekki Campus' }];
+const nextBranchOf = (c: PromotionClassRec) =>
+  c.nextLevel
+    ? (PROMOTION_BRANCHES.find((b) => b.id === c.nextBranchId) ?? PROMOTION_BRANCH)
+    : null;
+
 function nextFor(c: PromotionClassRec, d: string | null) {
+  const to = nextBranchOf(c);
+  const at = to && to.id !== PROMOTION_BRANCH.id ? ` at ${to.name}` : '';
   switch (d) {
     case 'Promote':
-      return c.nextLevel ? `${c.nextLevel} · arm ${c.arm}` : 'Graduates';
+      return c.nextLevel ? `${c.nextLevel} · arm ${c.arm}${at}` : 'Graduates';
     case 'Repeat':
       return `${c.level} · arm ${c.arm} (repeat)`;
     case 'Graduate':
@@ -823,6 +838,9 @@ function promotionView(acad: AcademicsData, classId?: string): PromotionView {
       level: '',
       branch: '',
       nextLevel: null,
+      nextBranchId: null,
+      nextBranch: null,
+      nextBranches: [],
       students: [],
       applied: false,
       empty: true,
@@ -850,8 +868,11 @@ function promotionView(acad: AcademicsData, classId?: string): PromotionView {
     classId: cls.id,
     className: cls.name,
     level: cls.level,
-    branch: 'Main Campus',
+    branch: PROMOTION_BRANCH.name,
     nextLevel: cls.nextLevel,
+    nextBranchId: nextBranchOf(cls)?.id ?? null,
+    nextBranch: nextBranchOf(cls)?.name ?? null,
+    nextBranches: cls.nextLevel ? PROMOTION_BRANCHES : [],
     students: cls.students.map((s) => ({
       id: s.id,
       name: s.name,
@@ -881,7 +902,13 @@ mock.put('/v1/academics/promotion/:classId', (req) => {
     acad.promotion?.classes.find((c) => c.id === req.params.classId) ??
     fail('Class not found', 404);
   if (cls.status !== 'Pending') fail('Decisions for this class are already applied.', 409);
-  for (const d of (req.body as { decisions: PromotionDecisionInput[] }).decisions ?? []) {
+  const body = req.body as { decisions: PromotionDecisionInput[]; nextBranchId?: string | null };
+  if (body.nextBranchId) {
+    if (!cls.nextLevel || !PROMOTION_BRANCHES.some((b) => b.id === body.nextBranchId))
+      fail('That campus doesn’t run the next class.', 422);
+    cls.nextBranchId = body.nextBranchId;
+  }
+  for (const d of body.decisions ?? []) {
     const s = cls.students.find((x) => x.id === d.studentId);
     if (!s) continue;
     s.decision = d.decision;
@@ -969,4 +996,166 @@ mock.post('/v1/academics/promotion/:classId/apply', (req) => {
     .join(' · ');
   log('Academics', `Promotion decisions applied for ${cls.name}`, counts);
   return { ...promotionView(acad, cls.id), created };
+});
+
+/* ---------------- Past results (terms before EduTrack) ---------------- */
+
+/** Subjects uploaded per school, term and arm (mock only; the real API publishes the sheets). */
+const pastUploads = new Map<string, Set<string>>();
+const pastKey = (schoolId: string, termId: string, armId: string) =>
+  `${schoolId}|${termId}|${armId}`;
+
+/** Terms of open sessions (active or closing) that ended before the school started on EduTrack. */
+function pastTerms(acad: AcademicsData) {
+  const startedOn = acad.startedOn ?? null;
+  return {
+    startedOn,
+    terms: acad.sessions
+      .filter((s) => s.status === 'Active' || s.status === 'Closing')
+      .flatMap((s) => s.terms.map((t) => ({ ...t, session: s.name })))
+      .filter((t) => !!startedOn && t.end < startedOn)
+      .sort((a, b) => a.start.localeCompare(b.start)),
+  };
+}
+
+mock.get('/v1/academics/results/past', (req): PastResultsOverview => {
+  const { acad, schoolId } = acadFor(req);
+  const { startedOn, terms } = pastTerms(acad);
+  return {
+    startedOn,
+    terms: terms.map((t) => ({
+      id: t.id,
+      name: t.name,
+      session: t.session,
+      status: t.status === 'Closed' ? 'Closed' : 'Active',
+      classes: allArms(acad)
+        .map(({ level, arm }) => ({
+          armId: arm.id,
+          className: armLabel(level.name, arm.arm),
+          branch: branchName(schoolId, level.branchId),
+          subjects: offeredSubjects(acad, level).length,
+          uploaded: pastUploads.get(pastKey(schoolId, t.id, arm.id))?.size ?? 0,
+        }))
+        .filter((c) => c.subjects > 0),
+    })),
+  };
+});
+
+function pastTarget(req: Pick<MockRequest, 'headers' | 'params'>) {
+  const { acad, schoolId } = acadFor(req);
+  const term = pastTerms(acad).terms.find((t) => t.id === req.params.termId);
+  if (!term)
+    fail(
+      'That term isn’t from before your school started on EduTrack. Its results are entered by teachers and approved in Results.',
+      409,
+    );
+  const { level, arm } = findArm(acad, req.params.armId!);
+  const subjects = offeredSubjects(acad, level).map(([code]) => ({
+    code,
+    name: subjectName(acad, code),
+  }));
+  const records = armStudents(schoolId, level, arm).records.map((r) => ({
+    admissionNo: r.admissionNo,
+    name: nameOf(r),
+  }));
+  // Arms without seeded student records get a few stand-ins, so the flow can be tried.
+  const students = records.length
+    ? records
+    : ['Ada Obi', 'Tunde Bello', 'Zainab Musa'].map((name, i) => ({
+        admissionNo: `${arm.id.toUpperCase()}-00${i + 1}`,
+        name,
+      }));
+  return { acad, schoolId, term: term!, level, arm, subjects, students };
+}
+
+/** Reads an upload: a CSV is checked cell by cell; an .xlsx (base64) gets plausible fake totals. */
+function pastRows(t: ReturnType<typeof pastTarget>, fileName: string, text: string) {
+  if (!/\.csv$/i.test(fileName ?? ''))
+    return t.students.map((st, i): PastResultsRow => ({
+      line: i + 2,
+      admissionNo: st.admissionNo,
+      name: st.name,
+      totals: Object.fromEntries(
+        t.subjects.map((s) => [
+          s.code,
+          Math.round(40 + seeded(`${st.admissionNo}|${s.code}|${t.term.id}`) * 55),
+        ]),
+      ),
+      issues: [],
+    }));
+  const grid = parseCsv(text ?? '');
+  const head = (grid[0] ?? []).map((h) => h.trim().toLowerCase());
+  const at = head.findIndex((h) => h.startsWith('admission no'));
+  if (at < 0 || grid.length < 2)
+    fail(
+      'The file has no results rows. Use the class template: Admission No, then one column per subject.',
+    );
+  const cols = t.subjects.map((s) => ({
+    code: s.code,
+    i: head.findIndex(
+      (h) =>
+        h === s.code.toLowerCase() ||
+        h.endsWith(`(${s.code.toLowerCase()})`) ||
+        h === s.name.toLowerCase(),
+    ),
+  }));
+  const seen = new Set<string>();
+  return grid.slice(1).map((r, i): PastResultsRow => {
+    const admissionNo = (r[at] ?? '').trim();
+    const student = t.students.find(
+      (s) => s.admissionNo.toLowerCase() === admissionNo.toLowerCase(),
+    );
+    const issues: string[] = [];
+    if (!admissionNo) issues.push('Admission No is missing.');
+    else if (!student)
+      issues.push(`No student ${admissionNo} in ${armLabel(t.level.name, t.arm.arm)}.`);
+    else if (seen.has(admissionNo.toLowerCase()))
+      issues.push(`${admissionNo} is on more than one row.`);
+    seen.add(admissionNo.toLowerCase());
+    const totals: Record<string, number> = {};
+    for (const c of cols) {
+      const raw = c.i >= 0 ? (r[c.i] ?? '').trim() : '';
+      if (!raw) continue;
+      const n = Number(raw);
+      if (!Number.isFinite(n) || n < 0 || n > 100)
+        issues.push(`${c.code}: “${raw}” isn’t a total from 0 to 100.`);
+      else totals[c.code] = n;
+    }
+    return { line: i + 2, admissionNo, name: student?.name ?? '', totals, issues };
+  });
+}
+
+function pastSummary(t: ReturnType<typeof pastTarget>, rows: PastResultsRow[]): PastResultsPreview {
+  const ok = rows.filter((r) => !r.issues.length);
+  return {
+    term: `${t.term.session} ${t.term.name}`,
+    className: armLabel(t.level.name, t.arm.arm),
+    subjects: t.subjects,
+    rows,
+    valid: ok.length,
+    withIssues: rows.length - ok.length,
+    scores: ok.reduce((n, r) => n + Object.keys(r.totals).length, 0),
+  };
+}
+
+type UploadBody = { fileName: string; text: string };
+
+mock.post('/v1/academics/results/past/:termId/:armId/preview', (req) => {
+  const t = pastTarget(req);
+  const b = req.body as UploadBody;
+  return pastSummary(t, pastRows(t, b.fileName, b.text));
+});
+
+mock.post('/v1/academics/results/past/:termId/:armId', (req) => {
+  const t = pastTarget(req);
+  const b = req.body as UploadBody;
+  const rows = pastRows(t, b.fileName, b.text);
+  const bad = rows.filter((r) => r.issues.length);
+  if (bad.length)
+    fail(`Fix ${plural(bad.length, 'row')} first: line ${bad.map((r) => r.line).join(', ')}.`);
+  const codes = new Set(rows.flatMap((r) => Object.keys(r.totals)));
+  const key = pastKey(t.schoolId, t.term.id, t.arm.id);
+  pastUploads.set(key, new Set([...(pastUploads.get(key) ?? []), ...codes]));
+  const summary = pastSummary(t, rows);
+  return { ...summary, saved: summary.scores, subjectsSaved: codes.size };
 });

@@ -37,4 +37,12 @@ export class SavePromotionDto {
   @Type(() => PromotionDecisionInputDto)
   @IsArray({ message: 'Send the decisions to save.' })
   decisions!: PromotionDecisionInputDto[];
+
+  @ApiPropertyOptional({
+    description:
+      'The campus promoted students move to (one of the view’s `nextBranches`): e.g. Primary 6 at a nursery/primary campus moving up to JSS 1 at the secondary campus. Default: their own campus when it runs the next class, else the first that does.',
+  })
+  @IsOptional()
+  @IsString()
+  nextBranchId?: string | null;
 }
