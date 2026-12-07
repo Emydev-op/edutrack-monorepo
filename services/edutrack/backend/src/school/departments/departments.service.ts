@@ -83,6 +83,26 @@ export class DepartmentsService {
     return out;
   }
 
+  /**
+   * Who teaches each subject this session (active staff), so an HOD can be picked from the teachers
+   * of the subjects chosen while a department is still being made.
+   */
+  private async subjectTeachers() {
+    const session = await this.structure.activeSession();
+    if (!session) return {};
+    const rows = await this.db.teachingAssignment.findMany({
+      where: { sessionId: session.id, staff: { status: 'ACTIVE' } },
+      select: { subjectId: true, staff: true },
+    });
+    const out: Record<string, ReturnType<typeof person>[]> = {};
+    for (const r of rows) {
+      const list = (out[r.subjectId] ??= []);
+      if (!list.some((p) => p.staffId === r.staff.id)) list.push(person(r.staff));
+    }
+    for (const list of Object.values(out)) list.sort((x, y) => x.name.localeCompare(y.name));
+    return out;
+  }
+
   private view(d: DepartmentRow, candidates: Map<string, Person>) {
     return {
       id: d.id,
@@ -104,10 +124,14 @@ export class DepartmentsService {
         orderBy: { name: 'asc' },
       }),
     ]);
-    const candidates = await this.candidatesBy(departments);
+    const [candidates, subjectTeachers] = await Promise.all([
+      this.candidatesBy(departments),
+      this.subjectTeachers(),
+    ]);
     return {
       departments: departments.map((d) => this.view(d, candidates.get(d.id)!)),
       unassignedSubjects: unassigned.map(subjectView),
+      subjectTeachers,
     };
   }
 

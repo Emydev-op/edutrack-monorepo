@@ -118,6 +118,7 @@ export class CorrectionsService {
         'Corrections are for published results. Edit the sheet instead while it’s yours to change.',
         'SHEET_LOCKED',
       );
+    await this.requireOpenSession(sheet.sessionId);
     const { scheme } = ctx;
     const fields: Record<string, string> = {};
     const row = ctx.rows.find((r) => r.studentId === body.studentId);
@@ -234,6 +235,19 @@ export class CorrectionsService {
     return this.views(await this.find({}));
   }
 
+  /** Once a session is closed its results are final (promotion ran on them): no more corrections. */
+  private async requireOpenSession(sessionId: string) {
+    const session = await this.db.academicSession.findFirst({
+      where: { id: sessionId },
+      select: { name: true, status: true },
+    });
+    if (session && ['CLOSED', 'ARCHIVED'].includes(session.status))
+      throw conflict(
+        `${session.name} is closed, so its results are final and can’t be corrected.`,
+        'SESSION_CLOSED',
+      );
+  }
+
   private async decidable(id: string) {
     const c = isUuid(id) ? (await this.find({ id }))[0] : undefined;
     if (!c) throw AppException.notFound('Correction not found', 'NOT_FOUND');
@@ -246,6 +260,7 @@ export class CorrectionsService {
 
   async approve(auth: AuthUserContext, id: string, note?: string) {
     const { c, sheet } = await this.decidable(id);
+    await this.requireOpenSession(sheet.sessionId);
     const ctx = await this.core.context(sheet);
     const comp = ctx.scheme.components.find((x) => x.id === c.componentId)!;
     const entry = ctx.entries.get(c.studentId);

@@ -119,7 +119,8 @@ export const queryKeys = {
     settings: ['boarding', 'settings'] as const,
     hostels: ['boarding', 'hostels'] as const,
     hostel: (id: string) => ['boarding', 'hostel', id] as const,
-    occupancy: (id: string) => ['boarding', 'occupancy', id] as const,
+    occupancy: (id: string, session?: 'next') =>
+      ['boarding', 'occupancy', id, session ?? 'current'] as const,
     boarders: (params: object) => ['boarding', 'boarders', params] as const,
     student: (id: string) => ['boarding', 'student', id] as const,
     /* House management (boarding-house.ts). */

@@ -375,6 +375,24 @@ describe('Setup 4: full school, boarding in secondary only, day and boarders mix
       await s.createNextSession();
       for (const level of ['Nursery 1', 'Primary 1', 'JSS 1', 'SSS 1'])
         expect((await s.promote(CAMPUS, level, () => ['Promote']))!.applied, level).toBe(true);
+      // Before the new session starts the office can see and change next session's rooms.
+      const api = await s.api();
+      const now = await ok(api.get(`${B}/boarders`));
+      expect(now.nextSession).toMatchObject({ unplaced: 0 });
+      const next = await ok(api.get(`${B}/boarders?session=next`));
+      expect(next).toMatchObject({ next: true, session: now.nextSession.name });
+      const ada = (next.boarders as Json[]).find((b) => b.studentId === s.kid('Ada').id)!;
+      expect(ada).toMatchObject({ className: arm('JSS 2').name, place: { room: 'Room 1' } });
+      await ok(api.delete(`${B}/allocations/${s.kid('Ada').id}?session=next`));
+      expect((await ok(api.get(`${B}/boarders`))).nextSession.unplaced).toBe(1);
+      // This session's place is untouched.
+      expect((await ok(api.get(`${B}/students/${s.kid('Ada').id}`))).place.room).toBe('JSS 1 Room');
+      await ok(
+        api
+          .put(`${B}/allocations`)
+          .send({ studentId: s.kid('Ada').id, roomId: ada.place.roomId, session: 'next' }),
+      );
+      expect((await ok(api.get(`${B}/boarders`))).nextSession.unplaced).toBe(0);
     },
     STEP,
   );

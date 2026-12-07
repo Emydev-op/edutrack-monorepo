@@ -219,6 +219,8 @@ export interface AllocationPayload {
   bed?: string | null;
   /** Goes ahead despite warnings (another gender's hostel, other classes). */
   confirm?: boolean;
+  /** `next`: next session's room (promoted boarders, before the session starts). */
+  session?: 'next';
 }
 
 export interface BoarderRow {
@@ -240,10 +242,16 @@ export interface BoarderQuery {
   /** Only boarders without a room. */
   unplaced?: boolean;
   q?: string;
+  /** `next`: the Upcoming session's boarders. */
+  session?: 'next';
 }
 
 export interface BoarderList {
   session: string;
+  /** True when this is the Upcoming session's list. */
+  next: boolean;
+  /** The Upcoming session, and how many of its boarders still need a place. */
+  nextSession: { name: string; unplaced: number } | null;
   boarders: BoarderRow[];
   totals: { boarders: number; placed: number; unplaced: number };
 }
