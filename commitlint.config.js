@@ -13,6 +13,7 @@ export default {
         'student-portal',
         'parent-portal',
         'school-home',
+        'website',
         'ui',
         'shared',
         'web-core',

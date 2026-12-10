@@ -54,6 +54,21 @@ export class Env {
   CORS_ORIGINS: string[] = [];
 
   /**
+   * The marketing website's origins. They may call the public routes (`/api/public/…`, e.g. the
+   * "Book a demo" form) without credentials; the portals' credentialed CORS is CORS_ORIGINS.
+   */
+  @Transform(({ value }) =>
+    typeof value === 'string'
+      ? value
+          .split(',')
+          .map((origin) => origin.trim())
+          .filter(Boolean)
+      : value,
+  )
+  @IsString({ each: true })
+  MARKETING_SITE_ORIGINS: string[] = ['https://edutrack.ng', 'https://www.edutrack.ng'];
+
+  /**
    * Express `trust proxy`: which hops may set X-Forwarded-For. `loopback` locally; the load
    * balancer's range (or hop count) when deployed. Rate limits and session IPs depend on it.
    */
@@ -241,6 +256,10 @@ export class Env {
 
   @IsString()
   MAIL_FROM = 'EduTrack <no-reply@edutrack.ng>';
+
+  /** Where EduTrack's own notices go: demo requests from the marketing website. */
+  @IsEmail()
+  SUPPORT_EMAIL = 'support@edutrack.com';
 
   @IsOptional()
   @IsEmail()

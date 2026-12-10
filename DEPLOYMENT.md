@@ -4,6 +4,7 @@
 
 | Address                         | App                             | Notes                                          |
 | ------------------------------- | ------------------------------- | ---------------------------------------------- |
+| `edutrack.ng`                   | Marketing website               | Prerendered pages; `www.` redirects here       |
 | `console.edutrack.ng`           | Platform back office            | EduTrack staff                                 |
 | `admin.edutrack.ng`             | School Admin                    | Shared by every school; chosen at sign-in      |
 | `<school>.edutrack.ng`          | The school's entry page         | Logo, name, motto, links to the portals        |
@@ -22,7 +23,8 @@ gets the entry page's **School not found** (the API answers 404 `SCHOOL_NOT_FOUN
 the same addresses under `.localhost` in front of the dev servers: http://console.localhost,
 http://admin.localhost, http://greenfield.localhost, http://greenfield.localhost/teacher (start the
 apps with `npm run dev:all`). Browsers resolve `*.localhost` to your machine, so no DNS changes are
-needed. If port 80 is taken, use `GATEWAY_PORT=8080 npm run infra:up` and add `:8080` to each
+needed. The marketing website is at http://www.localhost (`npm run dev:website`, or open
+http://localhost:3000 directly). If port 80 is taken, use `GATEWAY_PORT=8080 npm run infra:up` and add `:8080` to each
 address.
 
 ### DNS
@@ -32,6 +34,8 @@ address.
 | `*.edutrack.ng`       | the web load balancer (every school) |
 | `console.edutrack.ng` | the same load balancer               |
 | `admin.edutrack.ng`   | the same load balancer               |
+| `edutrack.ng`         | the same load balancer (the website) |
+| `www.edutrack.ng`     | the same load balancer (redirects)   |
 
 The wildcard already covers `console` and `admin`; explicit records keep them working if the
 wildcard is ever narrowed. A new school needs no DNS change: its slug works as soon as it exists.
@@ -39,9 +43,9 @@ wildcard is ever narrowed. A new school needs no DNS change: its slug works as s
 ### TLS
 
 One wildcard certificate for `*.edutrack.ng` covers every school, `console` and `admin` (add
-`edutrack.ng` itself as a second name if the bare domain is served). It ends at the load balancer;
-the web image listens on plain HTTP and reads `X-Forwarded-Proto`. A wildcard covers one level only,
-so school addresses stay `<school>.edutrack.ng`, never deeper.
+`edutrack.ng` itself as a second name: the bare domain serves the marketing website). It ends at
+the load balancer; the web image listens on plain HTTP and reads `X-Forwarded-Proto`. A wildcard
+covers one level only, so school addresses stay `<school>.edutrack.ng`, never deeper.
 
 ### Reserved names
 
@@ -57,8 +61,8 @@ lands on the entry page, which shows **School not found**.
 
 ### Single web image (recommended)
 
-`infrastructure/docker/web.Dockerfile` builds every web app (back office, School Admin, the entry
-page, Teacher, Parent and Student) into one nginx image with the production routing
+`infrastructure/docker/web.Dockerfile` builds every web app (the marketing website, back office,
+School Admin, the entry page, Teacher, Parent and Student) into one nginx image with the production routing
 (`infrastructure/docker/nginx/gateway.conf`) built in: the hosts and paths above, history-mode
 fallbacks per base path (`/teacher/anything` → `/teacher/index.html`), a year's cache for hashed
 assets, `no-cache` for `index.html`, and the security headers. `/api/` on every address is
@@ -83,16 +87,17 @@ Every app also ships as its own image, built **from the repo root** so it can in
 workspace packages. Use these when the apps are deployed separately behind your own router (which
 must then do what `gateway.conf` does, keeping the `Host` and the path):
 
-| App                 | Dockerfile                                         | Runtime            | Port | Serves at                   |
-| ------------------- | -------------------------------------------------- | ------------------ | ---- | --------------------------- |
-| backend             | `services/edutrack/backend/Dockerfile`             | Node 24 (alpine)   | 8000 | `/api`                      |
-| web (all portals)   | `infrastructure/docker/web.Dockerfile`             | nginx + routing    | 80   | every address               |
-| platform-backoffice | `services/edutrack/platform-backoffice/Dockerfile` | nginx (static SPA) | 80   | `/`                         |
-| school-admin        | `services/edutrack/school-admin/Dockerfile`        | nginx (static SPA) | 80   | `/`                         |
-| school-home         | `services/edutrack/school-home/Dockerfile`         | nginx (static SPA) | 80   | `/`                         |
-| teacher-portal      | `services/edutrack/teacher-portal/Dockerfile`      | nginx (static SPA) | 80   | `/teacher/` (`/` redirects) |
-| student-portal      | `services/edutrack/student-portal/Dockerfile`      | nginx (static SPA) | 80   | `/student/` (`/` redirects) |
-| parent-portal       | `services/edutrack/parent-portal/Dockerfile`       | nginx (static SPA) | 80   | `/parent/` (`/` redirects)  |
+| App                 | Dockerfile                                         | Runtime             | Port | Serves at                   |
+| ------------------- | -------------------------------------------------- | ------------------- | ---- | --------------------------- |
+| backend             | `services/edutrack/backend/Dockerfile`             | Node 24 (alpine)    | 8000 | `/api`                      |
+| web (all portals)   | `infrastructure/docker/web.Dockerfile`             | nginx + routing     | 80   | every address               |
+| platform-backoffice | `services/edutrack/platform-backoffice/Dockerfile` | nginx (static SPA)  | 80   | `/`                         |
+| school-admin        | `services/edutrack/school-admin/Dockerfile`        | nginx (static SPA)  | 80   | `/`                         |
+| school-home         | `services/edutrack/school-home/Dockerfile`         | nginx (static SPA)  | 80   | `/`                         |
+| website             | `services/edutrack/website/Dockerfile`             | nginx (prerendered) | 80   | `/` (`edutrack.ng`)         |
+| teacher-portal      | `services/edutrack/teacher-portal/Dockerfile`      | nginx (static SPA)  | 80   | `/teacher/` (`/` redirects) |
+| student-portal      | `services/edutrack/student-portal/Dockerfile`      | nginx (static SPA)  | 80   | `/student/` (`/` redirects) |
+| parent-portal       | `services/edutrack/parent-portal/Dockerfile`       | nginx (static SPA)  | 80   | `/parent/` (`/` redirects)  |
 
 The Teacher, Parent and Student portals are built for their path (Vite `base`), so their images
 serve them there (`infrastructure/docker/nginx/spa-subpath.conf.template`); route
@@ -124,37 +129,39 @@ docker run --rm -e DATABASE_URL=postgresql://... edutrack/backend npx prisma mig
 
 ### Backend
 
-| Variable                      | Required | Example                                      | Notes                                                                                |
-| ----------------------------- | -------- | -------------------------------------------- | ------------------------------------------------------------------------------------ |
-| `NODE_ENV`                    | no       | `production`                                 |                                                                                      |
-| `PORT`                        | no       | `8000`                                       |                                                                                      |
-| `CORS_ORIGINS`                | yes      | `https://admin.example.com,https://...`      | Comma-separated portal origins                                                       |
-| `DATABASE_URL`                | yes      | `postgresql://user:pass@host:5432/edutrack`  |                                                                                      |
-| `REDIS_URL`                   | yes      | `rediss://:pass@host:6379`                   | `rediss://` enables TLS                                                              |
-| `S3_ENDPOINT`                 | no       | `https://<account>.r2.cloudflarestorage.com` | Leave unset for AWS S3                                                               |
-| `S3_REGION`                   | yes      | `eu-west-1`                                  |                                                                                      |
-| `S3_BUCKET`                   | yes      | `edutrack-prod`                              |                                                                                      |
-| `S3_ACCESS_KEY_ID`            | yes      |                                              | Store in a secret manager                                                            |
-| `S3_SECRET_ACCESS_KEY`        | yes      |                                              | Store in a secret manager                                                            |
-| `S3_FORCE_PATH_STYLE`         | no       | `false`                                      | `true` for MinIO/RustFS                                                              |
-| `S3_CREATE_BUCKET`            | no       | `false`                                      | Local development only                                                               |
-| `JWT_SECRET`                  | yes      | 48 random characters                         | Store in a secret manager                                                            |
-| `APP_BASE_DOMAIN`             | yes      | `edutrack.ng`                                | Schools live at `<slug>.` it                                                         |
-| `TRUST_PROXY`                 | yes      | `2`, or `10.0.0.0/8`                         | Hops in front of the API (load balancer + gateway); sign-in limits are per client IP |
-| `PLATFORM_PORTAL_URL`         | yes      | `https://console.edutrack.ng`                | Links in emails                                                                      |
-| `SCHOOL_ADMIN_PORTAL_URL`     | yes      | `https://admin.edutrack.ng`                  | Links in emails                                                                      |
-| `TEACHER_PORTAL_URL_TEMPLATE` | yes      | `https://{slug}.edutrack.ng/teacher`         | Links in emails                                                                      |
-| `PARENT_PORTAL_URL_TEMPLATE`  | yes      | `https://{slug}.edutrack.ng/parent`          | Links in emails                                                                      |
-| `STUDENT_PORTAL_URL_TEMPLATE` | yes      | `https://{slug}.edutrack.ng/student`         | Links in emails and login slips                                                      |
-| `SMTP_HOST`                   | yes      | `smtp.postmarkapp.com`                       | Invitations and password resets                                                      |
-| `SMTP_PORT`                   | no       | `587`                                        |                                                                                      |
-| `SMTP_SECURE`                 | no       | `false`                                      | `true` for port 465                                                                  |
-| `SMTP_USER`                   | yes      |                                              | Store in a secret manager                                                            |
-| `SMTP_PASSWORD`               | yes      |                                              | Store in a secret manager                                                            |
-| `MAIL_FROM`                   | no       | `EduTrack <no-reply@edutrack.ng>`            | A sender your SMTP provider has verified                                             |
-| `COOKIE_DOMAIN`               | no       |                                              | Leave unset (host-only cookies)                                                      |
-| `SMS_DRIVER`                  | no       | `log`                                        | Until an SMS provider is connected, production skips SMS (resets go by email)        |
-| `API_DOCS`                    | no       | `false`                                      | Swagger at `/docs`; off in production by default                                     |
+| Variable                      | Required | Example                                       | Notes                                                                                |
+| ----------------------------- | -------- | --------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `NODE_ENV`                    | no       | `production`                                  |                                                                                      |
+| `PORT`                        | no       | `8000`                                        |                                                                                      |
+| `CORS_ORIGINS`                | yes      | `https://admin.example.com,https://...`       | Comma-separated portal origins                                                       |
+| `MARKETING_SITE_ORIGINS`      | no       | `https://edutrack.ng,https://www.edutrack.ng` | May call `/api/public/…` only (the demo form). This is the default                   |
+| `SUPPORT_EMAIL`               | no       | `support@edutrack.com`                        | Receives "Book a demo" requests. This is the default                                 |
+| `DATABASE_URL`                | yes      | `postgresql://user:pass@host:5432/edutrack`   |                                                                                      |
+| `REDIS_URL`                   | yes      | `rediss://:pass@host:6379`                    | `rediss://` enables TLS                                                              |
+| `S3_ENDPOINT`                 | no       | `https://<account>.r2.cloudflarestorage.com`  | Leave unset for AWS S3                                                               |
+| `S3_REGION`                   | yes      | `eu-west-1`                                   |                                                                                      |
+| `S3_BUCKET`                   | yes      | `edutrack-prod`                               |                                                                                      |
+| `S3_ACCESS_KEY_ID`            | yes      |                                               | Store in a secret manager                                                            |
+| `S3_SECRET_ACCESS_KEY`        | yes      |                                               | Store in a secret manager                                                            |
+| `S3_FORCE_PATH_STYLE`         | no       | `false`                                       | `true` for MinIO/RustFS                                                              |
+| `S3_CREATE_BUCKET`            | no       | `false`                                       | Local development only                                                               |
+| `JWT_SECRET`                  | yes      | 48 random characters                          | Store in a secret manager                                                            |
+| `APP_BASE_DOMAIN`             | yes      | `edutrack.ng`                                 | Schools live at `<slug>.` it                                                         |
+| `TRUST_PROXY`                 | yes      | `2`, or `10.0.0.0/8`                          | Hops in front of the API (load balancer + gateway); sign-in limits are per client IP |
+| `PLATFORM_PORTAL_URL`         | yes      | `https://console.edutrack.ng`                 | Links in emails                                                                      |
+| `SCHOOL_ADMIN_PORTAL_URL`     | yes      | `https://admin.edutrack.ng`                   | Links in emails                                                                      |
+| `TEACHER_PORTAL_URL_TEMPLATE` | yes      | `https://{slug}.edutrack.ng/teacher`          | Links in emails                                                                      |
+| `PARENT_PORTAL_URL_TEMPLATE`  | yes      | `https://{slug}.edutrack.ng/parent`           | Links in emails                                                                      |
+| `STUDENT_PORTAL_URL_TEMPLATE` | yes      | `https://{slug}.edutrack.ng/student`          | Links in emails and login slips                                                      |
+| `SMTP_HOST`                   | yes      | `smtp.postmarkapp.com`                        | Invitations and password resets                                                      |
+| `SMTP_PORT`                   | no       | `587`                                         |                                                                                      |
+| `SMTP_SECURE`                 | no       | `false`                                       | `true` for port 465                                                                  |
+| `SMTP_USER`                   | yes      |                                               | Store in a secret manager                                                            |
+| `SMTP_PASSWORD`               | yes      |                                               | Store in a secret manager                                                            |
+| `MAIL_FROM`                   | no       | `EduTrack <no-reply@edutrack.ng>`             | A sender your SMTP provider has verified                                             |
+| `COOKIE_DOMAIN`               | no       |                                               | Leave unset (host-only cookies)                                                      |
+| `SMS_DRIVER`                  | no       | `log`                                         | Until an SMS provider is connected, production skips SMS (resets go by email)        |
+| `API_DOCS`                    | no       | `false`                                       | Swagger at `/docs`; off in production by default                                     |
 
 The backend validates these on boot and refuses to start if one is missing or malformed. In
 production it also refuses development defaults: the JWT secret, `localhost` domains, portal
@@ -181,3 +188,14 @@ schools from the back office. Running it again is safe.
 | `VITE_TENANT_ID` | —       | Local development only (school portals)                                                       |
 
 Vite inlines variables at build time, so each environment needs its own portal image (or add runtime config injection later).
+
+### Marketing website (build-time)
+
+| Variable                    | Default               | Notes                                                                   |
+| --------------------------- | --------------------- | ----------------------------------------------------------------------- |
+| `NUXT_PUBLIC_SITE_URL`      | `https://edutrack.ng` | Canonical links, social cards, `sitemap.xml` and `robots.txt`           |
+| `NUXT_PUBLIC_API_URL`       | `/api`                | Where the demo form posts. Keep `/api` with the web image               |
+| `NUXT_PUBLIC_SCHOOL_DOMAIN` | `edutrack.ng`         | Builds the sign-in links on `/sign-in` (`<school>.edutrack.ng/teacher`) |
+
+Every page is rendered to HTML when the image is built (`nuxt generate`), so a staging build needs
+its own `NUXT_PUBLIC_SITE_URL`.

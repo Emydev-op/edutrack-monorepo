@@ -76,5 +76,6 @@ describe('response envelope', () => {
     }
     expect(routes).toBeGreaterThan(80);
     expect(missing).toEqual([]);
-  });
+    // Importing every controller takes a few seconds on its own.
+  }, 30_000);
 });

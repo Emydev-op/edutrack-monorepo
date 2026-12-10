@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 270 220"><g stroke="#252321" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+<path d="M66 166L46 212M204 166l20 46" fill="none" stroke-width="9"/>
+<rect x="16" y="14" width="238" height="152" rx="12" fill="#B8733D"/>
+<rect x="32" y="30" width="206" height="118" rx="5" fill="#2E5E4A"/>
+<text x="52" y="78" font-family="'Chalkboard SE','Comic Sans MS',cursive" font-size="32" font-weight="700" fill="#FCF6EC" stroke="none">ABC</text>
+<text x="52" y="126" font-family="'Chalkboard SE','Comic Sans MS',cursive" font-size="30" font-weight="700" fill="#F3E3CB" stroke="none">1+2=3</text>
+<path d="M196 54l6 12 13 2-9 9 2 13-12-6-12 6 2-13-9-9 13-2z" fill="#F19E3F" stroke="#FCF6EC" stroke-width="3"/>
+<rect x="24" y="156" width="222" height="14" rx="5" fill="#8E5527"/>
+<rect x="170" y="148" width="26" height="9" rx="3" fill="#FCF6EC" stroke-width="3"/>
+</g></svg>
