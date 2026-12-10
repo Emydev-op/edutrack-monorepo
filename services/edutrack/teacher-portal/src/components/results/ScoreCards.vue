@@ -38,8 +38,9 @@ function go(i: number, focusCol = -1) {
     });
 }
 
+// Separate sources: re-running on every recomputed row list would jump the cards while typing.
 watch(
-  () => [props.focusStudent, props.focusComponent, rows.value.length] as const,
+  [() => props.focusStudent, () => props.focusComponent, () => rows.value.length],
   () => {
     const i = rows.value.findIndex((r) => r.studentId === props.focusStudent);
     const col = comps.value.findIndex((c) => c.key === props.focusComponent);

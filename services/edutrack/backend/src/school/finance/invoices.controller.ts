@@ -73,7 +73,12 @@ export class InvoicesController {
     return this.invoices.generate(dto);
   }
 
-  @ResponseMessage((r: { issued: number }) => `${plural(r.issued, 'invoice')} issued.`)
+  @ResponseMessage(
+    (r: { issued: number; skipped?: number }) =>
+      `${plural(r.issued, 'invoice')} issued.${
+        r.skipped ? ` Skipped ${plural(r.skipped, 'student')} no longer on the roll.` : ''
+      }`,
+  )
   @Post('invoices/issue')
   @HttpCode(200)
   @RequirePermission('finance.invoice')
@@ -144,6 +149,7 @@ export class InvoicesController {
 
   @ResponseMessage('Discount applied.')
   @Post('invoices/:id/discounts')
+  @RequiresModule('discounts')
   @HttpCode(200)
   @RequirePermission('finance.invoice')
   @ApiOperation({ summary: 'Apply a discount, scholarship or custom concession' })
@@ -163,6 +169,7 @@ export class InvoicesController {
 
   @ResponseMessage('Payment plan changed.')
   @Put('invoices/:id/plan')
+  @RequiresModule('discounts')
   @RequirePermission('finance.invoice')
   @ApiOperation({ summary: 'Change the invoice’s (and the student’s) payment plan' })
   @ScopedBy('invoice')
