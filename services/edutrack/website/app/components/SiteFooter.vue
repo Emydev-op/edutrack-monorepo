@@ -1,6 +1,8 @@
 <script setup lang="ts">
 const props = withDefaults(defineProps<{ showCta?: boolean }>(), { showCta: true });
 const cta = computed(() => props.showCta);
+// Pages are prerendered, so this is the year of the build.
+const year = new Date().getFullYear();
 </script>
 
 <template>
@@ -171,8 +173,12 @@ const cta = computed(() => props.showCta);
             opacity: 0.65;
           "
         >
-          <span>© 2026 EduTrack. Made in Nigeria for Nigerian schools.</span
-          ><span>Photos from Unsplash</span>
+          <span>© {{ year }} EduTrack. All rights reserved.</span>
+          <nav aria-label="Legal" style="display: flex; gap: 18px">
+            <a href="/privacy" style="color: inherit">Privacy</a>
+            <a href="/terms" style="color: inherit">Terms</a>
+            <a href="/security" style="color: inherit">Security</a>
+          </nav>
         </div>
       </div>
     </footer>
