@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
-# Every web portal in one image: the back office, School Admin, the school entry page and the
-# Teacher, Parent and Student portals, served by one nginx with the production routing
-# (nginx/gateway.conf). The API runs separately (services/edutrack/backend/Dockerfile).
+# Every web app in one image: the marketing website, the back office, School Admin, the school
+# entry page and the Teacher, Parent and Student portals, served by one nginx with the production
+# routing (nginx/gateway.conf). The API runs separately (services/edutrack/backend/Dockerfile).
 #
 # Build from the repo root:
 #   docker build -f infrastructure/docker/web.Dockerfile -t edutrack/web .
@@ -22,6 +22,8 @@ RUN npm run build-only \
   -w @edutrack/teacher-portal \
   -w @edutrack/parent-portal \
   -w @edutrack/student-portal
+# The marketing website, prerendered to static pages (nuxt generate).
+RUN npm run build -w @edutrack/website
 
 FROM nginx:1.31-alpine AS runtime
 # Where /api/ goes. Rendered into the config when the container starts.
@@ -29,6 +31,7 @@ ENV API_UPSTREAM=http://api:8000
 # Replaces the image's default site.
 COPY infrastructure/docker/nginx/gateway.conf /etc/nginx/templates/default.conf.template
 COPY infrastructure/docker/nginx/snippets/ /etc/nginx/snippets/
+COPY --from=build /repo/services/edutrack/website/.output/public /usr/share/edutrack/website
 COPY --from=build /repo/services/edutrack/platform-backoffice/dist /usr/share/edutrack/backoffice
 COPY --from=build /repo/services/edutrack/school-admin/dist /usr/share/edutrack/school-admin
 COPY --from=build /repo/services/edutrack/school-home/dist /usr/share/edutrack/school-home
