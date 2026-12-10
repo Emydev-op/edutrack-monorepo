@@ -158,6 +158,17 @@ export class StudentMovesService {
         data: { status: 'LEFT', leftOn: on, outcome: isTransfer ? 'TRANSFER' : 'WITHDRAW' },
       });
       if (isTransfer) await this.recordLetter(tx, s.id, file?.id ?? null);
+      // Bills not yet sent (e.g. the admission invoice) are dropped, so nobody issues them to a
+      // family whose child has left. Issued invoices stay: what was owed is still owed.
+      await tx.invoice.updateMany({
+        where: { studentId: s.id, status: 'DRAFT' },
+        data: {
+          status: 'CANCELLED',
+          cancelledAt: new Date(),
+          cancelledById: RequestContext.get()?.userId ?? null,
+          cancelReason: `${summary} on ${date}, before it was issued`,
+        },
+      });
       await retainLeaverFiles(tx, s.id, on);
       const closed = await this.access.close(
         s.id,
