@@ -14,6 +14,8 @@ import type {
   SecurityView,
   SettingsArea,
   SignInRules,
+  StudentFieldInput,
+  StudentFieldsView,
   SubscriptionView,
 } from '@/types';
 
@@ -23,6 +25,16 @@ import { passwords } from '../db';
 import { addDays, daysBetween, isoToday } from '../finance-ledger';
 import { schoolData } from '../school-db';
 import { formatNumber, patternProblem, recordChange, settingsFor } from '../settings-db';
+import {
+  fieldKey,
+  MAX_STUDENT_FIELDS,
+  RESERVED_KEYS,
+  STUDENT_FIELD_CATALOG,
+  studentFieldCatalog,
+  studentFields,
+  studentFieldsOf,
+  type StoredStudentField,
+} from '../student-fields-db';
 import { studentsData } from '../students-db';
 import { currentSession } from './academics-shared';
 import { financeSnapshot } from './finance-shared';
@@ -210,6 +222,76 @@ mock.put('/v1/settings/finance', (req) => {
     fin.settings[k] = v;
   }
   return financeToggles(schoolId);
+});
+
+/* ---------------- Students: student fields ---------------- */
+
+const studentFieldsView = (schoolId: string): StudentFieldsView => ({
+  fields: studentFields(schoolId),
+  catalog: studentFieldCatalog(schoolId),
+});
+
+mock.get('/v1/settings/student-fields', (req) => studentFieldsView(currentUser(req).schoolId));
+
+/** The whole list, in order. Values already recorded stay with their key. */
+mock.put('/v1/settings/student-fields', (req) => {
+  const { schoolId } = ctxFor(req);
+  const store = studentFieldsOf(schoolId);
+  const input = ((req.body ?? {}) as { fields?: StudentFieldInput[] }).fields ?? [];
+  const invalid = (field: string, message: string): never => {
+    throw new MockHttpError(422, message, 'VALIDATION', { [field]: message });
+  };
+  if (input.length > MAX_STUDENT_FIELDS)
+    invalid('fields', 'A school can capture up to 20 extra fields.');
+  const rows: StoredStudentField[] = input.map((f, i) => {
+    const at = `fields.${i}`;
+    if (f.builtIn) {
+      const c = STUDENT_FIELD_CATALOG.find((x) => x.key === f.key);
+      if (!c) return invalid(`${at}.key`, 'That ready-made field doesn’t exist.');
+      return {
+        key: c.key,
+        label: c.label,
+        kind: c.kind,
+        options: [],
+        required: !!f.required,
+        builtIn: true,
+      };
+    }
+    const label = (f.label ?? '').trim().replace(/\s+/g, ' ');
+    if (!label) invalid(`${at}.label`, 'Give the field a name.');
+    const kept = !!f.key && store.fields.some((e) => !e.builtIn && e.key === f.key);
+    const key = kept ? f.key! : fieldKey(label);
+    if (!key) invalid(`${at}.label`, 'Use letters or numbers in the field’s name.');
+    if (!kept && RESERVED_KEYS.has(key))
+      invalid(
+        `${at}.label`,
+        `“${label}” is already in the admission form or the ready-made fields.`,
+      );
+    const options = [
+      ...new Set((f.options ?? []).map((o) => o.trim().replace(/\s+/g, ' ')).filter(Boolean)),
+    ];
+    if (f.kind === 'CHOICE' && options.length < 2)
+      invalid(`${at}.options`, `Give “${label}” at least two choices.`);
+    if (options.some((o) => o.length > 60))
+      invalid(`${at}.options`, 'Keep each choice to 60 characters.');
+    return {
+      key,
+      label,
+      kind: f.kind,
+      options: f.kind === 'CHOICE' ? options : [],
+      required: !!f.required,
+      builtIn: false,
+    };
+  });
+  const keys = rows.map((r) => r.key);
+  const twin = rows.find((r, i) => keys.indexOf(r.key) !== i);
+  if (twin) invalid('fields', `“${twin.label}” is in the list twice.`);
+  const labels = rows.map((r) => r.label.toLowerCase());
+  if (labels.some((l, i) => labels.indexOf(l) !== i))
+    invalid('fields', 'Two fields have the same name.');
+  store.fields = rows;
+  store.confirmed = true;
+  return studentFieldsView(schoolId);
 });
 
 /* ---------------- Subscription & modules ---------------- */

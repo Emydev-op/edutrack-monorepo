@@ -301,6 +301,8 @@ model Student {
   /// Sensitive: shown only to roles with student-medical access.
   medicalNotes       String?          @map("medical_notes")
   previousSchool     String?          @map("previous_school")
+  /// The school's extra fields (`StudentField`), by key: `{ "blood_group": "O+" }`.
+  extraFields        Json             @default("{}") @map("extra_fields")
   photoFileId        String?          @map("photo_file_id") @db.Uuid
   status             StudentStatus    @default(ACTIVE)
   admissionType      AdmissionType    @default(NEW_INTAKE) @map("admission_type")
@@ -532,4 +534,41 @@ model ArmMove {
   @@index([schoolId, fromArmId])
   @@index([schoolId, toArmId])
   @@map("arm_moves")
+}
+
+enum StudentFieldKind {
+  TEXT
+  NUMBER
+  DATE
+  CHOICE
+
+  @@map("student_field_kind")
+}
+
+/// Something extra the school records about each student, chosen in Setup › Student fields: one
+/// of EduTrack's ready-made fields (`builtIn`, e.g. blood group, religious studies) or one the
+/// school created. Shown in the admission form, the student's profile and the import template.
+/// Subject-choice fields (`religious_studies`, `electives`) set the student's subjects instead of
+/// a value.
+model StudentField {
+  id        String           @id @default(uuid(7)) @db.Uuid
+  schoolId  String           @map("school_id") @db.Uuid
+  /// The import column and the key in `Student.extraFields`: `blood_group`, `house_colour`.
+  key       String
+  label     String
+  kind      StudentFieldKind
+  /// The choices, for CHOICE fields the school made.
+  options   String[]         @default([])
+  required  Boolean          @default(false)
+  /// One of EduTrack's ready-made fields, or false for the school's own.
+  builtIn   Boolean          @default(false) @map("built_in")
+  position  Int              @default(0)
+  createdAt DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Restrict)
+
+  @@unique([schoolId, id])
+  @@unique([schoolId, key])
+  @@map("student_fields")
 }

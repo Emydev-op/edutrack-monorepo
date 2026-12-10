@@ -163,6 +163,7 @@ mock.get('/v1/auth/invitations/:token', ({ params }) => {
     invitedBy: inv.invitedBy,
     expiresOn: formatDay(inv.expiresOn),
     status: inv.status,
+    hasAccount: false,
   };
 });
 

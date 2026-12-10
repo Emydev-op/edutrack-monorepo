@@ -189,6 +189,7 @@ model School {
   students                 Student[]
   studentGuardians         StudentGuardian[]
   studentDocuments         StudentDocument[]
+  studentFields            StudentField[]
   admissionApplications    AdmissionApplication[]
   enrollments              Enrollment[]
   armMoves                 ArmMove[]

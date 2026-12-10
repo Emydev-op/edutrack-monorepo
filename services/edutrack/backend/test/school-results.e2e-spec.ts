@@ -653,14 +653,34 @@ describe('Results (e2e)', () => {
       });
       expect(res.status).toBe(201);
       const id = res.body.data.id;
-      expect((await admin.post(`${R}/corrections/${id}/reject`).send({})).status).toBe(422);
-      const rej = await admin
-        .post(`${R}/corrections/${id}/reject`)
-        .send({ note: 'The mark book shows 8.' });
-      expect(rej.body.data).toMatchObject({
-        status: 'Rejected',
-        decisionNote: 'The mark book shows 8.',
+      // Decided by an administrator with only the School Admin role (no Principal): a school's
+      // first administrator handles corrections on their own.
+      const user = await t.prisma.user.findUniqueOrThrow({
+        where: { email: 'adaeze.okonkwo@greenfield.edu.ng' },
       });
+      const membership = await t.prisma.schoolMembership.findFirstOrThrow({
+        where: { schoolId, userId: user.id },
+      });
+      const principal = await t.prisma.schoolRole.findFirstOrThrow({
+        where: { schoolId, key: 'principal' },
+      });
+      await t.prisma.membershipRole.deleteMany({
+        where: { membershipId: membership.id, roleId: principal.id },
+      });
+      try {
+        expect((await admin.post(`${R}/corrections/${id}/reject`).send({})).status).toBe(422);
+        const rej = await admin
+          .post(`${R}/corrections/${id}/reject`)
+          .send({ note: 'The mark book shows 8.' });
+        expect(rej.body.data).toMatchObject({
+          status: 'Rejected',
+          decisionNote: 'The mark book shows 8.',
+        });
+      } finally {
+        await t.prisma.membershipRole.create({
+          data: { schoolId, membershipId: membership.id, roleId: principal.id },
+        });
+      }
     });
 
     it('corrects to and from ABS and EXM (a make-up exam)', async () => {

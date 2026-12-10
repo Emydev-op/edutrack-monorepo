@@ -179,6 +179,16 @@ export class AdmitDto {
   @IsObject()
   subjects?: { religious?: string | null; electives?: string[] };
 
+  @ApiPropertyOptional({
+    description:
+      'Values for the school’s student fields (`GET /v1/settings/student-fields`), by key. ' +
+      'Required fields must be given. Subject-choice fields go in `subjects`.',
+    example: { blood_group: 'O+', house_colour: 'Blue' },
+  })
+  @IsOptional()
+  @IsObject()
+  extraFields?: Record<string, string | null>;
+
   @ApiProperty({
     type: 'object',
     additionalProperties: { type: 'string', nullable: true },

@@ -9,7 +9,12 @@ import { MemberPermissions } from './member-permissions.js';
 import { StudentAccessService } from './student-access.js';
 import { StudentMovesService } from './student-moves.service.js';
 import { StudentSetupSteps } from './student-steps.js';
-import { EnrollmentController, StudentsController } from './students.controller.js';
+import {
+  EnrollmentController,
+  StudentFieldsController,
+  StudentsController,
+} from './students.controller.js';
+import { StudentFieldsService } from './student-fields.service.js';
 import { StudentSubjectsService } from './student-subjects.service.js';
 import { StudentsService } from './students.service.js';
 
@@ -23,7 +28,12 @@ import { StudentsService } from './students.service.js';
 @Module({
   imports: [AuthModule, StudentLoginsModule],
   // Student logins first: GET /v1/students/logins must register before GET /v1/students/:id.
-  controllers: [StudentLoginsController, StudentsController, EnrollmentController],
+  controllers: [
+    StudentLoginsController,
+    StudentFieldsController,
+    StudentsController,
+    EnrollmentController,
+  ],
   providers: [
     SchoolAuditService,
     SetupStateService,
@@ -34,7 +44,8 @@ import { StudentsService } from './students.service.js';
     StudentPhotoService,
     StudentSubjectsService,
     StudentSetupSteps,
+    StudentFieldsService,
   ],
-  exports: [StudentsService, StudentAccessService, StudentSetupSteps],
+  exports: [StudentsService, StudentAccessService, StudentSetupSteps, StudentFieldsService],
 })
 export class StudentsModule {}

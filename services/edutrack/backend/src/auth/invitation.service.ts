@@ -106,6 +106,12 @@ export class InvitationService {
       kind: inv.kind.toLowerCase(),
       status: inv.status === 'ACCEPTED' ? ('accepted' as const) : ('pending' as const),
       email: inv.email ?? inv.user.email ?? '',
+      /**
+       * The person already has an EduTrack password (invited to another school, or a parent of
+       * children in two schools): accepting confirms that password instead of creating one, and
+       * keeps their name.
+       */
+      hasAccount: Boolean(inv.user.passwordHash),
       firstName: inv.user.firstName,
       lastName: inv.user.lastName,
       title: staff?.title ?? inv.user.title ?? '',

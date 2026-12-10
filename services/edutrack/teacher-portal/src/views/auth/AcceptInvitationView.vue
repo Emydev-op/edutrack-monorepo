@@ -3,11 +3,14 @@ import { Button } from '@edutrack/ui/components/button';
 import { Skeleton } from '@edutrack/ui/components/skeleton';
 import { Spinner } from '@edutrack/ui/components/spinner';
 import { LockIcon } from '@lucide/vue';
+import { toTypedSchema } from '@vee-validate/yup';
 import { isAxiosError } from 'axios';
 import { useForm } from 'vee-validate';
 import { computed, ref, watch } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
+import * as yup from 'yup';
 
+import InlineNotice from '@edutrack/app-kit/components/common/InlineNotice.vue';
 import ResultIcon from '@edutrack/app-kit/components/common/ResultIcon.vue';
 import StepIndicator from '@edutrack/app-kit/components/common/StepIndicator.vue';
 import FormInput from '@edutrack/app-kit/components/form/FormInput.vue';
@@ -15,12 +18,26 @@ import PasswordChecklist from '@edutrack/app-kit/components/form/PasswordCheckli
 
 import { useAcceptInvitationMutation, useInvitationQuery } from '@/api/services/auth';
 import AuthLayout from '@/components/layout/AuthLayout.vue';
+import { fieldErrorsOf, getApiErrorMessage } from '@/lib/api-errors';
 import { routesPath } from '@/router/routes-path';
 import { acceptInvitationSchema } from '@/schema/auth';
 
 import AuthHeading from './AuthHeading.vue';
 
 const STEPS = ['Invitation', 'Your details', 'Password', 'Confirm'];
+/** Someone who already has an EduTrack account keeps their name and enters their password. */
+const EXISTING_STEPS = ['Invitation', 'Your password', 'Done'];
+
+/** Their current password may predate today’s policy, so it only has to be filled in. */
+const existingAccountSchema = toTypedSchema(
+  yup.object({
+    firstName: yup.string(),
+    lastName: yup.string(),
+    phone: yup.string(),
+    password: yup.string().required('Enter your EduTrack password'),
+    confirmPassword: yup.string(),
+  }),
+);
 
 const route = useRoute();
 const router = useRouter();
@@ -29,14 +46,21 @@ const { data: invitation, isPending, error } = useInvitationQuery(token);
 const accept = useAcceptInvitationMutation();
 
 const step = ref(0);
+const failure = ref('');
+const hasAccount = computed(() => !!invitation.value?.hasAccount);
+const steps = computed(() => (hasAccount.value ? EXISTING_STEPS : STEPS));
+// The existing-account flow skips the details and confirm steps.
+const currentStep = computed(() => (hasAccount.value ? Math.min(step.value, 1) : step.value));
 const status = computed(() =>
   isAxiosError(error.value) ? error.value.response?.status : undefined,
 );
 const expired = computed(() => status.value === 410);
 const invalidLink = computed(() => status.value === 404);
 
-const { values, validateField, resetForm } = useForm({
-  validationSchema: acceptInvitationSchema,
+const { values, validateField, resetForm, setFieldError } = useForm({
+  validationSchema: computed(() =>
+    hasAccount.value ? existingAccountSchema : acceptInvitationSchema,
+  ),
   // Steps unmount as you move through them; keep what was typed for the final request.
   keepValuesOnUnmount: true,
   initialValues: { firstName: '', lastName: '', phone: '', password: '', confirmPassword: '' },
@@ -67,6 +91,26 @@ async function createAccount() {
     password: values.password ?? '',
   });
   step.value = 4;
+}
+
+/** Adds the school to their existing account; the API keeps their name and checks the password. */
+async function addToAccount() {
+  if (!(await validateField('password')).valid) return;
+  failure.value = '';
+  try {
+    await accept.mutateAsync({
+      token: token.value,
+      firstName: invitation.value?.firstName ?? '',
+      lastName: invitation.value?.lastName ?? '',
+      phone: '',
+      password: values.password ?? '',
+    });
+    step.value = 4;
+  } catch (err) {
+    const fields = fieldErrorsOf(err);
+    if (fields.password) setFieldError('password', fields.password);
+    else failure.value = getApiErrorMessage(err, 'We couldn’t accept the invitation. Try again.');
+  }
 }
 
 const goToSignIn = () =>
@@ -119,12 +163,14 @@ const goToSignIn = () =>
     </template>
 
     <template v-else-if="invitation">
-      <StepIndicator v-if="step < 4" :steps="STEPS" :current="step" size="sm" />
+      <StepIndicator v-if="step < 4" :steps="steps" :current="currentStep" size="sm" />
 
       <template v-if="step === 0">
         <AuthHeading
           :title="`You’re invited to ${invitation.schoolName}`"
-          description="Your school has created a Teacher Workspace account for you."
+          :description="
+            hasAccount ? undefined : 'Your school has created a Teacher Workspace account for you.'
+          "
         />
         <dl
           class="grid grid-cols-[auto_1fr] gap-x-3.5 gap-y-1.5 rounded-md border bg-card px-3.5 py-3 text-[13px]"
@@ -142,11 +188,15 @@ const goToSignIn = () =>
           <dt class="text-faint">Expires</dt>
           <dd>{{ invitation.expiresOn }}</dd>
         </dl>
+        <p v-if="hasAccount" class="text-[13px] text-muted-foreground">
+          You already have an EduTrack account with {{ invitation.email }}. Accepting adds
+          {{ invitation.schoolName }} to it.
+        </p>
         <p class="text-[13px] text-muted-foreground">
           Your classes appear once the academic office assigns them. Check your details before you
           continue.
         </p>
-        <Button size="lg" @click="step = 1">Accept invitation</Button>
+        <Button size="lg" @click="step = hasAccount ? 2 : 1">Accept invitation</Button>
       </template>
 
       <form
@@ -188,6 +238,55 @@ const goToSignIn = () =>
           </span>
         </div>
         <Button type="submit" size="lg">Continue</Button>
+      </form>
+
+      <form
+        v-else-if="step === 2 && hasAccount"
+        class="flex flex-col gap-4.5"
+        novalidate
+        @submit.prevent="addToAccount"
+      >
+        <AuthHeading
+          title="Enter your EduTrack password"
+          :description="`The password you already use with ${invitation.email}.`"
+        />
+        <InlineNotice
+          v-if="failure"
+          tone="error"
+          title="We couldn’t accept the invitation."
+          :description="failure"
+          role="alert"
+        />
+        <FormInput
+          name="password"
+          label="Password"
+          type="password"
+          autocomplete="current-password"
+          placeholder="Your EduTrack password"
+        >
+          <template #label-aside>
+            <RouterLink
+              :to="{ name: routesPath.auth.forgot.name }"
+              class="font-medium text-primary hover:underline"
+              >Forgot password?</RouterLink
+            >
+          </template>
+        </FormInput>
+        <div class="flex gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="lg"
+            class="flex-1"
+            :disabled="accept.isPending.value"
+            @click="step = 0"
+            >Back</Button
+          >
+          <Button type="submit" size="lg" class="flex-[2]" :disabled="accept.isPending.value">
+            <Spinner v-if="accept.isPending.value" />
+            {{ accept.isPending.value ? 'Accepting…' : 'Accept invitation' }}
+          </Button>
+        </div>
       </form>
 
       <form
@@ -254,6 +353,16 @@ const goToSignIn = () =>
             {{ accept.isPending.value ? 'Creating account…' : 'Create account' }}
           </Button>
         </div>
+      </template>
+
+      <template v-else-if="hasAccount">
+        <ResultIcon tone="success" centered />
+        <AuthHeading
+          title="Invitation accepted"
+          :description="`${invitation.schoolName} is added to your account. Sign in with your usual EduTrack password.`"
+          centered
+        />
+        <Button size="lg" @click="goToSignIn">Continue to sign in</Button>
       </template>
 
       <template v-else>

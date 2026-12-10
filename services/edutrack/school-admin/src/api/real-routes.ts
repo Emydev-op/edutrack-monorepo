@@ -109,6 +109,8 @@ export const REAL_ROUTES: readonly string[] = [
   'GET /v1/students/:id',
   'POST /v1/students/:id/transfer',
   'PUT /v1/students/:id/photo',
+  // Values for the school's student fields (Settings › Students).
+  'PUT /v1/students/:id/fields',
   // Subject choices: a student's subjects, and a class arm's choices at once.
   '* /v1/students/:id/subjects',
   '* /v1/subject-choices/:armId',

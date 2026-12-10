@@ -247,7 +247,7 @@ const predefinedRoles = (): RoleRow[] => [
     {
       students: ['view', 'create', 'edit', 'archive', 'promote'],
       academics: ['view', 'configure', 'timetable'],
-      results: ['view', 'approve', 'publish'],
+      results: ['view', 'approve', 'publish', 'correct'],
       finance: ['view', 'invoice'],
       inventory: ['view'],
       comms: ['view', 'class', 'school'],
