@@ -1,7 +1,14 @@
 /** Settings: configuration, not records. Every change is logged in the change history. */
 
 export type SettingsTab =
-  'school' | 'academic' | 'finance' | 'notifications' | 'subscription' | 'modules' | 'security';
+  | 'school'
+  | 'academic'
+  | 'finance'
+  | 'students'
+  | 'notifications'
+  | 'subscription'
+  | 'modules'
+  | 'security';
 
 /* ---------------- School ---------------- */
 
@@ -61,6 +68,71 @@ export interface FinanceToggles {
   verifyTransfers: boolean;
   /** Publishing results holds the report cards of students who owe fees. */
   holdReportCards: boolean;
+}
+
+/* ---------------- Students: student fields ---------------- */
+
+export type StudentFieldKind = 'TEXT' | 'NUMBER' | 'DATE' | 'CHOICE';
+
+/** How a ready-made field sets the student's subjects (from the curriculum) instead of a value. */
+export type StudentFieldSubjectChoice = 'religious' | 'electives';
+
+/** An extra thing the school records about each student, in order. */
+export interface StudentField {
+  key: string;
+  label: string;
+  kind: StudentFieldKind;
+  /** The choices of a CHOICE field. */
+  options: string[];
+  /** Asked for at admission and in every import row. */
+  required: boolean;
+  /** One of EduTrack's ready-made fields (`key` names it). */
+  builtIn: boolean;
+  subjectChoice: StudentFieldSubjectChoice | null;
+  /** Health data: shown only to staff who can edit student records. */
+  sensitive: boolean;
+}
+
+/** One of EduTrack's ready-made fields, offered to add. */
+export interface StudentFieldCatalogEntry {
+  key: string;
+  label: string;
+  kind: StudentFieldKind;
+  options: string[];
+  hint: string;
+  subjectChoice: StudentFieldSubjectChoice | null;
+  sensitive: boolean;
+  /** Already in the school's list. */
+  chosen: boolean;
+  /** Why it may not work yet, e.g. no class offers electives. Empty when fine. */
+  note: string;
+}
+
+export interface StudentFieldsView {
+  fields: StudentField[];
+  catalog: StudentFieldCatalogEntry[];
+}
+
+/** One field in `PUT /v1/settings/student-fields` (the whole list, in order). */
+export interface StudentFieldInput {
+  /** A ready-made field's key, or an existing own field's key to keep it. Omitted for a new one. */
+  key?: string;
+  label: string;
+  kind: StudentFieldKind;
+  options?: string[];
+  required: boolean;
+  builtIn: boolean;
+}
+
+/** A student's value for one of the school's fields (subject-choice fields excluded). */
+export interface StudentFieldValue {
+  key: string;
+  label: string;
+  kind: StudentFieldKind;
+  options: string[];
+  required: boolean;
+  /** Empty when not recorded. Dates are YYYY-MM-DD. */
+  value: string;
 }
 
 /* ---------------- Subscription & modules ---------------- */

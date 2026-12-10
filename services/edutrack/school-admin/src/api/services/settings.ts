@@ -13,6 +13,8 @@ import type {
   SettingsArea,
   SettingsChange,
   SignInRules,
+  StudentFieldInput,
+  StudentFieldsView,
   SubscriptionView,
 } from '@/types';
 
@@ -72,6 +74,21 @@ export const useSaveFinanceTogglesMutation = () =>
   useSettingsMutation(
     (body: Partial<FinanceToggles>) => putRequest<FinanceToggles>('/v1/settings/finance', body),
     [queryKeys.finance.all],
+  );
+
+/** Settings › Students: the extra things recorded about each student, and the ready-made ones. */
+export const useStudentFieldsQuery = () =>
+  useQuery({
+    queryKey: k.key('student-fields'),
+    queryFn: () => getRequest<StudentFieldsView>('/v1/settings/student-fields'),
+  });
+
+/** Saves the whole list, in order. The admission form, profiles, import and Setup Center follow. */
+export const useSaveStudentFieldsMutation = () =>
+  useSettingsMutation(
+    (fields: StudentFieldInput[]) =>
+      putRequest<StudentFieldsView>('/v1/settings/student-fields', { fields }),
+    [queryKeys.students.all, queryKeys.setup.all],
   );
 
 export const useSubscriptionQuery = () =>

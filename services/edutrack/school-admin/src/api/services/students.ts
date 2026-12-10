@@ -25,6 +25,7 @@ import type {
   ImportResult,
   PageQuery,
   StudentDetail,
+  StudentFieldValue,
   StudentQuery,
   StudentRow,
   StudentSubjects,
@@ -75,6 +76,15 @@ export const useStudentQuery = (id: MaybeRefOrGetter<string>) =>
 export const useStudentPhotoMutation = () =>
   useStudentsMutation((p: { id: string; photo: string | null }) =>
     putRequest<{ photoUrl: string | null }>(`/v1/students/${p.id}/photo`, { photo: p.photo }),
+  );
+
+/** Changes a student's values for the school's student fields (only the keys given; empty clears). */
+export const useStudentFieldValuesMutation = (id: MaybeRefOrGetter<string>) =>
+  useStudentsMutation((values: Record<string, string>) =>
+    putRequest<{ fields: StudentFieldValue[]; name: string }>(
+      `/v1/students/${toValue(id)}/fields`,
+      { values },
+    ),
   );
 
 export const useTransferMutation = (id: MaybeRefOrGetter<string>) =>
