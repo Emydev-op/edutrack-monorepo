@@ -83,6 +83,7 @@ mock.get('/v1/auth/invitations/:token', ({ params }) => {
     invitedBy: 'Mrs. Adaeze Okonkwo · School Administrator',
     expiresIn: 'In 7 days',
     status: invitee.status === 'Invited' ? 'pending' : 'accepted',
+    hasAccount: false,
   };
 });
 
