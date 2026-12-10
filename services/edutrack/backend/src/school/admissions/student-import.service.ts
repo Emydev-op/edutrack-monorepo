@@ -26,6 +26,19 @@ import {
   stateOf,
 } from './admissions-view.js';
 import type { StudentImportCommitDto, StudentImportDto } from './dto/admissions.dto.js';
+import {
+  fieldKey,
+  readFieldValue,
+  studentFields,
+  type StudentFieldView,
+} from '../shared/student-fields.js';
+import {
+  checkChoices,
+  choiceOptions,
+  saveChoices,
+  type ChoiceOptions,
+  type ChoiceRow,
+} from '../shared/subject-choices.js';
 
 /** A validated import waits this long for "Import" before it has to be uploaded again. */
 const BATCH_TTL_MS = 24 * HOUR;
@@ -51,8 +64,14 @@ const COLUMNS = {
 } as const;
 const REQUIRED = ['surname', 'first_name', 'gender', 'date_of_birth', 'class_level', 'arm'];
 
-/** One row of the file as uploaded (kept on the batch; the commit checks it again). */
-export type ImportRow = { line: number } & Record<keyof typeof COLUMNS, string>;
+/**
+ * One row of the file as uploaded (kept on the batch; the commit checks it again). `extra`: the
+ * cells of the school's student fields, by key.
+ */
+export type ImportRow = { line: number; extra?: Record<string, string> } & Record<
+  keyof typeof COLUMNS,
+  string
+>;
 
 type IssueCode = 'class' | 'dob' | 'duplicate' | 'no-guardian' | 'guardian-match' | 'invalid';
 export interface ImportIssue {
@@ -87,6 +106,10 @@ interface RowPlan {
   guardian: GuardianPlan;
   /** The existing guardian an email matched ("link" by default, "new" on request). */
   emailMatch: { id: string; name: string } | null;
+  /** Values for the school's student fields, by key. */
+  extraValues: Record<string, string>;
+  /** Subjects chosen in the religious studies / electives columns; null when left empty. */
+  subjects: ChoiceRow[] | null;
 }
 
 /** Fixes chosen on the review screen, by row. */
@@ -104,6 +127,10 @@ interface CheckContext {
   students: Map<string, { admissionNo: string; className: string }>;
   byPhone: Map<string, { id: string; name: string }>;
   byEmail: Map<string, { id: string; name: string }>;
+  /** The school's student fields (Setup › Student fields). */
+  fields: StudentFieldView[];
+  /** What each class level offers, for the subject-choice columns. */
+  choices: Map<string, ChoiceOptions>;
 }
 
 const studentKey = (first: string, surname: string, birth: Date) =>
@@ -147,6 +174,24 @@ export class StudentImportService {
       .map((l) => l.name);
     const armNames = [...new Set(arms.map((a) => a.name))].sort();
     const many = placement.branches.length > 1;
+    const fields = await studentFields(this.db);
+    const levelIds = [...new Set(arms.map((a) => a.levelId))];
+    const offered = await Promise.all(levelIds.map((id) => choiceOptions(this.db, session.id, id)));
+    const religious = [...new Set(offered.flatMap((o) => o.religious.map((r) => r.name)))].sort();
+    const fieldColumns: TemplateColumn[] = fields.map((f) => {
+      const header = `${f.key}${f.required ? '*' : ''}`;
+      if (f.subjectChoice === 'religious') return { header, options: religious, width: 24 };
+      if (f.subjectChoice === 'electives')
+        return {
+          header,
+          width: 36,
+          hint: 'Elective subjects separated by “;”, e.g. Computer Studies; French',
+        };
+      if (f.kind === 'CHOICE') return { header, options: f.options, width: 18 };
+      if (f.kind === 'DATE')
+        return { header: `${header} (DD/MM/YYYY)`, width: 22, hint: `${f.label}: day/month/year` };
+      return { header, width: 20, ...(f.kind === 'NUMBER' && { hint: `${f.label}: a number` }) };
+    });
     const columns: TemplateColumn[] = [
       { header: 'surname*', width: 18 },
       { header: 'first_name*', width: 18 },
@@ -164,6 +209,7 @@ export class StudentImportService {
       ...(many
         ? [{ header: 'branch', options: placement.branches.map((b) => b.name), width: 18 }]
         : []),
+      ...fieldColumns,
     ];
     const level = levels[0] ?? 'JSS 1';
     const arm = armNames[0] ?? 'A';
@@ -182,6 +228,13 @@ export class StudentImportService {
       'Lagos',
       '',
       ...(many ? [branch?.name ?? placement.branches[0]!.name] : []),
+      ...fields.map((f) =>
+        f.subjectChoice === 'religious'
+          ? (religious[0] ?? '')
+          : f.kind === 'CHOICE' && !f.subjectChoice
+            ? (f.options[0] ?? '')
+            : '',
+      ),
     ];
     return buildTemplate('Students', columns, [example]);
   }
@@ -189,7 +242,8 @@ export class StudentImportService {
   async preview(dto: StudentImportDto) {
     if (!/\.(csv|xlsx)$/i.test(dto.fileName))
       throw unprocessable('Upload the .xlsx or .csv template.', 'IMPORT_FORMAT');
-    const rows = this.parse(await importText(dto.fileName, dto.text));
+    const fields = await studentFields(this.db);
+    const rows = this.parse(await importText(dto.fileName, dto.text), fields);
     const session = await this.records.requireSession();
     const ctx = await this.context(session.id, dto.branch);
     if (!ctx.defaultBranchId && rows.some((r) => !r.branch))
@@ -339,6 +393,7 @@ export class StudentImportService {
               dateOfBirth: p.birth,
               stateOfOrigin: p.row.state ? (stateOf(p.row.state) ?? p.row.state) : null,
               previousSchool: p.row.previousSchool || null,
+              extraFields: p.extraValues,
               status: guardianId ? 'ACTIVE' : 'INCOMPLETE_PROFILE',
               admissionType: 'NEW_INTAKE',
               admittedOn: this.records.today(),
@@ -369,6 +424,15 @@ export class StudentImportService {
               enrolledOn: this.records.today(),
             },
           });
+          if (p.subjects?.length)
+            await saveChoices(
+              tx,
+              schoolId,
+              student.id,
+              session.id,
+              p.subjects,
+              this.records.today(),
+            );
           await this.audit.record(
             {
               action: 'student.admit',
@@ -418,7 +482,7 @@ export class StudentImportService {
 
   /* ---------------- Reading the file ---------------- */
 
-  private parse(text: string): ImportRow[] {
+  private parse(text: string, fields: StudentFieldView[]): ImportRow[] {
     const table = parseCsv((text ?? '').replace(/^﻿/, ''));
     if (table.length < 2)
       throw unprocessable(
@@ -451,6 +515,14 @@ export class StudentImportService {
         const at = head.indexOf(column);
         row[field] = at >= 0 ? (cells[at] ?? '').trim().replace(/\s+/g, ' ') : '';
       }
+      // The school's fields, by key (or a column titled with the field's name).
+      row.extra = {};
+      for (const f of fields) {
+        let at = head.indexOf(f.key);
+        if (at < 0) at = head.indexOf(fieldKey(f.label));
+        const cell = at >= 0 ? (cells[at] ?? '').trim().replace(/\s+/g, ' ') : '';
+        if (cell) row.extra[f.key] = cell;
+      }
       return row;
     });
   }
@@ -460,7 +532,7 @@ export class StudentImportService {
     sessionId: string,
     branchName: string | null | undefined,
   ): Promise<CheckContext> {
-    const [placement, students, guardians] = await Promise.all([
+    const [placement, students, guardians, fields] = await Promise.all([
       this.records.placement(sessionId),
       this.db.student.findMany({
         where: { deletedAt: null, status: { in: ON_ROLL }, dateOfBirth: { not: null } },
@@ -472,7 +544,12 @@ export class StudentImportService {
         orderBy: { createdAt: 'asc' },
         select: { id: true, fullName: true, phone: true, email: true },
       }),
+      studentFields(this.db),
     ]);
+    const choices = new Map<string, ChoiceOptions>();
+    if (fields.some((f) => f.subjectChoice))
+      for (const levelId of new Set(placement.arms.map((a) => a.levelId)))
+        choices.set(levelId, await choiceOptions(this.db, sessionId, levelId));
     const classes = await this.records.classNames(students.map((s) => s.id));
     const byKey = new Map<string, { admissionNo: string; className: string }>();
     for (const s of students) {
@@ -499,6 +576,8 @@ export class StudentImportService {
       students: byKey,
       byPhone,
       byEmail,
+      fields,
+      choices,
     };
   }
 
@@ -519,6 +598,8 @@ export class StudentImportService {
         gender: null,
         guardian: { kind: 'none' },
         emailMatch: null,
+        extraValues: {},
+        subjects: null,
       };
       const invalid = (message: string) => plan.errors.push({ code: 'invalid', message });
 
@@ -606,6 +687,9 @@ export class StudentImportService {
           };
       }
 
+      // The school's student fields, and the subjects chosen in the subject-choice columns.
+      this.checkFields(plan, ctx, invalid);
+
       // Places: rows without errors take them in file order.
       if (plan.arm && !plan.errors.length) {
         const used = plan.arm.used + (taken.get(plan.arm.id) ?? 0);
@@ -647,7 +731,73 @@ export class StudentImportService {
       return plan;
     });
   }
+
+  /**
+   * The row's values for the school's student fields (required ones must be filled) and, for the
+   * religious studies and electives columns, the subjects: matched by name or code against what
+   * the row's class level offers, with each elective group's minimum and maximum. Both columns
+   * empty: the student's subjects are left for the school to choose.
+   */
+  private checkFields(plan: RowPlan, ctx: CheckContext, invalid: (message: string) => void) {
+    const extra = plan.row.extra ?? {};
+    const lower = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
+    let religious: string | null = null;
+    let electives: string[] | null = null;
+    for (const f of ctx.fields) {
+      const cell = extra[f.key]?.trim() ?? '';
+      if (!cell) {
+        if (f.required) invalid(`${lower(f.label)} is required`);
+        continue;
+      }
+      if (f.subjectChoice === 'religious') religious = cell;
+      else if (f.subjectChoice === 'electives') electives = listOf(cell);
+      else {
+        const read = readFieldValue(f, cell);
+        if ('error' in read) invalid(lower(read.error));
+        else plan.extraValues[f.key] = read.value;
+      }
+    }
+    if ((religious === null && electives === null) || !plan.arm) return;
+    const options = ctx.choices.get(plan.arm.levelId);
+    if (!options) return;
+    const same = (s: { name: string; code: string }, t: string) =>
+      s.name.toLowerCase() === t.toLowerCase() || s.code.toLowerCase() === t.toLowerCase();
+    const rows: ChoiceRow[] = [];
+    if (religious !== null) {
+      const r = options.religious.find((s) => same(s, religious!));
+      if (!options.religious.length)
+        invalid(`${plan.arm.levelName} doesn’t offer religious studies`);
+      else if (!r)
+        invalid(
+          `religious studies must be one of ${options.religious.map((s) => s.name).join(', ')}`,
+        );
+      else rows.push({ subjectId: r.subjectId, groupId: null });
+    }
+    if (electives !== null) {
+      const picked: string[] = [];
+      for (const name of electives) {
+        const s = options.groups.flatMap((g) => g.subjects).find((x) => same(x, name));
+        if (!s) invalid(`“${name}” isn’t an elective in ${plan.arm.levelName}`);
+        else picked.push(s.subjectId);
+      }
+      const { rows: chosen, errors } = checkChoices(
+        { ...options, religious: [] },
+        { electives: picked },
+      );
+      if (errors.electives && picked.length === electives.length)
+        invalid(lower(errors.electives.replace(/\.$/, '')));
+      rows.push(...chosen);
+    }
+    plan.subjects = rows;
+  }
 }
+
+/** Splits "Computer Studies; French" (or commas). */
+const listOf = (text: string) =>
+  text
+    .split(/[;,]/)
+    .map((t) => t.trim())
+    .filter(Boolean);
 
 /** One issue per row (the review screen fixes rows one decision at a time). */
 function issueOf(p: RowPlan): ImportIssue | null {

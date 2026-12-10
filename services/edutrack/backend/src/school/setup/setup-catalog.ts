@@ -127,6 +127,18 @@ export const SETUP_STEPS: readonly SetupStepDefinition[] = [
     true,
     'Needs: Staff, Subjects',
   ),
+  {
+    ...step(
+      'People',
+      'student-fields',
+      'Student Fields',
+      'settings',
+      'Choose or create extra things to record about each student',
+      'settings.profile',
+      false,
+    ),
+    to: { name: 'settings', query: { tab: 'students' } },
+  },
   step(
     'People',
     'students',
