@@ -72,8 +72,10 @@ export function useScoreEntry(
   }
 
   // Start again when another sheet opens or the sheet becomes (un)editable; never while typing.
+  // Separate sources: a getter returning a new array would fire on every refreshed sheet (each
+  // autosave puts one in the cache) and wipe whatever was typed since that save.
   watch(
-    () => [sheet.value?.id, sheet.value?.editable] as const,
+    [() => sheet.value?.id, () => sheet.value?.editable],
     () => sheet.value && reset(sheet.value),
     { immediate: true },
   );
