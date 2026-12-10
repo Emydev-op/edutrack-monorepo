@@ -10,6 +10,7 @@ import { validateEnv } from './config/env.validation.js';
 import { HealthModule } from './health/health.module.js';
 import { NotificationsModule } from './notifications/notifications.module.js';
 import { PlatformModule } from './platform/platform.module.js';
+import { DemoRequestsModule } from './public/demo-requests/demo-requests.module.js';
 import { SchoolModule } from './school/school.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { QueueModule } from './queue/queue.module.js';
@@ -31,6 +32,7 @@ import { TenantHostMiddleware } from './tenancy/tenant-host.middleware.js';
     AuthModule,
     PlatformModule,
     SchoolModule,
+    DemoRequestsModule,
     HealthModule,
   ],
   providers: [

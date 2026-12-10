@@ -106,6 +106,28 @@ export interface ChatMessageData {
   schoolName: string;
 }
 
+/** A "Book a demo" request from the marketing website, for EduTrack's support inbox. */
+export interface DemoRequestData {
+  name: string;
+  role: string;
+  schoolName: string;
+  /** `0803 412 7781`. */
+  phone: string;
+  email?: string | null;
+  students?: string | null;
+  campuses?: string | null;
+  state?: string | null;
+  sections?: string | null;
+  message?: string | null;
+  foundingSchool: boolean;
+  /** `Tuesday 8 December 2026, 09:30 WAT`. */
+  submittedAt: string;
+  ip?: string | null;
+  userAgent?: string | null;
+  /** The stored request's id. */
+  id: string;
+}
+
 export interface TemplateDataMap {
   invitation: InvitationData;
   'password-reset': PasswordResetData;
@@ -117,6 +139,7 @@ export interface TemplateDataMap {
   'support-update': SupportUpdateData;
   announcement: AnnouncementData;
   'chat-message': ChatMessageData;
+  'demo-request': DemoRequestData;
 }
 
 export type TemplateName = keyof TemplateDataMap;
@@ -135,11 +158,18 @@ const escapeHtml = (value: string) =>
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
 
-/** Wraps paragraphs (and an optional button) in a minimal, client-safe HTML layout. */
-function layout(paragraphs: string[], button?: { label: string; href: string }, footer?: string) {
-  const body = paragraphs
-    .map((p) => `<p style="margin:0 0 16px;line-height:1.5">${escapeHtml(p)}</p>`)
-    .join('');
+/**
+ * Wraps paragraphs (and an optional button) in a minimal, client-safe HTML layout. `keepLines`
+ * shows the line breaks inside a paragraph (a list of fields).
+ */
+function layout(
+  paragraphs: string[],
+  button?: { label: string; href: string },
+  footer?: string,
+  { keepLines = false } = {},
+) {
+  const style = `margin:0 0 16px;line-height:1.5${keepLines ? ';white-space:pre-line' : ''}`;
+  const body = paragraphs.map((p) => `<p style="${style}">${escapeHtml(p)}</p>`).join('');
   const cta = button
     ? `<p style="margin:24px 0"><a href="${escapeHtml(button.href)}" style="background:#1F6FEB;color:#fff;padding:12px 20px;border-radius:6px;text-decoration:none;display:inline-block">${escapeHtml(button.label)}</a></p>` +
       `<p style="margin:0 0 16px;font-size:13px;color:#555">Or paste this link into your browser:<br>${escapeHtml(button.href)}</p>`
@@ -148,6 +178,23 @@ function layout(paragraphs: string[], button?: { label: string; href: string }, 
     ? `<p style="margin:24px 0 0;font-size:12px;color:#777">${escapeHtml(footer)}</p>`
     : '';
   return `<!doctype html><html><body style="font-family:Arial,Helvetica,sans-serif;color:#1a1a1a;max-width:560px;margin:0 auto;padding:24px">${body}${cta}${foot}</body></html>`;
+}
+
+/** Every field of a demo request, labelled; "Not given" for what the person left out. */
+function demoRequestFields(d: DemoRequestData): [string, string][] {
+  const given = (value?: string | null) => value || 'Not given';
+  return [
+    ['Name', d.name],
+    ['Role', d.role],
+    ['School', d.schoolName],
+    ['Phone', d.phone],
+    ['Email', given(d.email)],
+    ['Students', given(d.students)],
+    ['Campuses', given(d.campuses)],
+    ['State', given(d.state)],
+    ['Sections', given(d.sections)],
+    ['Founding school offer', d.foundingSchool ? 'Interested' : 'Not asked'],
+  ];
 }
 
 const SECURITY_FOOTER =
@@ -298,6 +345,27 @@ export function renderEmail<T extends TemplateName>(
         html: layout(lines, { label: 'Open the conversation', href: d.link }, footer),
       };
     }
+    case 'demo-request': {
+      const d = data as DemoRequestData;
+      const lines = [
+        `${d.name} (${d.role}) at ${d.schoolName} asked for a demo on the website.`,
+        demoRequestFields(d)
+          .map(([label, value]) => `${label}: ${value}`)
+          .join('\n'),
+        ...(d.message ? [`Message:\n${d.message}`] : []),
+        `Call or email them back, then mark the request contacted in the back office. Request ${d.id}.`,
+      ];
+      const footer = [
+        `Submitted ${d.submittedAt}`,
+        ...(d.ip ? [`IP ${d.ip}`] : []),
+        ...(d.userAgent ? [d.userAgent] : []),
+      ].join(' · ');
+      return {
+        subject: `Demo request: ${d.schoolName} (${d.name})`,
+        text: `${lines.join('\n\n')}\n\n${footer}`,
+        html: layout(lines, undefined, footer, { keepLines: true }),
+      };
+    }
     default:
       throw new Error(`Unknown email template: ${String(template)}`);
   }
@@ -341,6 +409,10 @@ export function renderSms<T extends TemplateName>(template: T, data: TemplateDat
     case 'chat-message': {
       const d = data as ChatMessageData;
       return `${d.from} sent you a message: ${d.subject}. ${d.link}`;
+    }
+    case 'demo-request': {
+      const d = data as DemoRequestData;
+      return `EduTrack demo request: ${d.name}, ${d.schoolName}, ${d.phone}.`;
     }
     default:
       throw new Error(`Unknown SMS template: ${String(template)}`);

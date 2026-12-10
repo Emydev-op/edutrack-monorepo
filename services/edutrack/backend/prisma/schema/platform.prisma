@@ -324,3 +324,39 @@ model PlatformSequence {
   @@unique([kind, scope])
   @@map("platform_sequences")
 }
+
+/// Where a demo request from the marketing website stands (worked in the back office).
+enum DemoRequestStatus {
+  NEW
+  CONTACTED
+  CLOSED
+
+  @@map("demo_request_status")
+}
+
+/// A "Book a demo" request from the marketing website (edutrack.ng). Platform-wide: it belongs
+/// to no school. The choices (role, students, campuses, sections) are the form's own labels.
+model DemoRequest {
+  id             String            @id @default(uuid(7)) @db.Uuid
+  name           String
+  role           String
+  schoolName     String            @map("school_name")
+  /// E.164, e.g. +2348034127781.
+  phone          String
+  email          String?
+  students       String?
+  campuses       String?
+  state          String?
+  sections       String?
+  message        String?
+  foundingSchool Boolean           @default(false) @map("founding_school")
+  status         DemoRequestStatus @default(NEW)
+  ip             String?
+  userAgent      String?           @map("user_agent")
+  createdAt      DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime          @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([status, createdAt])
+  @@index([createdAt])
+  @@map("demo_requests")
+}
