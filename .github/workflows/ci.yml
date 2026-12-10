@@ -60,6 +60,10 @@ jobs:
               - *shared
               - 'services/edutrack/school-home/**'
               - 'infrastructure/docker/nginx/**'
+            website:
+              - *shared
+              - 'services/edutrack/website/**'
+              - 'infrastructure/docker/nginx/**'
             # The single web image (every portal + the production router). Not a workspace: the
             # web-image job builds it.
             web:
@@ -70,6 +74,7 @@ jobs:
               - 'services/edutrack/teacher-portal/**'
               - 'services/edutrack/student-portal/**'
               - 'services/edutrack/parent-portal/**'
+              - 'services/edutrack/website/**'
               - 'infrastructure/docker/web.Dockerfile'
               - 'infrastructure/docker/nginx/**'
       - id: apps

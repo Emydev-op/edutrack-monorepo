@@ -492,7 +492,6 @@ const { items: faqs } = useFaqAccordion(PRICING_FAQS);
             >
               <button
                 type="button"
-                @click="f.toggle"
                 :aria-expanded="f.open"
                 style="
                   width: 100%;
@@ -510,6 +509,7 @@ const { items: faqs } = useFaqAccordion(PRICING_FAQS);
                   text-align: left;
                   cursor: pointer;
                 "
+                @click="f.toggle"
               >
                 {{ f.q
                 }}<span

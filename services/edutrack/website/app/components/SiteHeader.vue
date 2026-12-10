@@ -117,7 +117,6 @@ watch(
           <button
             class="show-sm"
             type="button"
-            @click="toggle"
             aria-label="Menu"
             :aria-expanded="open"
             style="
@@ -132,6 +131,7 @@ watch(
               cursor: pointer;
               padding: 0;
             "
+            @click="toggle"
           >
             <svg
               width="20"

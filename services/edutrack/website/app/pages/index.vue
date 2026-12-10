@@ -805,7 +805,6 @@ const { items: faqs } = useFaqAccordion(HOME_FAQS);
             <template v-if="c0">
               <button
                 type="button"
-                @click="pick0"
                 aria-label="Show School Admin"
                 style="
                   all: unset;
@@ -819,6 +818,7 @@ const { items: faqs } = useFaqAccordion(HOME_FAQS);
                   padding: 28px 0;
                   box-sizing: border-box;
                 "
+                @click="pick0"
               >
                 <span class="vt" style="font-size: 30px; font-weight: 900; letter-spacing: -0.03em"
                   >School Admin</span
@@ -907,7 +907,6 @@ const { items: faqs } = useFaqAccordion(HOME_FAQS);
             <template v-if="c1">
               <button
                 type="button"
-                @click="pick1"
                 aria-label="Show Teacher Workspace"
                 style="
                   all: unset;
@@ -921,6 +920,7 @@ const { items: faqs } = useFaqAccordion(HOME_FAQS);
                   padding: 28px 0;
                   box-sizing: border-box;
                 "
+                @click="pick1"
               >
                 <span class="vt" style="font-size: 30px; font-weight: 900; letter-spacing: -0.03em"
                   >Teachers</span
@@ -1009,7 +1009,6 @@ const { items: faqs } = useFaqAccordion(HOME_FAQS);
             <template v-if="c2">
               <button
                 type="button"
-                @click="pick2"
                 aria-label="Show Parent Portal"
                 style="
                   all: unset;
@@ -1023,6 +1022,7 @@ const { items: faqs } = useFaqAccordion(HOME_FAQS);
                   padding: 28px 0;
                   box-sizing: border-box;
                 "
+                @click="pick2"
               >
                 <span class="vt" style="font-size: 30px; font-weight: 900; letter-spacing: -0.03em"
                   >Parents</span
@@ -1119,7 +1119,6 @@ const { items: faqs } = useFaqAccordion(HOME_FAQS);
             <template v-if="c3">
               <button
                 type="button"
-                @click="pick3"
                 aria-label="Show Student Portal"
                 style="
                   all: unset;
@@ -1133,6 +1132,7 @@ const { items: faqs } = useFaqAccordion(HOME_FAQS);
                   padding: 28px 0;
                   box-sizing: border-box;
                 "
+                @click="pick3"
               >
                 <span class="vt" style="font-size: 30px; font-weight: 900; letter-spacing: -0.03em"
                   >Students</span
@@ -1818,7 +1818,6 @@ const { items: faqs } = useFaqAccordion(HOME_FAQS);
             >
               <button
                 type="button"
-                @click="f.toggle"
                 :aria-expanded="f.open"
                 style="
                   width: 100%;
@@ -1836,6 +1835,7 @@ const { items: faqs } = useFaqAccordion(HOME_FAQS);
                   text-align: left;
                   cursor: pointer;
                 "
+                @click="f.toggle"
               >
                 {{ f.q
                 }}<span

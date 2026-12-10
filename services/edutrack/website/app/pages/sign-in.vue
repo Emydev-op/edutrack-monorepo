@@ -48,7 +48,6 @@ const studentLabel = computed(() => `${host.value}/student`);
           <input
             type="text"
             :value="slug"
-            @input="type"
             aria-label="Your school's short name"
             placeholder="yourschool"
             style="
@@ -63,6 +62,7 @@ const studentLabel = computed(() => `${host.value}/student`);
               background: transparent;
               color: #9b403c;
             "
+            @input="type"
           />
           <span style="font-size: 18px; font-weight: 700; color: #68635d">.edutrack.ng</span>
         </div>

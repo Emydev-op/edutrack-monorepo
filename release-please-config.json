@@ -23,6 +23,7 @@
     "services/edutrack/student-portal": { "component": "student-portal" },
     "services/edutrack/parent-portal": { "component": "parent-portal" },
     "services/edutrack/school-home": { "component": "school-home" },
+    "services/edutrack/website": { "component": "website" },
     "packages/shared": { "component": "shared" },
     "packages/ui": { "component": "ui" },
     "packages/web-core": { "component": "web-core" },

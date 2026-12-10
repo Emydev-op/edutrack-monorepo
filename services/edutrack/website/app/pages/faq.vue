@@ -87,9 +87,9 @@ const faqs = computed(() =>
         <template v-for="(c, ci) in cats" :key="ci">
           <button
             type="button"
-            @click="c.pick"
             :aria-pressed="c.on"
             :style="`font:inherit;font-weight:700;font-size:15px;cursor:pointer;border:2px solid #252321;border-radius:999px;padding:10px 18px;background:${c.bg};color:${c.fg};box-shadow:${c.sh}`"
+            @click="c.pick"
           >
             {{ c.label }} <span style="opacity: 0.6; font-weight: 600">{{ c.n }}</span>
           </button>
@@ -107,7 +107,6 @@ const faqs = computed(() =>
           >
             <button
               type="button"
-              @click="f.toggle"
               :aria-expanded="f.open"
               style="
                 width: 100%;
@@ -123,6 +122,7 @@ const faqs = computed(() =>
                 text-align: left;
                 cursor: pointer;
               "
+              @click="f.toggle"
             >
               <span
                 ><span
