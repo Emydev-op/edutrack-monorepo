@@ -21,7 +21,7 @@
     "@edutrack/shared": "*",
     "@edutrack/ui": "*",
     "@edutrack/web-core": "*",
-    "@lucide/vue": "^1.67.0",
+    "@lucide/vue": "^1.89.0",
     "@tanstack/vue-query": "^5.108.4",
     "@vee-validate/yup": "^4.15.1",
     "@vueuse/core": "^15.0.0",
