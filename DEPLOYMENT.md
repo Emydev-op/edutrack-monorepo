@@ -1,5 +1,8 @@
 # Deployment
 
+For the UAT environment (`uat.edutrack.ng`, one server, Docker Compose), see
+[`infrastructure/uat/README.md`](infrastructure/uat/README.md).
+
 ## Addresses
 
 | Address                         | App                             | Notes                                          |
@@ -73,9 +76,11 @@ docker build -f infrastructure/docker/web.Dockerfile -t edutrack/web .
 docker run -p 8080:80 -e API_UPSTREAM=http://api:8000 edutrack/web
 ```
 
-| Variable       | Default           | Notes                                                                              |
-| -------------- | ----------------- | ---------------------------------------------------------------------------------- |
-| `API_UPSTREAM` | `http://api:8000` | Runtime. Scheme, host and port of the API, no path. Must resolve when nginx starts |
+| Variable                                            | Default                              | Notes                                                                              |
+| --------------------------------------------------- | ------------------------------------ | ---------------------------------------------------------------------------------- |
+| `API_UPSTREAM`                                      | `http://api:8000`                    | Runtime. Scheme, host and port of the API, no path. Must resolve when nginx starts |
+| `BASE_DOMAIN`                                       | `edutrack.ng`                        | Runtime. The domain the sites answer on (`console.<it>`, `<school>.<it>`, …)       |
+| `NUXT_PUBLIC_SITE_URL`, `NUXT_PUBLIC_SCHOOL_DOMAIN` | `https://edutrack.ng`, `edutrack.ng` | Build arguments for the marketing website (see below)                              |
 
 The image also answers the same names under `.localhost`, so `docker run -p 8080:80 -e
 API_UPSTREAM=http://host.docker.internal:8000 edutrack/web` can be tried at
