@@ -34,3 +34,4 @@ npm-debug.log*
 *.timestamp-*-*.mjs
 __screenshots__/
 *.local
+infrastructure/uat/.try.env

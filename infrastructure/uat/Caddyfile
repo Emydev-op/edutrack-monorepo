@@ -1,0 +1,49 @@
+# The front door of the UAT server: HTTPS for every UAT address, then on to the web image (which
+# routes to the right app and forwards /api to the API) or, for cdn., to the file store.
+#
+#   uat.edutrack.ng                 marketing website
+#   console.uat.edutrack.ng         back office
+#   admin.uat.edutrack.ng           School Admin
+#   <school>.uat.edutrack.ng        the school's entry page and /teacher, /parent, /student
+#   cdn.uat.edutrack.ng             uploaded files (logos, photos, documents), via signed links
+#
+# Certificates: CERTIFICATES=cloudflare (the server) gets real Let's Encrypt certificates through
+# the Cloudflare DNS API, including the wildcard; CERTIFICATES=internal (trying the stack on your
+# own machine) uses Caddy's own local certificate authority.
+{
+	email {$ACME_EMAIL}
+	https_port {$HTTPS_PORT:443}
+	http_port {$HTTP_PORT:80}
+}
+
+(certificates-cloudflare) {
+	tls {
+		dns cloudflare {env.CLOUDFLARE_API_TOKEN}
+		resolvers 1.1.1.1
+	}
+}
+
+(certificates-internal) {
+	tls internal
+}
+
+{$UAT_DOMAIN}, *.{$UAT_DOMAIN} {
+	import certificates-{$CERTIFICATES:cloudflare}
+
+	# A test environment: keep it out of search results.
+	header X-Robots-Tag "noindex, nofollow"
+	handle /robots.txt {
+		respond "User-agent: *
+Disallow: /
+"
+	}
+
+	@files host cdn.{$UAT_DOMAIN}
+	handle @files {
+		reverse_proxy storage:9000
+	}
+
+	handle {
+		reverse_proxy web:80
+	}
+}
