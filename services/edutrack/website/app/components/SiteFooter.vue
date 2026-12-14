@@ -76,19 +76,11 @@ const year = new Date().getFullYear();
         <div style="display: flex; flex-wrap: wrap; gap: 48px; justify-content: space-between">
           <div style="flex: 1 1 280px; max-width: 360px">
             <div style="display: flex; align-items: center; gap: 10px">
-              <svg viewBox="0 0 960 815" width="36" height="31" aria-hidden="true">
-                <g fill="#F3E3CB">
-                  <path
-                    d="M820 12C700 140 570 300 460 465L425 545C320 690 230 790 130 812C95 815 60 808 35 800C170 720 260 630 348 507L392 442L548 195C620 95 690 0 770 2C790 3 805 6 820 12Z"
-                  />
-                  <path
-                    d="M0 378C80 360 150 365 225 390L392 442L460 465C620 560 790 640 960 710C930 740 900 752 860 750C840 749 810 745 788 740C650 680 540 615 425 545L348 507C230 450 120 410 0 378Z"
-                  />
-                  <path
-                    fill="#F19E3F"
-                    d="M495 472C620 390 760 300 935 288C800 355 670 430 555 507Z"
-                  />
-                </g>
+              <svg viewBox="0 0 96 96" width="32" height="32" aria-hidden="true">
+                <path fill="#F3E3CB" d="M0 48V0A48 48 0 0 1 48 48Z" />
+                <circle fill="#F19E3F" cx="76" cy="28" r="20" />
+                <path fill="#D2B48F" d="M0 56H48V96H20A20 20 0 0 1 0 76Z" />
+                <path fill="#F3E3CB" d="M56 96V56A40 40 0 0 1 96 96Z" />
               </svg>
               <span style="font-size: 21px; font-weight: 800">EduTrack</span>
             </div>
