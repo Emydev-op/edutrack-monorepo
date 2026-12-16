@@ -155,7 +155,7 @@ export class GuardiansController {
   @ApiOperation({
     summary: 'Invite a guardian to the Parent Portal (or resend)',
     description:
-      'Reuses the EduTrack account that already has their phone number or email (a parent with ' +
+      'Reuses the Ashlar account that already has their phone number or email (a parent with ' +
       'children at another school keeps one login), else creates one. The link goes by SMS and, ' +
       'when they have one, by email.',
   })

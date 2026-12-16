@@ -24,7 +24,7 @@ const termQuery = ApiQuery({
 });
 
 /**
- * Teacher Workspace (`<slug>.edutrack.ng/teacher`): the frame, Teaching (my classes, subjects,
+ * Teacher Workspace (`<slug>.ashlar.ng/teacher`): the frame, Teaching (my classes, subjects,
  * students, timetable, lessons) and My class › Register. Every answer is scoped to the signed-in
  * teacher: their assignments, and their class when they're a class teacher. Results, homework
  * (assignments and materials) and lesson notes have their own modules. `GET /v1/dashboard` and `GET /v1/search` are served

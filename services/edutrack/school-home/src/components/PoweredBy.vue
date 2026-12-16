@@ -8,6 +8,6 @@ defineProps<{ onBrand?: boolean }>();
 <template>
   <p class="flex items-center gap-2 text-xs" :class="onBrand ? 'opacity-80' : 'text-faint'">
     <img :src="onBrand ? logoWhite : logoDuo" alt="" class="size-4" />
-    Powered by Edutrack
+    Powered by Ashlar
   </p>
 </template>

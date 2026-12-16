@@ -37,7 +37,7 @@ const PORTAL_BY_NAME: Record<PortalName, Portal> = {
 };
 
 const PORTAL_TITLES: Record<Portal, string> = {
-  PLATFORM: 'the EduTrack back office',
+  PLATFORM: 'the Ashlar back office',
   SCHOOL_ADMIN: 'School Admin',
   TEACHER: 'the Teacher Workspace',
   PARENT: 'the Parent Portal',
@@ -66,7 +66,7 @@ export class AuthService {
   ) {}
 
   /**
-   * The portal a call is for: explicit (body or X-EduTrack-Portal), else Teacher Workspace on a
+   * The portal a call is for: explicit (body or X-Ashlar-Portal), else Teacher Workspace on a
    * school's subdomain and School Admin elsewhere.
    */
   resolvePortal(name: string | undefined, client: ClientInfo): Portal {
@@ -84,14 +84,14 @@ export class AuthService {
     if (!HOST_PORTALS.has(portal)) return undefined;
     if (client.hostSchool) return client.hostSchool.id;
     if (client.unknownHostSlug)
-      throw AppException.notFound('We couldn’t find this school on EduTrack.', 'SCHOOL_NOT_FOUND');
+      throw AppException.notFound('We couldn’t find this school on Ashlar.', 'SCHOOL_NOT_FOUND');
     throw AppException.badRequest(
-      'Open your school’s EduTrack address (for example greenfield.edutrack.ng) to sign in.',
+      'Open your school’s Ashlar address (for example greenfield.ashlar.ng) to sign in.',
       'TENANT_REQUIRED',
     );
   }
 
-  /** @param portalHeader the X-EduTrack-Portal header, used when the body names no portal. */
+  /** @param portalHeader the X-Ashlar-Portal header, used when the body names no portal. */
   async login(dto: LoginDto, client: ClientInfo, portalHeader?: string): Promise<SignedIn> {
     const portal = this.resolvePortal(dto.portal ?? portalHeader, client);
     const hostSchoolId = this.hostSchoolFor(portal, client);

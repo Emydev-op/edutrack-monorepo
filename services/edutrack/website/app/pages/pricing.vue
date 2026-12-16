@@ -2,7 +2,7 @@
 import { PRICING_FAQS } from '~/data/faqs';
 
 usePageSeo({
-  title: 'Plans — EduTrack',
+  title: 'Plans — Ashlar',
   description:
     'Starter, Growth and Enterprise plans for Nigerian schools of every size. See what each plan includes and talk to us for a quote.',
   path: '/pricing',
@@ -471,7 +471,7 @@ const { items: faqs } = useFaqAccordion(PRICING_FAQS);
           <h2 class="h2" style="margin-top: 18px">Join early. Get more.</h2>
           <p class="lead" style="margin-top: 16px">
             Our first schools for the 2026/2027 session get free setup, free training, a dedicated
-            onboarding person, and a direct line to the team building EduTrack.
+            onboarding person, and a direct line to the team building Ashlar.
           </p>
         </div>
         <div style="display: flex; flex-direction: column; gap: 14px; align-items: flex-start">

@@ -102,7 +102,7 @@ async function toggle(key: string, enabled: boolean) {
     <InlineNotice
       tone="info"
       title="Parents pay the school directly"
-      description="Edutrack doesn’t collect money. Parents transfer to your bank account and tell you they’ve paid; finance confirms the payment. Due dates, late fees, payment methods, prefixes and approval limits are in Billing settings."
+      description="Ashlar doesn’t collect money. Parents transfer to your bank account and tell you they’ve paid; finance confirms the payment. Due dates, late fees, payment methods, prefixes and approval limits are in Billing settings."
     >
       <template #action>
         <Button variant="outline" size="sm" as-child>

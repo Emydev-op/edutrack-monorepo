@@ -67,13 +67,13 @@ export class ResultsAdminController {
     private readonly past: PastResultsService,
   ) {}
 
-  /* ---------------- Past results (terms before EduTrack) ---------------- */
+  /* ---------------- Past results (terms before Ashlar) ---------------- */
 
   @ResponseMessage('Past terms loaded.')
   @Get('past')
   @RequirePermission('results.view')
   @ApiOperation({
-    summary: 'Terms from before the school started on EduTrack, and each class’s upload progress',
+    summary: 'Terms from before the school started on Ashlar, and each class’s upload progress',
     description:
       'A school that starts partway through a session uploads the terms it kept on paper (term totals per subject), so cumulative averages and promotion include them. Only terms that ended before the subscription’s start date take an upload.',
   })
@@ -117,7 +117,7 @@ export class ResultsAdminController {
   @ApiOperation({
     summary: 'Save a past-results upload (every row, or none if any row has an issue)',
     description:
-      'Each subject with totals is published for that term. Uploading again replaces the totals; a subject teachers entered in EduTrack is refused (SHEET_ENTERED).',
+      'Each subject with totals is published for that term. Uploading again replaces the totals; a subject teachers entered in Ashlar is refused (SHEET_ENTERED).',
   })
   @ApiConflictResponse({
     description: 'TERM_NOT_STARTED · NOT_A_PAST_TERM · SHEET_ENTERED · NO_SCHEME',

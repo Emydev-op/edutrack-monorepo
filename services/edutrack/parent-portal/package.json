@@ -2,7 +2,7 @@
   "name": "@edutrack/parent-portal",
   "version": "0.1.0",
   "private": true,
-  "description": "EduTrack Parent Portal — Parents following their children's progress",
+  "description": "Ashlar Parent Portal — Parents following their children's progress",
   "type": "module",
   "scripts": {
     "dev": "vite",

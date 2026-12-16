@@ -28,7 +28,7 @@ const patternStyle = { backgroundImage: `url("${authPattern}")`, backgroundSize:
         <div class="flex items-center gap-3">
           <img :src="logoWhite" alt="" class="size-10" />
           <span class="flex flex-col">
-            <span class="text-lg font-semibold text-white">Edutrack</span>
+            <span class="text-lg font-semibold text-white">Ashlar</span>
             <span class="text-xs tracking-[0.04em] text-brand-subtle uppercase">School Admin</span>
           </span>
         </div>
@@ -64,13 +64,13 @@ const patternStyle = { backgroundImage: `url("${authPattern}")`, backgroundSize:
       <div
         class="m-auto flex w-full max-w-[400px] flex-col gap-4.5 px-5 pt-7 pb-8 max-lg:max-w-[420px]"
       >
-        <!-- School Admin is shared by every school: EduTrack's mark, not a school's. -->
+        <!-- School Admin is shared by every school: Ashlar's mark, not a school's. -->
         <div class="flex items-center gap-2.5 lg:hidden">
           <span class="flex size-9 items-center justify-center rounded-lg bg-primary p-1.5">
             <img :src="logoWhite" alt="" class="size-full" />
           </span>
           <span class="flex flex-col">
-            <span class="font-semibold">Edutrack</span>
+            <span class="font-semibold">Ashlar</span>
             <span class="text-xs text-faint">School Admin</span>
           </span>
         </div>

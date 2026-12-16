@@ -61,7 +61,7 @@ export interface SettingChange {
 
 /**
  * School Admin › Settings: localisation and numbering, the academic and finance switches, the
- * plan (read-only: EduTrack sets it) and the change history. Every change is one `settings.update`
+ * plan (read-only: Ashlar sets it) and the change history. Every change is one `settings.update`
  * audit event per setting, which is what the History drawer reads. Shapes follow the School Admin
  * mock (`/v1/settings/*`).
  */
@@ -388,7 +388,7 @@ export class SchoolSettingsService {
     const sub = await this.db.subscription.findFirst({ include: { plan: true } });
     if (!sub)
       throw AppException.notFound(
-        'Your school has no subscription yet. Contact EduTrack.',
+        'Your school has no subscription yet. Contact Ashlar.',
         'NO_SUBSCRIPTION',
       );
     return sub;
@@ -481,7 +481,7 @@ export class SchoolSettingsService {
       setting: value(e.before, 'setting') || value(e.after, 'setting'),
       from: value(e.before, 'value'),
       to: value(e.after, 'value'),
-      by: e.actorName ?? 'EduTrack',
+      by: e.actorName ?? 'Ashlar',
       at: e.createdAt.toISOString(),
     }));
   }

@@ -2,7 +2,7 @@
   "name": "@edutrack/school-home",
   "version": "0.1.0",
   "private": true,
-  "description": "EduTrack school entry page — the school's own address, leading to the Teacher, Parent and Student portals",
+  "description": "Ashlar school entry page — the school's own address, leading to the Teacher, Parent and Student portals",
   "type": "module",
   "scripts": {
     "dev": "vite",

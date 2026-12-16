@@ -1,6 +1,6 @@
 // Finance: fee items and structures → invoices → payments, with credit, refunds, bank and cash
 // accounts, statement matching, expenses and vendors. Money is integer kobo (BigInt).
-// EduTrack never holds money: payments are recorded by the school, or claimed by a parent and
+// Ashlar never holds money: payments are recorded by the school, or claimed by a parent and
 // verified against the bank statement.
 //
 // Ledger rules (from the School Admin finance ledger):

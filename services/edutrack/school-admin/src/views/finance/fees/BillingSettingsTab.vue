@@ -197,7 +197,7 @@ const TOGGLES: {
           <FieldShell
             id="methods"
             label="Accepted payment methods"
-            hint="Shown on invoices. EduTrack doesn’t collect money; the school records or verifies each payment."
+            hint="Shown on invoices. Ashlar doesn’t collect money; the school records or verifies each payment."
             :error="err('methods')"
           >
             <div class="flex flex-wrap gap-2">

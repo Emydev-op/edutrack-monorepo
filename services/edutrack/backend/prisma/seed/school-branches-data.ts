@@ -2,7 +2,7 @@
  * School profile, sections and branches for the School Admin demo schools, matching the School
  * Admin mock (`school-admin/src/api/mock/school-db.ts`): Greenfield Academy is fully set up (three
  * campuses, one inactive, registration details and certificate); Crestview College stays as
- * EduTrack provisioned it. Idempotent: re-running restores the seeded state and removes branches
+ * Ashlar provisioned it. Idempotent: re-running restores the seeded state and removes branches
  * added since (when nothing else points at them).
  */
 import type { PrismaClient } from '../../src/generated/prisma/client.js';

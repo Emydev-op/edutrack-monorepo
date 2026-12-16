@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # The portal on its own. It is built for its path (Vite base '/teacher/'), so it is served at /teacher/
 # (and / redirects there); put it behind a router that keeps the path, e.g.
-# <school>.edutrack.ng/teacher/ → this container. The single web image
+# <school>.ashlar.ng/teacher/ → this container. The single web image
 # (infrastructure/docker/web.Dockerfile) serves every portal with the routing built in.
 #
 # Build from the repo root:

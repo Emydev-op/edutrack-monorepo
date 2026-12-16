@@ -2,7 +2,7 @@
   "name": "@edutrack/website",
   "version": "0.1.0",
   "private": true,
-  "description": "EduTrack marketing website (edutrack.ng) \u2014 Nuxt, prerendered to static HTML",
+  "description": "Ashlar marketing website (ashlar.ng) \u2014 Nuxt, prerendered to static HTML",
   "type": "module",
   "scripts": {
     "dev": "nuxt dev",

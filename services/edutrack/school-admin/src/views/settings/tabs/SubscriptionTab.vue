@@ -36,7 +36,7 @@ const notice = computed(() => {
       return {
         tone: 'warning' as const,
         title: `Your plan renews in ${days} day${days === 1 ? '' : 's'}`,
-        description: `Renewal is due on ${fmtDay(s.renewsOn)}. Contact Edutrack to renew or change plan so nothing is paused.`,
+        description: `Renewal is due on ${fmtDay(s.renewsOn)}. Contact Ashlar to renew or change plan so nothing is paused.`,
       };
     case 'Overdue':
       return {
@@ -73,8 +73,8 @@ const nearLimit = computed(() => {
 });
 
 const SENDER_HINT: Record<string, string> = {
-  'Not requested': 'SMS goes out from “EDUTRACK” until your own sender ID is approved.',
-  'Pending approval': 'Awaiting approval by the networks. SMS goes out from “EDUTRACK” until then.',
+  'Not requested': 'SMS goes out from “ASHLAR” until your own sender ID is approved.',
+  'Pending approval': 'Awaiting approval by the networks. SMS goes out from “ASHLAR” until then.',
   Approved: 'Parents see your school’s name as the sender.',
   Rejected: 'Rejected by the networks. Request a different one in Notifications.',
 };
@@ -111,7 +111,7 @@ const SENDER_HINT: Record<string, string> = {
                 `Our ${data.plan} plan renews on ${fmtDay(data.renewsOn)}. Please send the renewal invoice and payment details.`,
               )
             "
-            >Contact Edutrack</RouterLink
+            >Contact Ashlar</RouterLink
           >
         </Button>
       </template>
@@ -167,8 +167,8 @@ const SENDER_HINT: Record<string, string> = {
           <dd>{{ data.billingContact || '—' }}</dd>
         </dl>
         <p class="text-xs text-muted-foreground">
-          Edutrack invoices your school directly. To renew, change plan or update the billing
-          contact, raise a request and the accounts team will reply.
+          Ashlar invoices your school directly. To renew, change plan or update the billing contact,
+          raise a request and the accounts team will reply.
         </p>
         <div class="flex flex-wrap gap-2">
           <Button variant="outline" size="sm" as-child>

@@ -62,7 +62,7 @@ watch(
             <path fill="#9B403C" d="M56 96V56A40 40 0 0 1 96 96Z" />
           </svg>
           <span class="hd-word" style="font-size: 21px; font-weight: 800; letter-spacing: -0.03em"
-            >EduTrack</span
+            >Ashlar</span
           >
         </a>
         <div class="hide-sm" style="display: flex; gap: 4px; font-size: 15px; font-weight: 600">

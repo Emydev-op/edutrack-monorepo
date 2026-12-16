@@ -3,8 +3,8 @@
  * can try the blocked-account states. Not used when talking to the real backend.
  */
 export const DEMO_CREDENTIALS = {
-  email: 'tolu@edutrack.ng',
+  email: 'tolu@ashlar.ng',
   password: 'Edutrack2026!',
-  suspended: 'kemi@edutrack.ng',
-  deactivated: 'bayo@edutrack.ng',
+  suspended: 'kemi@ashlar.ng',
+  deactivated: 'bayo@ashlar.ng',
 } as const;

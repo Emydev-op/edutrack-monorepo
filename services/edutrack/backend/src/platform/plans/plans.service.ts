@@ -175,13 +175,13 @@ export class PlansService {
         ...plan.versions.map((v) => ({
           version: v.version,
           createdAt: v.createdAt,
-          by: (v.createdById && authors.get(v.createdById)) || 'EduTrack',
+          by: (v.createdById && authors.get(v.createdById)) || 'Ashlar',
           summary: v.summary,
         })),
         ...statusEvents.map((e) => ({
           version: Number((e.after as { version?: number } | null)?.version ?? plan.version),
           createdAt: e.createdAt,
-          by: e.actorName ?? 'EduTrack',
+          by: e.actorName ?? 'Ashlar',
           summary: STATUS_SUMMARY[e.action] ?? e.action,
         })),
       ]

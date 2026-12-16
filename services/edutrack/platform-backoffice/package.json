@@ -2,7 +2,7 @@
   "name": "@edutrack/platform-backoffice",
   "version": "0.1.0",
   "private": true,
-  "description": "EduTrack Platform Backoffice — EduTrack staff managing schools, plans and platform settings",
+  "description": "Ashlar Platform Backoffice — Ashlar staff managing schools, plans and platform settings",
   "type": "module",
   "scripts": {
     "dev": "vite",

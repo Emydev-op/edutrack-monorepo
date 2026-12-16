@@ -10,7 +10,7 @@ const GREENFIELD = {
   name: 'Greenfield Academy',
 };
 
-function resolver(nodeEnv: string, baseDomain = 'edutrack.ng') {
+function resolver(nodeEnv: string, baseDomain = 'ashlar.ng') {
   const values: Record<string, string> = { NODE_ENV: nodeEnv, APP_BASE_DOMAIN: baseDomain };
   const config = { get: (key: string) => values[key] } as unknown as ConfigService<Env, true>;
   const findFirst = vi.fn(({ where }: { where: Record<string, unknown> }) =>
@@ -29,18 +29,18 @@ function resolver(nodeEnv: string, baseDomain = 'edutrack.ng') {
 describe('TenantResolverService', () => {
   it('reads the school slug from the Host subdomain', () => {
     const { service } = resolver('production');
-    expect(service.hintFromHost('greenfield.edutrack.ng')).toEqual({
+    expect(service.hintFromHost('greenfield.ashlar.ng')).toEqual({
       kind: 'slug',
       value: 'greenfield',
     });
-    expect(service.hintFromHost('Greenfield.EduTrack.ng:443')).toEqual({
+    expect(service.hintFromHost('Greenfield.Ashlar.ng:443')).toEqual({
       kind: 'slug',
       value: 'greenfield',
     });
-    expect(service.hintFromHost('edutrack.ng')).toBeNull();
-    expect(service.hintFromHost('admin.edutrack.ng')).toBeNull();
-    expect(service.hintFromHost('www.edutrack.ng')).toBeNull();
-    expect(service.hintFromHost('a.b.edutrack.ng')).toBeNull();
+    expect(service.hintFromHost('ashlar.ng')).toBeNull();
+    expect(service.hintFromHost('admin.ashlar.ng')).toBeNull();
+    expect(service.hintFromHost('www.ashlar.ng')).toBeNull();
+    expect(service.hintFromHost('a.b.ashlar.ng')).toBeNull();
     expect(service.hintFromHost('10.0.0.4:3000')).toBeNull();
     expect(service.hintFromHost('portal.greenfield.sch.ng')).toEqual({
       kind: 'domain',
@@ -59,10 +59,10 @@ describe('TenantResolverService', () => {
 
   it('resolves a slug, a verified custom domain, and reports unknown slugs', async () => {
     const { service } = resolver('production');
-    expect(await service.resolve('greenfield.edutrack.ng', {})).toEqual({ school: GREENFIELD });
+    expect(await service.resolve('greenfield.ashlar.ng', {})).toEqual({ school: GREENFIELD });
     expect(await service.resolve('portal.greenfield.sch.ng', {})).toEqual({ school: GREENFIELD });
-    expect(await service.resolve('nowhere.edutrack.ng', {})).toEqual({ unknownSlug: 'nowhere' });
-    expect(await service.resolve('edutrack.ng', {})).toEqual({});
+    expect(await service.resolve('nowhere.ashlar.ng', {})).toEqual({ unknownSlug: 'nowhere' });
+    expect(await service.resolve('ashlar.ng', {})).toEqual({});
   });
 
   it('accepts the dev header (slug or id) outside production only', async () => {
@@ -77,7 +77,7 @@ describe('TenantResolverService', () => {
     const prod = resolver('production').service;
     expect(prod.hintFromHeaders({ 'x-tenant-id': 'greenfield' })).toBeNull();
     expect(
-      await prod.resolve('api.edutrack.ng', {
+      await prod.resolve('api.ashlar.ng', {
         'x-tenant-id': 'greenfield',
         'x-school-slug': 'greenfield',
       }),
@@ -86,8 +86,8 @@ describe('TenantResolverService', () => {
 
   it('caches lookups briefly', async () => {
     const { service, findFirst } = resolver('production');
-    await service.resolve('greenfield.edutrack.ng', {});
-    await service.resolve('greenfield.edutrack.ng', {});
+    await service.resolve('greenfield.ashlar.ng', {});
+    await service.resolve('greenfield.ashlar.ng', {});
     expect(findFirst).toHaveBeenCalledTimes(1);
   });
 });

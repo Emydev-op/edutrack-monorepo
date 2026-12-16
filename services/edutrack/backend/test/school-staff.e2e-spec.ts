@@ -285,7 +285,7 @@ describe('School Admin staff (e2e)', () => {
         [{ since: '14/09/2026' }, 'Enter the start date as a date.'],
         [{ since: '2030-01-01' }, 'The start date is more than a year away. Check the date.'],
         [{ maxPeriods: 50 }, 'Maximum periods per week is between 1 and 40.'],
-        [{ access: true, role: 'Owner' }, 'Choose what they can do in Edutrack.'],
+        [{ access: true, role: 'Owner' }, 'Choose what they can do in Ashlar.'],
         [{ qualified: ['ZZZ'] }, 'Choose subjects from the list.'],
         [{ firstName: '' }, 'Enter a first name.'],
         [{ kind: 'Sometimes' }, 'Choose teaching or non-teaching.'],

@@ -14,7 +14,7 @@ export type NotificationJob =
       to: string;
       template: TemplateName;
       data: TemplateDataMap[TemplateName];
-      /** A school's approved sender ID; EduTrack's (SMS_SENDER_ID) when absent. */
+      /** A school's approved sender ID; Ashlar's (SMS_SENDER_ID) when absent. */
       senderId?: string;
     };
 

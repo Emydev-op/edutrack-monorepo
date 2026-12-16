@@ -596,10 +596,10 @@ function historyTickets(): TicketSeed[] {
 }
 
 const STAFF_EMAIL: Record<StaffKey, string> = {
-  tolu: 'tolu@edutrack.ng',
-  ngozi: 'ngozi@edutrack.ng',
-  ibrahim: 'ibrahim@edutrack.ng',
-  funmi: 'funmi@edutrack.ng',
+  tolu: 'tolu@ashlar.ng',
+  ngozi: 'ngozi@ashlar.ng',
+  ibrahim: 'ibrahim@ashlar.ng',
+  funmi: 'funmi@ashlar.ng',
 };
 
 /**

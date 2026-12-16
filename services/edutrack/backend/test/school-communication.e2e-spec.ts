@@ -48,7 +48,7 @@ describe('Communication (e2e)', () => {
   const at = async (iso: string | number) => {
     t.clock.set(typeof iso === 'number' ? iso : Date.parse(iso));
     await signInAdmin();
-    platform = authed(t, (await signIn(t, 'tolu@edutrack.ng', { portal: 'platform' })).token);
+    platform = authed(t, (await signIn(t, 'tolu@ashlar.ng', { portal: 'platform' })).token);
   };
   const settings = async () => (await admin.get(`${C}/settings`)).body.data;
   const balance = async () => (await settings()).credit.units as number;
@@ -125,11 +125,11 @@ describe('Communication (e2e)', () => {
       );
     });
 
-    it('starts with the plan’s SMS units, quiet hours on and EDUTRACK as the sender', async () => {
+    it('starts with the plan’s SMS units, quiet hours on and ASHLAR as the sender', async () => {
       const s = await settings();
       expect(s.credit).toEqual({ units: 5000, usedThisTerm: 0, low: false });
       expect(s.senderId).toMatchObject({ name: 'GREENFIELD', status: 'Pending approval' });
-      expect(s.sender).toBe('EDUTRACK');
+      expect(s.sender).toBe('ASHLAR');
       expect(s.quietHours).toEqual({ enabled: true, start: '21:00', end: '07:00' });
       const absent = s.events.find((e: { key: string }) => e.key === 'attendance.absent');
       expect(absent).toMatchObject({ active: true, channels: ['In-app'] });
@@ -161,7 +161,7 @@ describe('Communication (e2e)', () => {
         smsUnits: pv.reach.SMS * 2,
         credit: 5000,
         enough: true,
-        sender: 'EDUTRACK',
+        sender: 'ASHLAR',
       });
       expect(pv.senderNote).toMatch(/GREENFIELD.*awaiting approval/);
       expect(pv.quietHoursNote).toBe('SMS isn’t sent during quiet hours (21:00–07:00).');
@@ -216,13 +216,13 @@ describe('Communication (e2e)', () => {
         canEdit: false,
       });
       expect(a.history.map((h: { title: string }) => h.title)).toEqual(['Sent', 'Created']);
-      // Email and SMS were handed to the transports; SMS as EDUTRACK until the ID is approved.
+      // Email and SMS were handed to the transports; SMS as ASHLAR until the ID is approved.
       expect(sent('email')).toHaveLength(pv.reach.Email);
       const funkeEmail = sent('email').find((m) => m.to === FUNKE_EMAIL)!;
       expect(funkeEmail.data).toMatchObject({ subject: 'Inter-house sports' });
       expect((funkeEmail.data as AnnouncementData).body).toMatch(/^Inter-house sports holds/);
       expect(sent('sms')).toHaveLength(pv.reach.SMS);
-      expect(sent('sms').every((m) => m.senderId === 'EDUTRACK')).toBe(true);
+      expect(sent('sms').every((m) => m.senderId === 'ASHLAR')).toBe(true);
       expect(sent('sms').find((m) => m.to === FUNKE_PHONE)?.data).toMatchObject({ body: longSms });
       // In the Parent Portal.
       const note = await t.prisma.notification.findFirst({
@@ -251,7 +251,7 @@ describe('Communication (e2e)', () => {
       const detail = (await admin.get(`${C}/deliveries/${messageId}?pageSize=50`)).body.data;
       expect(detail).toMatchObject({
         title: 'Inter-house sports',
-        sender: 'EDUTRACK',
+        sender: 'ASHLAR',
         smsUnits: pv.reach.SMS * 2,
         source: { label: 'Announcement', to: `/communication/announcements/${announcementId}` },
         retryable: 0,
@@ -677,7 +677,7 @@ describe('Communication (e2e)', () => {
         name: 'GFACADEMY',
         status: 'Pending approval',
       });
-      expect(res.body.data.sender).toBe('EDUTRACK');
+      expect(res.body.data.sender).toBe('ASHLAR');
 
       const queue = (await platform.get('/api/v1/platform/sender-ids')).body.data;
       expect(queue).toEqual([

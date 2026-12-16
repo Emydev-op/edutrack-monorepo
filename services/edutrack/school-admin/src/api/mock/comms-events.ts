@@ -224,7 +224,7 @@ export function staffInvited(
     title: 'Staff invitation',
     audience: person.name,
     by,
-    recipients: [staffRecipient(person, { role, invite_link: 'https://app.edutrack.ng/i/…' })],
+    recipients: [staffRecipient(person, { role, invite_link: 'https://app.ashlar.ng/i/…' })],
     source: userId
       ? { label: person.name, to: { name: r.school.user.name, params: { id: userId } } }
       : { label: person.name, to: { name: r.staff.detail.name, params: { id: person.id } } },
@@ -245,7 +245,7 @@ export function guardianInvited(schoolId: string, g: Guardian, children: string[
           children.length > 1
             ? `${children.slice(0, -1).join(', ')} and ${children[children.length - 1]}`
             : (children[0] ?? 'your child'),
-        invite_link: 'https://parents.edutrack.ng/i/…',
+        invite_link: 'https://parents.ashlar.ng/i/…',
       }),
     ],
     source: { label: g.name, to: { name: r.students.parent.name, params: { id: g.id } } },

@@ -26,28 +26,28 @@ describe('mock platform API', () => {
 
   it('signs in with the demo account and refuses blocked accounts with a reason code', async () => {
     const { data } = await api.post('/v1/auth/login', {
-      email: 'tolu@edutrack.ng',
+      email: 'tolu@ashlar.ng',
       password: 'Edutrack2026!',
       remember: true,
     });
     expect(data.user.roleName).toBe('Platform Administrator');
 
     expect(
-      await errorOf(api.post('/v1/auth/login', { email: 'kemi@edutrack.ng', password: 'x' })),
+      await errorOf(api.post('/v1/auth/login', { email: 'kemi@ashlar.ng', password: 'x' })),
     ).toMatchObject({ status: 403, code: 'ACCOUNT_SUSPENDED' });
     expect(
-      await errorOf(api.post('/v1/auth/login', { email: 'tolu@edutrack.ng', password: 'wrong' })),
+      await errorOf(api.post('/v1/auth/login', { email: 'tolu@ashlar.ng', password: 'wrong' })),
     ).toMatchObject({ status: 401 });
   });
 
   it('restores the session from the refresh "cookie" until sign-out, like the API', async () => {
     await api.post('/v1/auth/login', {
-      email: 'tolu@edutrack.ng',
+      email: 'tolu@ashlar.ng',
       password: 'Edutrack2026!',
       remember: false,
     });
     const { data } = await api.post('/v1/auth/refresh');
-    expect(data.user.email).toBe('tolu@edutrack.ng');
+    expect(data.user.email).toBe('tolu@ashlar.ng');
     expect(data.accessToken).toBeTruthy();
 
     await api.post('/v1/auth/logout', { allDevices: false });

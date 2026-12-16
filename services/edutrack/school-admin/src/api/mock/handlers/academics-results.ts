@@ -998,14 +998,14 @@ mock.post('/v1/academics/promotion/:classId/apply', (req) => {
   return { ...promotionView(acad, cls.id), created };
 });
 
-/* ---------------- Past results (terms before EduTrack) ---------------- */
+/* ---------------- Past results (terms before Ashlar) ---------------- */
 
 /** Subjects uploaded per school, term and arm (mock only; the real API publishes the sheets). */
 const pastUploads = new Map<string, Set<string>>();
 const pastKey = (schoolId: string, termId: string, armId: string) =>
   `${schoolId}|${termId}|${armId}`;
 
-/** Terms of open sessions (active or closing) that ended before the school started on EduTrack. */
+/** Terms of open sessions (active or closing) that ended before the school started on Ashlar. */
 function pastTerms(acad: AcademicsData) {
   const startedOn = acad.startedOn ?? null;
   return {
@@ -1046,7 +1046,7 @@ function pastTarget(req: Pick<MockRequest, 'headers' | 'params'>) {
   const term = pastTerms(acad).terms.find((t) => t.id === req.params.termId);
   if (!term)
     fail(
-      'That term isn’t from before your school started on EduTrack. Its results are entered by teachers and approved in Results.',
+      'That term isn’t from before your school started on Ashlar. Its results are entered by teachers and approved in Results.',
       409,
     );
   const { level, arm } = findArm(acad, req.params.armId!);

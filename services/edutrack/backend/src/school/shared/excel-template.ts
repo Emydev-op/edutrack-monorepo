@@ -37,7 +37,7 @@ export async function buildTemplate(
   examples: (string | number)[][] = [],
 ): Promise<Buffer> {
   const wb = new ExcelJS.Workbook();
-  wb.creator = 'EduTrack';
+  wb.creator = 'Ashlar';
   const sheet = wb.addWorksheet(sheetName);
   const lists = wb.addWorksheet('Lists', { state: 'veryHidden' });
   sheet.columns = columns.map((c, i) => ({

@@ -20,7 +20,7 @@ import {
 import { SchoolSupportService } from './school-support.service.js';
 
 /**
- * School Admin › Support: the school's admins and EduTrack support. Teachers, parents and
+ * School Admin › Support: the school's admins and Ashlar support. Teachers, parents and
  * students don't raise tickets. Tickets are addressed by number (SUP-1042).
  */
 @ApiTags('school support')
@@ -50,7 +50,7 @@ export class SchoolSupportController {
 
   @Post()
   @ResponseMessage('Ticket raised. Support will reply here.')
-  @ApiOperation({ summary: 'Raise a ticket with EduTrack support (optionally a follow-up)' })
+  @ApiOperation({ summary: 'Raise a ticket with Ashlar support (optionally a follow-up)' })
   @ApiConflictResponse({ description: 'Duplicate, or following up a ticket that is still open' })
   @ApiUnprocessableEntityResponse({ description: 'Missing or invalid fields or attachments' })
   create(@CurrentUser() auth: AuthUserContext, @Body() body: NewSchoolTicketDto) {

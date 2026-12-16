@@ -16,7 +16,7 @@ import { useCompleteSetupStepMutation, useSetupQuery } from '@/api/services/setu
 import { routesPath } from '@/router/routes-path';
 import type { Branch } from '@/types';
 
-/** Setup Center step 2: check the branches Edutrack created and confirm them. */
+/** Setup Center step 2: check the branches Ashlar created and confirm them. */
 const router = useRouter();
 const confirm = useConfirm();
 const { data: list, isPending } = useBranchesQuery();
@@ -51,7 +51,7 @@ function addBranch() {
   if (!full.value) return void router.push(addTo);
   void confirm({
     title: `Your ${list.value!.planName} plan allows ${list.value!.branchLimit} branches`,
-    description: 'You’re using all of them. Ask Edutrack to upgrade your plan to add more.',
+    description: 'You’re using all of them. Ask Ashlar to upgrade your plan to add more.',
     confirmLabel: 'OK',
   });
 }
@@ -130,7 +130,7 @@ function finish() {
     />
     <InlineNotice
       tone="info"
-      :title="`Edutrack created ${branches.length === 1 ? branches[0]!.name : `${branches.length} branches`} from your provisioning details`"
+      :title="`Ashlar created ${branches.length === 1 ? branches[0]!.name : `${branches.length} branches`} from your provisioning details`"
       description="Check each address and the sections it runs. A single-campus school only needs one branch, and you can add more later."
     />
     <InlineNotice

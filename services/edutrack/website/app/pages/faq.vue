@@ -2,7 +2,7 @@
 import { FAQ_CATEGORIES, FAQS } from '~/data/faqs';
 
 usePageSeo({
-  title: 'Questions schools ask — EduTrack FAQ',
+  title: 'Questions schools ask — Ashlar FAQ',
   description:
     'Straight answers for Nigerian school owners: starting mid-session, results and grading, fees and payments, parents, boarding, data safety and plans.',
   path: '/faq',
@@ -68,7 +68,7 @@ const faqs = computed(() =>
             Ask us anything. <span class="brick">We'll answer honestly.</span>
           </h1>
           <p class="lead" style="margin-top: 20px; max-width: 620px">
-            The real questions proprietors, principals and bursars ask us, including what EduTrack
+            The real questions proprietors, principals and bursars ask us, including what Ashlar
             doesn't do yet.
           </p>
         </div>
@@ -185,7 +185,7 @@ const faqs = computed(() =>
         </div>
         <div style="display: flex; gap: 12px; flex-wrap: wrap">
           <a class="btn btn-green" href="https://wa.me/2348158364325">WhatsApp us</a
-          ><a class="btn btn-white" href="mailto:support@edutrack.com">Email us</a>
+          ><a class="btn btn-white" href="mailto:support@ashlar.ng">Email us</a>
         </div>
       </div>
     </section>

@@ -23,7 +23,7 @@ import {
  * - the session runs three terms, then promotion (boarders keep their status) and rollover.
  */
 
-const PLATFORM: Person = { id: 'tolu@edutrack.ng', password: PASSWORD, portal: 'platform' };
+const PLATFORM: Person = { id: 'tolu@ashlar.ng', password: PASSWORD, portal: 'platform' };
 const CAMPUS = 'Main Campus';
 const B = '/api/v1/boarding';
 const S = '/api/v1/staff-boarding';

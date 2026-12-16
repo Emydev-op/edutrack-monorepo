@@ -2,7 +2,7 @@
   "name": "@edutrack/school-admin",
   "version": "0.1.0",
   "private": true,
-  "description": "EduTrack School Admin — School administrators managing their school",
+  "description": "Ashlar School Admin — School administrators managing their school",
   "type": "module",
   "scripts": {
     "dev": "vite",

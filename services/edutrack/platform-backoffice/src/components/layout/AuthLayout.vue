@@ -19,7 +19,7 @@ const panelStyle = {
       <div class="flex items-center gap-3">
         <img :src="logoCream" alt="" class="size-9 object-contain" />
         <div class="flex flex-col">
-          <span class="font-semibold text-white">EduTrack</span>
+          <span class="font-semibold text-white">Ashlar</span>
           <span class="text-xs text-[#C9BBA6]">Platform administration</span>
         </div>
       </div>
@@ -28,11 +28,11 @@ const panelStyle = {
           >INTERNAL · RESTRICTED ACCESS</span
         >
         <p class="text-[26px] leading-snug font-semibold text-white">
-          The back office for every school on EduTrack.
+          The back office for every school on Ashlar.
         </p>
         <p class="text-sm text-[#C9BBA6]">
-          Only EduTrack staff can sign in here. School administrators, teachers, parents and
-          students sign in from their school's own address.
+          Only Ashlar staff can sign in here. School administrators, teachers, parents and students
+          sign in from their school's own address.
         </p>
       </div>
       <div class="flex flex-col gap-1.5 text-xs text-[#A99B87]">

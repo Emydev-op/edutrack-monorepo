@@ -179,7 +179,7 @@ const HINTS: Record<NumberingKind, string> = {
           { label: 'Date format', value: data.localisation.dateFormat },
           { label: 'Address format', value: data.localisation.addressFormat },
         ]"
-        footer="Set by Edutrack for schools in Nigeria."
+        footer="Set by Ashlar for schools in Nigeria."
       >
         <template #action>
           <RouterLink

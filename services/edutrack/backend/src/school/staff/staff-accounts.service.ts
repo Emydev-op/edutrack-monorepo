@@ -30,7 +30,7 @@ export interface InviteResult {
 }
 
 /**
- * Edutrack accounts for staff: an invitation creates (or reuses) the person's User, a STAFF
+ * Ashlar accounts for staff: an invitation creates (or reuses) the person's User, a STAFF
  * membership in INVITED state with the role and branch scope, and an Invitation that
  * `InvitationService.send` emails (so the accept page and email are the same as everywhere else).
  * Deactivating ends access: the membership is deactivated (or the invitation withdrawn) and every

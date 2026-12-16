@@ -13,7 +13,7 @@ export type SchoolSection = string;
 /** School-wide details. Address, head and sections per campus live on branches. */
 export interface SchoolProfile {
   name: string;
-  /** Set by Edutrack at provisioning; changed through support. */
+  /** Set by Ashlar at provisioning; changed through support. */
   legalName: string;
   ownership: string;
   sections: SchoolSection[];

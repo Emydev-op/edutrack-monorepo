@@ -46,7 +46,7 @@ const DESCRIPTIONS: Record<SettingsTab, string> = {
   academic: 'How results are calculated and how promotion decisions are made.',
   finance: 'How payments are confirmed. More billing rules are in Fees → Billing settings.',
   notifications: 'Which messages go out automatically, and on which channels.',
-  subscription: 'Your Edutrack plan and what you’re using.',
+  subscription: 'Your Ashlar plan and what you’re using.',
   modules: 'What your plan includes and what’s coming next.',
   security: 'Your password and devices, and the sign-in rules for staff.',
 };

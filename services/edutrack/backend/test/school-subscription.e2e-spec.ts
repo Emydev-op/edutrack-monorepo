@@ -29,7 +29,7 @@ describe('School subscription rules (e2e)', () => {
     schoolId = (await t.prisma.school.findFirstOrThrow({ where: { slug: 'greenfield' } })).id;
     admin = authed(t, (await signIn(t, ADAEZE)).token);
     teacher = authed(t, (await signIn(t, OKAFOR, { host: HOST })).token, { host: HOST });
-    tolu = authed(t, (await signIn(t, 'tolu@edutrack.ng', { portal: 'platform' })).token);
+    tolu = authed(t, (await signIn(t, 'tolu@ashlar.ng', { portal: 'platform' })).token);
   });
 
   afterAll(async () => {
@@ -44,7 +44,7 @@ describe('School subscription rules (e2e)', () => {
       const res = await login(t, OKAFOR, undefined, { host: HOST });
       expect(res.status).toBe(403);
       expect(res.body.error.code).toBe('SUBSCRIPTION_LAPSED');
-      expect(res.body.message).toMatch(/Greenfield Academy’s EduTrack subscription has lapsed/);
+      expect(res.body.message).toMatch(/Greenfield Academy’s Ashlar subscription has lapsed/);
 
       const open = await teacher.get('/api/v1/me');
       expect(open.status).toBe(403);
@@ -91,7 +91,7 @@ describe('School subscription rules (e2e)', () => {
       ).toBe('SUBSCRIPTION_READ_ONLY');
     });
 
-    it('opens everything again the moment EduTrack reactivates it', async () => {
+    it('opens everything again the moment Ashlar reactivates it', async () => {
       const res = await tolu
         .post(`/api/v1/platform/schools/${schoolId}/subscription/actions`)
         .send({ action: 'reactivate' });

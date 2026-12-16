@@ -270,7 +270,7 @@ describe('Academics · established school (Greenfield)', () => {
     });
   });
 
-  it('uploads past results for terms before EduTrack', async () => {
+  it('uploads past results for terms before Ashlar', async () => {
     const none = await api.get<PastResultsOverview>('/v1/academics/results/past');
     expect(none.data.terms).toEqual([]);
     academicsData.greenfield!.startedOn = '2026-01-10';

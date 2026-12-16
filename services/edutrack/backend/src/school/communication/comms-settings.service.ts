@@ -30,7 +30,7 @@ import type { QuietHoursDto, TemplateDto } from './dto/comms.dto.js';
 import { LOW_UNITS, SENDER_STATUS, SmsLedgerService } from './sms-ledger.service.js';
 
 const PENDING_NOTE =
-  'EduTrack checks the name with the networks, usually in 5–10 working days. SMS goes out from “EDUTRACK” until it’s approved.';
+  'Ashlar checks the name with the networks, usually in 5–10 working days. SMS goes out from “ASHLAR” until it’s approved.';
 
 const fail = (message: string, field = 'body') => AppException.validation({ [field]: message });
 const conflict = (message: string, code: string) =>
@@ -185,7 +185,7 @@ export class CommsSettingsService {
           s.senderIdStatus === 'PENDING_APPROVAL'
             ? PENDING_NOTE
             : s.senderIdStatus === 'REJECTED'
-              ? latest?.note || 'EduTrack couldn’t register this name. Request a different one.'
+              ? latest?.note || 'Ashlar couldn’t register this name. Request a different one.'
               : (latest?.note ?? ''),
       },
       sender,
@@ -199,7 +199,7 @@ export class CommsSettingsService {
         id: h.id,
         at: localStamp(h.createdAt),
         atLabel: atLabel(h.createdAt, now),
-        by: h.actorName ?? 'EduTrack',
+        by: h.actorName ?? 'Ashlar',
         what: h.summary,
         detail: h.detail ?? '',
       })),

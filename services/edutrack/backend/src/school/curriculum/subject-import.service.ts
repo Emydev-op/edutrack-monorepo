@@ -62,7 +62,7 @@ export class SubjectImportService {
     const { all, mine } = await this.sections();
     const sectionNames = all.filter((s) => !mine || mine.has(s.id)).map((s) => s.name);
     const wb = new ExcelJS.Workbook();
-    wb.creator = 'EduTrack';
+    wb.creator = 'Ashlar';
     const sheet = wb.addWorksheet('Subjects');
     const lists = wb.addWorksheet('Lists', { state: 'veryHidden' });
     sheet.columns = HEADERS.map((header, i) => ({

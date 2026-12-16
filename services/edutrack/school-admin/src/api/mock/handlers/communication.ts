@@ -341,8 +341,8 @@ function preview(
       c.senderId.status === 'Approved'
         ? ''
         : c.senderId.status === 'Pending approval'
-          ? `Sender ID “${c.senderId.name}” is awaiting approval, so SMS goes out from “EDUTRACK” until then.`
-          : 'SMS goes out from “EDUTRACK” until your school’s sender ID is approved.',
+          ? `Sender ID “${c.senderId.name}” is awaiting approval, so SMS goes out from “ASHLAR” until then.`
+          : 'SMS goes out from “ASHLAR” until your school’s sender ID is approved.',
     quietHoursNote: q.enabled
       ? quietNow
         ? `It’s quiet hours (${q.start}–${q.end}). SMS sent now is held until ${q.end}; in-app and email go straight away.`
@@ -973,7 +973,7 @@ mock.post('/v1/comms/settings/sender-id', (req) => {
     name,
     status: 'Pending approval',
     requestedAt: isoToday(),
-    note: 'Networks usually approve a sender ID in 5–10 working days. SMS goes out from “EDUTRACK” until then.',
+    note: 'Networks usually approve a sender ID in 5–10 working days. SMS goes out from “ASHLAR” until then.',
   };
   logSetting(c, actor, 'SMS sender ID requested', `${before} → ${name}`);
   return settingsOf(c);

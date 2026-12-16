@@ -125,7 +125,7 @@ async function submitSender() {
   }
   try {
     await requestSender.mutateAsync(sender.value.trim());
-    toast.success('Sender ID requested. SMS goes out from “EDUTRACK” until networks approve it.');
+    toast.success('Sender ID requested. SMS goes out from “ASHLAR” until networks approve it.');
     sender.value = '';
   } catch (e) {
     senderError.value = getApiErrorMessage(e, 'That didn’t go through. Try again.');
@@ -211,7 +211,7 @@ const timeClass = 'h-9 w-full rounded-md border bg-card px-2.5 text-sm';
               v-if="s.credit.low"
               tone="warning"
               :title="s.credit.units ? 'SMS units are running low' : 'No SMS units left'"
-              description="Without units SMS isn’t sent (in-app and email still go). EduTrack can top up; then retry from Delivery logs."
+              description="Without units SMS isn’t sent (in-app and email still go). Ashlar can top up; then retry from Delivery logs."
             />
             <Button as-child variant="outline" class="self-start">
               <RouterLink :to="buyCredit">Buy SMS units</RouterLink>

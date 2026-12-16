@@ -55,7 +55,7 @@ export const apiClient = createHttpClient({
 
 apiClient.defaults.withCredentials = true;
 // Sign-in, refresh and sign-out need to know which portal is asking (the session is per portal).
-apiClient.defaults.headers.common['X-EduTrack-Portal'] = 'student';
+apiClient.defaults.headers.common['X-Ashlar-Portal'] = 'student';
 // The API answers `{ success, message, data }`; screens get `data`, toasts read `messageOf()`.
 unwrapEnvelope(apiClient);
 

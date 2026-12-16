@@ -244,7 +244,7 @@ const saving = computed(() => create.isPending.value || update.isPending.value);
       v-if="readOnly"
       tone="info"
       title="Predefined roles can’t be edited"
-      description="They’re maintained by Edutrack so they stay consistent across schools. Duplicate it to make a custom version."
+      description="They’re maintained by Ashlar so they stay consistent across schools. Duplicate it to make a custom version."
     />
     <InlineNotice
       v-if="serverError"

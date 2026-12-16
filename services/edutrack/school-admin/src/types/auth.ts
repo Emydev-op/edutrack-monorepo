@@ -16,7 +16,7 @@ export interface SchoolSummary {
   /** Staff are signed out after this many minutes without using the page (unless remembered). */
   idleTimeoutMinutes?: number;
   id: string;
-  /** `greenfield`, as in greenfield.edutrack.ng. */
+  /** `greenfield`, as in greenfield.ashlar.ng. */
   slug?: string;
   name: string;
   initials: string;

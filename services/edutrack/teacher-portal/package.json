@@ -2,7 +2,7 @@
   "name": "@edutrack/teacher-portal",
   "version": "0.1.0",
   "private": true,
-  "description": "EduTrack Teacher Workspace \u2014 teachers managing classes, scores, registers and reviews",
+  "description": "Ashlar Teacher Workspace \u2014 teachers managing classes, scores, registers and reviews",
   "type": "module",
   "scripts": {
     "dev": "vite",

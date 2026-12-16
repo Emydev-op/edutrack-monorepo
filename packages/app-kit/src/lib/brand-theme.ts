@@ -1,6 +1,6 @@
 import chroma from 'chroma-js';
 
-/** Edutrack's default brand colour (Brick). Schools on it keep the design's hand-tuned tokens. */
+/** Ashlar's default brand colour (Brick). Schools on it keep the design's hand-tuned tokens. */
 export const DEFAULT_BRAND = '#9B403C';
 
 /** The design tokens a school's brand colour drives. Everything else (status colours, neutrals) stays fixed. */
@@ -58,7 +58,7 @@ export function brandPalette(colour: string): Record<BrandToken, string> | null 
 
 /**
  * Re-themes the page in a school's colour by overriding the brand tokens on the root element,
- * the way the Mance web app does. Pass nothing (or the default colour) to go back to Edutrack's
+ * the way the Mance web app does. Pass nothing (or the default colour) to go back to Ashlar's
  * own palette, e.g. after sign-out.
  */
 export function applyBrandTheme(

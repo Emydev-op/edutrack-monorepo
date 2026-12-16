@@ -338,7 +338,7 @@ function validate(data: SchoolData, p: StaffPayload, current?: StaffRow) {
   if (p.kind === 'Teaching' && !(p.maxPeriods >= 1 && p.maxPeriods <= 40))
     fail('Maximum periods per week is between 1 and 40.');
   if (p.access && !data.roles.some((r) => r.name === p.role && r.name !== 'Owner'))
-    fail('Choose what they can do in Edutrack.');
+    fail('Choose what they can do in Ashlar.');
   return { first, last, email, phone: p.phone.trim() };
 }
 

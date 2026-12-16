@@ -24,7 +24,7 @@ import { StudentScopeService } from './student-scope.service.js';
 const assignmentId = new RecordIdPipe('That assignment doesn’t exist.');
 
 /**
- * Student Portal (`<slug>.edutrack.ng/student`) for JSS and SSS pupils with a login. Every route
+ * Student Portal (`<slug>.ashlar.ng/student`) for JSS and SSS pupils with a login. Every route
  * is the signed-in pupil's own: no student ids in the paths. Read-only once they have left.
  * Notifications are in the school inbox; uploads in `POST /v1/uploads`.
  */

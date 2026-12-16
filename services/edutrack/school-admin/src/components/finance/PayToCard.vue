@@ -7,7 +7,7 @@ import { useCan } from '@/composables/useCan';
 import type { PayToDetails } from '@/types';
 
 /**
- * Where a parent pays: EduTrack doesn't collect money, so invoices and reminders carry the
+ * Where a parent pays: Ashlar doesn't collect money, so invoices and reminders carry the
  * school's bank account and the transfer reference. Parents then tap "I've made a payment" in
  * the Parent Portal and the school verifies the transfer against its bank statement.
  */

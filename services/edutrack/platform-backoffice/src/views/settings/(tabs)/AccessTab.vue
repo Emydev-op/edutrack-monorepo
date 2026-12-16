@@ -90,7 +90,7 @@ const actions = (role: Role): RowAction[] => [
       title="Invitations"
       :rows="[
         { label: 'Link valid for', value: '7 days' },
-        { label: 'Allowed email domains', value: 'edutrack.ng' },
+        { label: 'Allowed email domains', value: 'ashlar.ng' },
         { label: 'Who can invite', value: 'Platform Administrator' },
       ]"
     />

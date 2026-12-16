@@ -56,7 +56,7 @@ export function useUserActions(current: () => PlatformUser | undefined) {
       confirm({
         title: `Deactivate ${name()}?`,
         description:
-          "Use this when someone leaves EduTrack. The account can't sign in and can't be reactivated; if they return, invite them again. Their name stays on past actions.",
+          "Use this when someone leaves Ashlar. The account can't sign in and can't be reactivated; if they return, invite them again. Their name stays on past actions.",
         details: [['Reversible', 'No']],
         input: { label: 'Reason', placeholder: 'e.g. Left the company on 30 Nov', required: true },
         acknowledgement: 'I have reassigned their open issues',

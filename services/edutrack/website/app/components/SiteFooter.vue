@@ -27,7 +27,7 @@ const year = new Date().getFullYear();
               Ready when your school is.
             </h2>
             <p style="margin: 20px 0 0; font-size: 19px; line-height: 1.6; max-width: 520px">
-              Book a free 30-minute demo. We'll show you EduTrack set up with your own classes, and
+              Book a free 30-minute demo. We'll show you Ashlar set up with your own classes, and
               how your next term would run.
             </p>
             <div style="display: flex; gap: 14px; flex-wrap: wrap; margin-top: 30px">
@@ -82,7 +82,7 @@ const year = new Date().getFullYear();
                 <path fill="#D2B48F" d="M0 56H48V96H20A20 20 0 0 1 0 76Z" />
                 <path fill="#F3E3CB" d="M56 96V56A40 40 0 0 1 96 96Z" />
               </svg>
-              <span style="font-size: 21px; font-weight: 800">EduTrack</span>
+              <span style="font-size: 21px; font-weight: 800">Ashlar</span>
             </div>
             <p style="margin: 18px 0 0; opacity: 0.75; line-height: 1.6">
               The school management system built for Nigerian schools. Results, fees, attendance,
@@ -101,7 +101,7 @@ const year = new Date().getFullYear();
                 >WhatsApp: 0815 836 4325</a
               >
               <a href="tel:+2348158364325" style="color: #fcf6ec">Call: 0815 836 4325</a>
-              <a href="mailto:support@edutrack.com" style="color: #fcf6ec">support@edutrack.com</a>
+              <a href="mailto:support@ashlar.ng" style="color: #fcf6ec">support@ashlar.ng</a>
             </div>
           </div>
           <div style="display: flex; flex-wrap: wrap; gap: 56px">
@@ -143,7 +143,7 @@ const year = new Date().getFullYear();
               color: #3a3734;
             "
           >
-            edutrack
+            ashlar
           </div>
           <img
             src="/images/art/bus.svg"
@@ -165,7 +165,7 @@ const year = new Date().getFullYear();
             opacity: 0.65;
           "
         >
-          <span>© {{ year }} EduTrack. All rights reserved.</span>
+          <span>© {{ year }} Ashlar. All rights reserved.</span>
           <nav aria-label="Legal" style="display: flex; gap: 18px">
             <a href="/privacy" style="color: inherit">Privacy</a>
             <a href="/terms" style="color: inherit">Terms</a>

@@ -20,7 +20,7 @@ describe('Platform plans (e2e)', () => {
   beforeAll(async () => {
     t = await createTestApp();
     await t.reseed();
-    const { token } = await signIn(t, 'tolu@edutrack.ng', { portal: 'platform' });
+    const { token } = await signIn(t, 'tolu@ashlar.ng', { portal: 'platform' });
     api = authed(t, token);
   });
 
@@ -175,7 +175,7 @@ describe('Platform plans (e2e)', () => {
   });
 
   it('needs Subscriptions.Manage to change plans', async () => {
-    const { token } = await signIn(t, 'ngozi@edutrack.ng', { portal: 'platform' });
+    const { token } = await signIn(t, 'ngozi@ashlar.ng', { portal: 'platform' });
     const support = authed(t, token);
     expect((await support.get('/api/v1/platform/plans')).status).toBe(200);
     const res = await support

@@ -66,7 +66,7 @@ export const staffFormSchema = toTypedSchema(
       .string()
       .default('')
       .when('access', ([access], s) =>
-        access ? s.required('Choose what they can do in Edutrack.') : s,
+        access ? s.required('Choose what they can do in Ashlar.') : s,
       ),
   }),
 );

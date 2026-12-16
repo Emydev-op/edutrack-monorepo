@@ -51,20 +51,20 @@ describe('Platform users and roles (e2e)', () => {
     t = await createTestApp();
     await t.reseed();
     // Earlier runs against the same test database leave their invited staff behind
-    // (`<name>.<run>@edutrack.ng`; seeded staff have no dot), which pushes the seeded ones off the
+    // (`<name>.<run>@ashlar.ng`; seeded staff have no dot), which pushes the seeded ones off the
     // first page. Remove them before listing.
     const leftovers = (
       await t.prisma.platformStaff.findMany({
         select: { id: true, user: { select: { email: true } } },
       })
-    ).filter((s) => /^[a-z]+\.[a-z0-9]+@edutrack\.ng$/.test(s.user.email ?? ''));
+    ).filter((s) => /^[a-z]+\.[a-z0-9]+@ashlar\.ng$/.test(s.user.email ?? ''));
     const leftoverIds = leftovers.map((s) => s.id);
     await t.prisma.invitation.deleteMany({ where: { platformStaffId: { in: leftoverIds } } });
     await t.prisma.platformStaff.deleteMany({ where: { id: { in: leftoverIds } } });
-    const { token } = await signIn(t, 'tolu@edutrack.ng', { portal: 'platform' });
+    const { token } = await signIn(t, 'tolu@ashlar.ng', { portal: 'platform' });
     api = authed(t, token);
     for (const name of ['tolu', 'ngozi', 'kemi', 'bayo', 'dayo', 'chika'])
-      ids[name] = await userByEmail(`${name}@edutrack.ng`);
+      ids[name] = await userByEmail(`${name}@ashlar.ng`);
   });
 
   afterAll(async () => {
@@ -77,16 +77,16 @@ describe('Platform users and roles (e2e)', () => {
       expect(res.status).toBe(200);
       const rows = res.body.data as UserRow[];
       const by = (email: string) => rows.find((u) => u.email === email)!;
-      expect(by('tolu@edutrack.ng')).toMatchObject({
+      expect(by('tolu@ashlar.ng')).toMatchObject({
         id: ids.tolu,
         roleId: 'admin',
         roleName: 'Platform Administrator',
         status: 'Active',
         phone: '0803 412 7781',
       });
-      expect(by('kemi@edutrack.ng').status).toBe('Suspended');
-      expect(by('dayo@edutrack.ng')).toMatchObject({ status: 'Invited', invitation: 'Pending' });
-      expect(by('chika@edutrack.ng').invitation).toBe('Expired');
+      expect(by('kemi@ashlar.ng').status).toBe('Suspended');
+      expect(by('dayo@ashlar.ng')).toMatchObject({ status: 'Invited', invitation: 'Pending' });
+      expect(by('chika@ashlar.ng').invitation).toBe('Expired');
     });
 
     it('filters by view, status, role and search', async () => {
@@ -95,12 +95,12 @@ describe('Platform users and roles (e2e)', () => {
         ((await api.get(`/api/v1/platform/users?pageSize=50&${query}`)).body.data as UserRow[]).map(
           (u) => u.email,
         );
-      expect(await emails('status=Suspended')).toEqual(['kemi@edutrack.ng']);
+      expect(await emails('status=Suspended')).toEqual(['kemi@ashlar.ng']);
       expect(await emails('view=invitations')).toEqual(
-        expect.arrayContaining(['dayo@edutrack.ng', 'chika@edutrack.ng']),
+        expect.arrayContaining(['dayo@ashlar.ng', 'chika@ashlar.ng']),
       );
-      expect(await emails('role=Platform%20Support')).toEqual(['ngozi@edutrack.ng']);
-      expect(await emails('search=okafor')).toEqual(['ngozi@edutrack.ng']);
+      expect(await emails('role=Platform%20Support')).toEqual(['ngozi@ashlar.ng']);
+      expect(await emails('search=okafor')).toEqual(['ngozi@ashlar.ng']);
       expect((await api.get('/api/v1/platform/users?status=Gone')).status).toBe(422);
     });
 
@@ -113,7 +113,7 @@ describe('Platform users and roles (e2e)', () => {
 
   describe('inviting', () => {
     it('invites, emails the link, and alerts user managers when it is accepted', async () => {
-      const email = `amaka.${suffix}@edutrack.ng`;
+      const email = `amaka.${suffix}@ashlar.ng`;
       const res = await invite(api, email, 'agent', { firstName: 'Amaka', phone });
       expect(res.status).toBe(201);
       expect(res.body.data).toMatchObject({
@@ -125,13 +125,13 @@ describe('Platform users and roles (e2e)', () => {
         phone,
       });
       const sent = t.notifications.find(email, 'invitation')!;
-      expect(sent.data).toMatchObject({ position: 'Support Agent', organisation: 'EduTrack' });
+      expect(sent.data).toMatchObject({ position: 'Support Agent', organisation: 'Ashlar' });
 
       expect((await invite(api, email, 'agent')).body.error.code).toBe('USER_EXISTS');
-      expect((await invite(api, `x.${suffix}@edutrack.ng`, 'agent', { phone: '12' })).status).toBe(
+      expect((await invite(api, `x.${suffix}@ashlar.ng`, 'agent', { phone: '12' })).status).toBe(
         422,
       );
-      expect((await invite(api, `y.${suffix}@edutrack.ng`, 'nobody')).body.error.fields).toEqual({
+      expect((await invite(api, `y.${suffix}@ashlar.ng`, 'nobody')).body.error.fields).toEqual({
         roleId: 'Choose a role.',
       });
 
@@ -150,31 +150,29 @@ describe('Platform users and roles (e2e)', () => {
         permissions: { Users: ['View', 'Create', 'Edit'], Schools: ['View'] },
       });
       expect(role.status).toBe(201);
-      const email = `people.${suffix}@edutrack.ng`;
+      const email = `people.${suffix}@ashlar.ng`;
       await invite(api, email, role.body.data.id);
       await accept(tokenFrom(email), 'People');
       const { token } = await signIn(t, email, { portal: 'platform' });
       const people = authed(t, token);
 
-      const above = await invite(people, `above.${suffix}@edutrack.ng`, 'admin');
+      const above = await invite(people, `above.${suffix}@ashlar.ng`, 'admin');
       expect(above.status).toBe(403);
       expect(above.body.error.code).toBe('ROLE_ABOVE_YOURS');
-      expect((await invite(people, `ok.${suffix}@edutrack.ng`, role.body.data.id)).status).toBe(
-        201,
-      );
+      expect((await invite(people, `ok.${suffix}@ashlar.ng`, role.body.data.id)).status).toBe(201);
       // Nor promote anyone above themselves.
       const promote = await people.patch(`/api/v1/platform/users/${ids.dayo}`).send({
         firstName: 'Dayo',
         lastName: 'Ola',
-        email: 'dayo@edutrack.ng',
+        email: 'dayo@ashlar.ng',
         roleId: 'admin',
       });
       expect(promote.body.error.code).toBe('ROLE_ABOVE_YOURS');
     });
 
     it('needs Users.Create', async () => {
-      const { token } = await signIn(t, 'ngozi@edutrack.ng', { portal: 'platform' });
-      expect((await invite(authed(t, token), `z.${suffix}@edutrack.ng`, 'agent')).status).toBe(403);
+      const { token } = await signIn(t, 'ngozi@ashlar.ng', { portal: 'platform' });
+      expect((await invite(authed(t, token), `z.${suffix}@ashlar.ng`, 'agent')).status).toBe(403);
     });
   });
 
@@ -183,7 +181,7 @@ describe('Platform users and roles (e2e)', () => {
       const res = await api.patch(`/api/v1/platform/users/${ids.ngozi}`).send({
         firstName: 'Ngozi',
         lastName: 'Okafor-Eze',
-        email: 'ngozi@edutrack.ng',
+        email: 'ngozi@ashlar.ng',
         phone: '0805 555 0122',
         roleId: 'ops',
       });
@@ -203,7 +201,7 @@ describe('Platform users and roles (e2e)', () => {
       });
       expect(alert?.title).toBe('Your back-office role is now Platform Operations');
       // Security alerts are always emailed.
-      expect(t.notifications.find('ngozi@edutrack.ng', 'platform-alert')).toBeDefined();
+      expect(t.notifications.find('ngozi@ashlar.ng', 'platform-alert')).toBeDefined();
     });
 
     it('moves sign-in to a new email and tells both addresses', async () => {
@@ -211,22 +209,22 @@ describe('Platform users and roles (e2e)', () => {
       const details = { firstName: 'Ngozi', lastName: 'Okafor-Eze', phone: '0805 555 0122' };
       const res = await api
         .patch(`/api/v1/platform/users/${ids.ngozi}`)
-        .send({ ...details, email: 'Ngozi.Eze@edutrack.ng', roleId: 'ops' });
+        .send({ ...details, email: 'Ngozi.Eze@ashlar.ng', roleId: 'ops' });
       expect(res.status).toBe(200);
-      expect(res.body.data.email).toBe('ngozi.eze@edutrack.ng');
-      const toNew = t.notifications.find('ngozi.eze@edutrack.ng', 'email-changed');
-      const toOld = t.notifications.find('ngozi@edutrack.ng', 'email-changed');
+      expect(res.body.data.email).toBe('ngozi.eze@ashlar.ng');
+      const toNew = t.notifications.find('ngozi.eze@ashlar.ng', 'email-changed');
+      const toOld = t.notifications.find('ngozi@ashlar.ng', 'email-changed');
       expect(toNew?.data).toMatchObject({
         recipient: 'new',
-        oldEmail: 'ngozi@edutrack.ng',
+        oldEmail: 'ngozi@ashlar.ng',
         changedBy: 'Tolu Bamidele',
         link: 'http://console.localhost/login',
       });
-      expect(toOld?.data).toMatchObject({ recipient: 'old', newEmail: 'ngozi.eze@edutrack.ng' });
+      expect(toOld?.data).toMatchObject({ recipient: 'old', newEmail: 'ngozi.eze@ashlar.ng' });
 
       await api
         .patch(`/api/v1/platform/users/${ids.ngozi}`)
-        .send({ ...details, email: 'ngozi@edutrack.ng', roleId: 'ops' })
+        .send({ ...details, email: 'ngozi@ashlar.ng', roleId: 'ops' })
         .expect(200);
     });
 
@@ -234,18 +232,18 @@ describe('Platform users and roles (e2e)', () => {
       const own = await api.patch(`/api/v1/platform/users/${ids.tolu}`).send({
         firstName: 'Tolu',
         lastName: 'Bamidele',
-        email: 'tolu@edutrack.ng',
+        email: 'tolu@ashlar.ng',
         roleId: 'ops',
       });
       expect(own.body.error.code).toBe('OWN_ACCOUNT');
       const taken = await api.patch(`/api/v1/platform/users/${ids.dayo}`).send({
         firstName: 'Dayo',
         lastName: 'Ola',
-        email: 'tolu@edutrack.ng',
+        email: 'tolu@ashlar.ng',
         roleId: 'agent',
       });
       expect(taken.body.error.fields).toEqual({
-        email: 'Another EduTrack account uses this email.',
+        email: 'Another Ashlar account uses this email.',
       });
       expect(
         (await api.post(`/api/v1/platform/users/${ids.tolu}/suspend`).send({ reason: 'x' })).body
@@ -256,7 +254,7 @@ describe('Platform users and roles (e2e)', () => {
 
   describe('lifecycle', () => {
     it('suspends (ending their sessions) and reactivates', async () => {
-      const { token } = await signIn(t, 'ngozi@edutrack.ng', { portal: 'platform' });
+      const { token } = await signIn(t, 'ngozi@ashlar.ng', { portal: 'platform' });
       const ngozi = authed(t, token);
       expect((await ngozi.get('/api/v1/platform/schools')).status).toBe(200);
 
@@ -285,7 +283,7 @@ describe('Platform users and roles (e2e)', () => {
     it('deactivates for good', async () => {
       const res = await api
         .post(`/api/v1/platform/users/${ids.kemi}/deactivate`)
-        .send({ reason: 'Left EduTrack' });
+        .send({ reason: 'Left Ashlar' });
       expect(res.body.data.status).toBe('Deactivated');
       const again = await api.post(`/api/v1/platform/users/${ids.kemi}/reactivate`).send({});
       expect(again.status).toBe(409);
@@ -297,13 +295,13 @@ describe('Platform users and roles (e2e)', () => {
     it('sends a password reset and signs someone out everywhere', async () => {
       const reset = await api.post(`/api/v1/platform/users/${ids.ngozi}/password-reset`).send({});
       expect(reset.status).toBe(200);
-      expect(t.notifications.find('ngozi@edutrack.ng', 'password-reset')).toBeDefined();
+      expect(t.notifications.find('ngozi@ashlar.ng', 'password-reset')).toBeDefined();
       expect(
         (await api.post(`/api/v1/platform/users/${ids.dayo}/password-reset`).send({})).body.error
           .code,
       ).toBe('NOT_ACTIVE');
 
-      await signIn(t, 'ngozi@edutrack.ng', { portal: 'platform' });
+      await signIn(t, 'ngozi@ashlar.ng', { portal: 'platform' });
       const out = await api.post(`/api/v1/platform/users/${ids.ngozi}/sign-out`).send({});
       expect(out.status).toBe(200);
       const security = await api.get(`/api/v1/platform/users/${ids.ngozi}/security`);
@@ -315,7 +313,7 @@ describe('Platform users and roles (e2e)', () => {
         .post(`/api/v1/platform/users/${ids.chika}/resend-invitation`)
         .send({});
       expect(resent.body.data).toMatchObject({ status: 'Invited', invitation: 'Resent' });
-      expect(t.notifications.find('chika@edutrack.ng', 'invitation')).toBeDefined();
+      expect(t.notifications.find('chika@ashlar.ng', 'invitation')).toBeDefined();
       expect(
         (await api.post(`/api/v1/platform/users/${ids.ngozi}/resend-invitation`).send({})).body
           .error.code,
@@ -326,14 +324,14 @@ describe('Platform users and roles (e2e)', () => {
         .send({});
       expect(revoked.body.data).toMatchObject({ status: 'Deactivated', invitation: 'Revoked' });
       t.notifications.clear();
-      const again = await invite(api, 'dayo@edutrack.ng', 'agent');
+      const again = await invite(api, 'dayo@ashlar.ng', 'agent');
       expect(again.status).toBe(201);
       expect(again.body.data).toMatchObject({
         id: ids.dayo,
         status: 'Invited',
         invitation: 'Pending',
       });
-      expect(t.notifications.find('dayo@edutrack.ng', 'invitation')).toBeDefined();
+      expect(t.notifications.find('dayo@ashlar.ng', 'invitation')).toBeDefined();
     });
   });
 
@@ -417,7 +415,7 @@ describe('Platform users and roles (e2e)', () => {
     });
 
     it('needs Users.Manage to change roles', async () => {
-      const { token } = await signIn(t, 'ngozi@edutrack.ng', { portal: 'platform' });
+      const { token } = await signIn(t, 'ngozi@ashlar.ng', { portal: 'platform' });
       const ngozi = authed(t, token);
       expect((await ngozi.get('/api/v1/platform/roles')).status).toBe(200);
       expect(

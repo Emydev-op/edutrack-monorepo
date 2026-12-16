@@ -16,8 +16,8 @@ export const isSubscriptionLocked = (status: SubscriptionStatus | null | undefin
 
 /** What a teacher, parent or pupil is told when their school's subscription has lapsed. */
 export const lapsedMessage = (schoolName: string) =>
-  `${schoolName}’s EduTrack subscription has lapsed, so this portal is closed for now. Contact the school.`;
+  `${schoolName}’s Ashlar subscription has lapsed, so this portal is closed for now. Contact the school.`;
 
 /** What a School Admin is told when they try to change something while it's locked. */
 export const readOnlyMessage = (schoolName: string) =>
-  `${schoolName}’s EduTrack subscription has lapsed, so School Admin is view-only until it’s renewed. You can still raise a support ticket.`;
+  `${schoolName}’s Ashlar subscription has lapsed, so School Admin is view-only until it’s renewed. You can still raise a support ticket.`;

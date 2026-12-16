@@ -540,7 +540,7 @@ export const notifications: Record<string, NotificationItem[]> = {
   crestview: [
     {
       id: 'n1',
-      title: 'Welcome to Edutrack',
+      title: 'Welcome to Ashlar',
       detail: 'Start with the Setup Center',
       when: 'Today',
       unread: true,

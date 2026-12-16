@@ -99,7 +99,7 @@ describe('Invitations (e2e)', () => {
   it('activates platform staff from a back-office invitation', async () => {
     const info = await lookup('PLT-INV-DAYO');
     expect(info.body.data).toMatchObject({
-      schoolName: 'EduTrack',
+      schoolName: 'Ashlar',
       roleName: 'Support Agent',
       invitedBy: 'Tolu Bamidele · Platform Administrator',
     });
@@ -112,7 +112,7 @@ describe('Invitations (e2e)', () => {
         })
       ).status,
     ).toBe(200);
-    const res = await login(t, 'dayo@edutrack.ng', 'Agent-Password-1', { portal: 'platform' });
+    const res = await login(t, 'dayo@ashlar.ng', 'Agent-Password-1', { portal: 'platform' });
     expect(res.status).toBe(200);
     expect(res.body.data.user.roleId).toBe('agent');
     expect((await lookup('PLT-INV-CHIKA')).status).toBe(410);
@@ -126,7 +126,7 @@ describe('Invitations (e2e)', () => {
       password: 'Some-New-Pass-1',
     });
     expect(wrong.status).toBe(422);
-    expect(wrong.body.error.fields.password).toContain('already have an EduTrack account');
+    expect(wrong.body.error.fields.password).toContain('already have an Ashlar account');
     const ok = await accept('GFA-INV-LAWAL', {
       firstName: 'Kemi',
       lastName: 'Lawal',
@@ -144,7 +144,7 @@ describe('Invitations (e2e)', () => {
       .get(InvitationService)
       .send(invitation.id, { resend: true });
     expect(link).toBe(`http://console.localhost/accept-invitation/${token}`);
-    const sent = t.notifications.find('chika@edutrack.ng', 'invitation');
+    const sent = t.notifications.find('chika@ashlar.ng', 'invitation');
     expect(sent).toBeDefined();
     expect((sent!.data as InvitationData).link).toBe(link);
     expect((await lookup('PLT-INV-CHIKA')).status).toBe(404); // the old token was replaced

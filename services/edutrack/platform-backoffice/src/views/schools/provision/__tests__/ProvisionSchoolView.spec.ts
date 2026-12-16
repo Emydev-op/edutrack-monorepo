@@ -52,7 +52,7 @@ describe('Provision school wizard', () => {
           id: 'u1',
           firstName: 'Tolu',
           lastName: 'Bamidele',
-          email: 'tolu@edutrack.ng',
+          email: 'tolu@ashlar.ng',
           roleId: 'admin',
           roleName: 'Platform Administrator',
           avatarUrl: null,

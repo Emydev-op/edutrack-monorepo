@@ -1,5 +1,5 @@
 # Serves one Vue portal built for a path (Vite `base: '/teacher/'`) on its own, e.g. behind a
-# router that sends <school>.edutrack.ng/teacher/ to this container with the path kept.
+# router that sends <school>.ashlar.ng/teacher/ to this container with the path kept.
 # ${PORTAL_PATH} (teacher, parent or student) is filled in when the container starts; the files
 # live in /usr/share/nginx/html/${PORTAL_PATH}. History-mode routes fall back to its index.html.
 server {

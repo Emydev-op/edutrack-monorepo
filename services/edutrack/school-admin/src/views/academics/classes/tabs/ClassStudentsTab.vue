@@ -37,7 +37,7 @@ const columns: Column[] = [
     :title="`No students in ${detail.arm.name} yet`"
     :description="
       others > 0
-        ? `${others} students are counted in this arm but have no record on Edutrack yet.`
+        ? `${others} students are counted in this arm but have no record on Ashlar yet.`
         : 'Place admitted students in this arm from Enrollment.'
     "
   >
@@ -50,7 +50,7 @@ const columns: Column[] = [
   <DataTable
     v-else
     :title="`${detail.students.length} students`"
-    :description="others > 0 ? `${others} more counted without a record on Edutrack` : undefined"
+    :description="others > 0 ? `${others} more counted without a record on Ashlar` : undefined"
     :columns="columns"
     :rows="rows"
     :row-key="(s) => s.id"

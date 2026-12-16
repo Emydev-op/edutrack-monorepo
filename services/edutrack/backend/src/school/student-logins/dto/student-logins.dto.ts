@@ -82,7 +82,7 @@ export class LoginSlipDto {
   @ApiProperty({ example: 'JSS 2B' }) className!: string;
   @ApiProperty({ example: 'GFA/2024/0142' }) admissionNo!: string;
   @ApiProperty({ example: 'Greenfield Academy' }) schoolName!: string;
-  @ApiProperty({ example: 'https://greenfield.edutrack.ng/student' }) signInAddress!: string;
+  @ApiProperty({ example: 'https://greenfield.ashlar.ng/student' }) signInAddress!: string;
   @ApiProperty({
     example: 'KTMB-4827',
     description: 'Shown once. It must be changed at the first sign-in.',

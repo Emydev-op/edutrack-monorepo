@@ -9,7 +9,7 @@ import { useAuthStore } from '@/stores/auth';
 import type { LoginResponse } from '@/types';
 
 /** Tells the API which portal is calling (sign-in, refresh cookie name, permissions). */
-export const PORTAL_HEADER = { 'X-EduTrack-Portal': 'platform' } as const;
+export const PORTAL_HEADER = { 'X-Ashlar-Portal': 'platform' } as const;
 
 /** The one Axios instance the back office uses. Services never call axios directly. */
 export const apiClient = createHttpClient({

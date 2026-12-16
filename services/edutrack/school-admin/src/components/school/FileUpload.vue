@@ -17,7 +17,7 @@ const props = defineProps<{
   preview?: boolean;
   /** Read the file as a data URL so it can be sent to the API (without a preview). */
   read?: boolean;
-  /** Shown beside an uploaded file, e.g. "Awaiting verification by Edutrack". */
+  /** Shown beside an uploaded file, e.g. "Awaiting verification by Ashlar". */
   status?: string;
 }>();
 const model = defineModel<FileRef | null>({ required: true });

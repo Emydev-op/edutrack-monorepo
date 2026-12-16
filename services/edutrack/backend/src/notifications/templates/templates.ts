@@ -6,7 +6,7 @@
 export interface InvitationData {
   firstName: string;
   invitedBy: string;
-  /** "Greenfield Academy" or "EduTrack" for platform staff. */
+  /** "Greenfield Academy" or "Ashlar" for platform staff. */
   organisation: string;
   position?: string | null;
   link: string;
@@ -73,7 +73,7 @@ export interface SupportUpdateData {
   /** "SUP-1042". */
   number: string;
   subject: string;
-  /** "EduTrack support replied", "Support marked it resolved". */
+  /** "Ashlar support replied", "Support marked it resolved". */
   title: string;
   /** The reply or what to do next. */
   detail: string;
@@ -106,7 +106,7 @@ export interface ChatMessageData {
   schoolName: string;
 }
 
-/** A "Book a demo" request from the marketing website, for EduTrack's support inbox. */
+/** A "Book a demo" request from the marketing website, for Ashlar's support inbox. */
 export interface DemoRequestData {
   name: string;
   role: string;
@@ -198,7 +198,7 @@ function demoRequestFields(d: DemoRequestData): [string, string][] {
 }
 
 const SECURITY_FOOTER =
-  'EduTrack will never ask for your password by email, phone or SMS. If you didn’t expect this message, you can ignore it.';
+  'Ashlar will never ask for your password by email, phone or SMS. If you didn’t expect this message, you can ignore it.';
 
 export function renderEmail<T extends TemplateName>(
   template: T,
@@ -210,11 +210,11 @@ export function renderEmail<T extends TemplateName>(
       const role = d.position ? ` as ${d.position}` : '';
       const lines = [
         `Hello ${d.firstName},`,
-        `${d.invitedBy} has invited you to join ${d.organisation} on EduTrack${role}.`,
+        `${d.invitedBy} has invited you to join ${d.organisation} on Ashlar${role}.`,
         `Accept the invitation to set your password and sign in. The link expires on ${d.expiresOn}.`,
       ];
       return {
-        subject: `You’re invited to ${d.organisation} on EduTrack`,
+        subject: `You’re invited to ${d.organisation} on Ashlar`,
         text: `${lines.join('\n\n')}\n\nAccept the invitation: ${d.link}\n\n${SECURITY_FOOTER}`,
         html: layout(lines, { label: 'Accept invitation', href: d.link }, SECURITY_FOOTER),
       };
@@ -223,11 +223,11 @@ export function renderEmail<T extends TemplateName>(
       const d = data as PasswordResetData;
       const lines = [
         `Hello ${d.firstName},`,
-        'We received a request to reset your EduTrack password.',
+        'We received a request to reset your Ashlar password.',
         `The link below works once and expires in ${d.expiresInMinutes} minutes. If you didn’t ask for this, ignore this email: your password stays the same.`,
       ];
       return {
-        subject: 'Reset your EduTrack password',
+        subject: 'Reset your Ashlar password',
         text: `${lines.join('\n\n')}\n\nReset your password: ${d.link}\n\n${SECURITY_FOOTER}`,
         html: layout(lines, { label: 'Reset password', href: d.link }, SECURITY_FOOTER),
       };
@@ -236,11 +236,11 @@ export function renderEmail<T extends TemplateName>(
       const d = data as PasswordChangedData;
       const lines = [
         `Hello ${d.firstName},`,
-        `Your EduTrack password was ${d.how} on ${d.when}. Other devices were signed out.`,
+        `Your Ashlar password was ${d.how} on ${d.when}. Other devices were signed out.`,
         'If this wasn’t you, reset your password straight away and tell your school administrator.',
       ];
       return {
-        subject: 'Your EduTrack password was changed',
+        subject: 'Your Ashlar password was changed',
         text: `${lines.join('\n\n')}\n\n${SECURITY_FOOTER}`,
         html: layout(lines, undefined, SECURITY_FOOTER),
       };
@@ -254,7 +254,7 @@ export function renderEmail<T extends TemplateName>(
         'If this was you, there’s nothing to do. If not, change your password and sign out other devices from your profile.',
       ];
       return {
-        subject: 'New sign-in to your EduTrack account',
+        subject: 'New sign-in to your Ashlar account',
         text: `${lines.join('\n\n')}\n\n${SECURITY_FOOTER}`,
         html: layout(lines, undefined, SECURITY_FOOTER),
       };
@@ -263,11 +263,11 @@ export function renderEmail<T extends TemplateName>(
       const d = data as RenewalReminderData;
       const lines = [
         `Hello ${d.name},`,
-        `${d.schoolName}’s EduTrack ${d.plan} subscription renews on ${d.renewsOn}. The renewal is ${d.amount}.`,
+        `${d.schoolName}’s Ashlar ${d.plan} subscription renews on ${d.renewsOn}. The renewal is ${d.amount}.`,
         'Renew before that date to keep every feature running for your staff, parents and students. If you have already paid, thank you: you can ignore this reminder.',
       ];
       return {
-        subject: `${d.schoolName}: your EduTrack subscription renews on ${d.renewsOn}`,
+        subject: `${d.schoolName}: your Ashlar subscription renews on ${d.renewsOn}`,
         text: lines.join('\n\n'),
         html: layout(lines),
       };
@@ -287,16 +287,16 @@ export function renderEmail<T extends TemplateName>(
         d.recipient === 'new'
           ? [
               `Hello ${d.firstName},`,
-              `${d.changedBy} changed the email on your EduTrack account to ${d.newEmail} on ${d.when}.`,
+              `${d.changedBy} changed the email on your Ashlar account to ${d.newEmail} on ${d.when}.`,
               `From now on, sign in with this address. Your password stays the same, and ${d.oldEmail} no longer works for signing in.`,
             ]
           : [
               `Hello ${d.firstName},`,
-              `${d.changedBy} changed the email on your EduTrack account from ${d.oldEmail} to ${d.newEmail} on ${d.when}. This address no longer works for signing in.`,
-              'If you didn’t expect this, contact your EduTrack administrator straight away.',
+              `${d.changedBy} changed the email on your Ashlar account from ${d.oldEmail} to ${d.newEmail} on ${d.when}. This address no longer works for signing in.`,
+              'If you didn’t expect this, contact your Ashlar administrator straight away.',
             ];
       return {
-        subject: 'The email on your EduTrack account was changed',
+        subject: 'The email on your Ashlar account was changed',
         text:
           d.recipient === 'new'
             ? `${lines.join('\n\n')}\n\nSign in: ${d.link}\n\n${SECURITY_FOOTER}`
@@ -323,7 +323,7 @@ export function renderEmail<T extends TemplateName>(
         .split(/\n{2,}/)
         .map((p) => p.trim())
         .filter(Boolean);
-      const footer = `Sent by ${d.schoolName} through EduTrack.`;
+      const footer = `Sent by ${d.schoolName} through Ashlar.`;
       return {
         subject: d.subject,
         text: `${lines.join('\n\n')}\n\n${footer}`,
@@ -338,7 +338,7 @@ export function renderEmail<T extends TemplateName>(
         d.preview,
         'Open the conversation to read it all and reply.',
       ];
-      const footer = `Sent by ${d.schoolName} through EduTrack. Reply in the portal, not to this email.`;
+      const footer = `Sent by ${d.schoolName} through Ashlar. Reply in the portal, not to this email.`;
       return {
         subject: `New message from ${d.from}: ${d.subject}`,
         text: `${lines.join('\n\n')}\n\n${d.link}\n\n${footer}`,
@@ -376,33 +376,33 @@ export function renderSms<T extends TemplateName>(template: T, data: TemplateDat
   switch (template) {
     case 'invitation': {
       const d = data as InvitationData;
-      return `${d.organisation} invited you to EduTrack. Accept by ${d.expiresOn}: ${d.link}`;
+      return `${d.organisation} invited you to Ashlar. Accept by ${d.expiresOn}: ${d.link}`;
     }
     case 'password-reset': {
       const d = data as PasswordResetData;
-      return `Reset your EduTrack password (expires in ${d.expiresInMinutes} min): ${d.link}`;
+      return `Reset your Ashlar password (expires in ${d.expiresInMinutes} min): ${d.link}`;
     }
     case 'password-changed':
-      return 'Your EduTrack password was changed. If this wasn’t you, reset it now.';
+      return 'Your Ashlar password was changed. If this wasn’t you, reset it now.';
     case 'new-sign-in': {
       const d = data as NewSignInData;
-      return `New EduTrack sign-in on ${d.device}. Not you? Change your password.`;
+      return `New Ashlar sign-in on ${d.device}. Not you? Change your password.`;
     }
     case 'renewal-reminder': {
       const d = data as RenewalReminderData;
-      return `${d.schoolName}: your EduTrack subscription renews on ${d.renewsOn} (${d.amount}).`;
+      return `${d.schoolName}: your Ashlar subscription renews on ${d.renewsOn} (${d.amount}).`;
     }
     case 'platform-alert': {
       const d = data as PlatformAlertData;
-      return `EduTrack: ${d.title} ${d.link}`;
+      return `Ashlar: ${d.title} ${d.link}`;
     }
     case 'email-changed': {
       const d = data as EmailChangedData;
-      return `Your EduTrack sign-in email is now ${d.newEmail}. Not expected? Contact your administrator.`;
+      return `Your Ashlar sign-in email is now ${d.newEmail}. Not expected? Contact your administrator.`;
     }
     case 'support-update': {
       const d = data as SupportUpdateData;
-      return `EduTrack support · ${d.number}: ${d.title}. ${d.link}`;
+      return `Ashlar support · ${d.number}: ${d.title}. ${d.link}`;
     }
     case 'announcement':
       return (data as AnnouncementData).body;
@@ -412,7 +412,7 @@ export function renderSms<T extends TemplateName>(template: T, data: TemplateDat
     }
     case 'demo-request': {
       const d = data as DemoRequestData;
-      return `EduTrack demo request: ${d.name}, ${d.schoolName}, ${d.phone}.`;
+      return `Ashlar demo request: ${d.name}, ${d.schoolName}, ${d.phone}.`;
     }
     default:
       throw new Error(`Unknown SMS template: ${String(template)}`);

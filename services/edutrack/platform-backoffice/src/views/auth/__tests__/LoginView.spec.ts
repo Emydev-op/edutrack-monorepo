@@ -47,7 +47,7 @@ describe('LoginView', () => {
 
   it('explains why a suspended account cannot sign in', async () => {
     const wrapper = await mountLogin();
-    await wrapper.find('input[type="email"]').setValue('kemi@edutrack.ng');
+    await wrapper.find('input[type="email"]').setValue('kemi@ashlar.ng');
     await wrapper.find('form').trigger('submit');
     await vi.waitFor(() => expect(wrapper.text()).toContain('This account is suspended'), {
       timeout: 3000,

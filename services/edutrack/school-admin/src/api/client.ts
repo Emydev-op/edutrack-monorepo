@@ -57,7 +57,7 @@ export const apiClient = createHttpClient({
 
 apiClient.defaults.withCredentials = true;
 // Sign-in, refresh and sign-out need to know which portal is asking (the session is per portal).
-apiClient.defaults.headers.common['X-EduTrack-Portal'] = 'school_admin';
+apiClient.defaults.headers.common['X-Ashlar-Portal'] = 'school_admin';
 // Every answer is `{ success, message, data }`; screens get `data`, toasts read `messageOf()`.
 unwrapEnvelope(apiClient);
 
@@ -67,9 +67,9 @@ apiClient.interceptors.request.use((config) => {
   if ((config.method ?? 'get').toLowerCase() !== 'get' || !useAuthStore().isAuthenticated)
     return config;
   const { session, term, branch } = useContextStore().current;
-  if (session) config.headers.set('X-EduTrack-Session', encodeURIComponent(session));
-  if (term) config.headers.set('X-EduTrack-Term', encodeURIComponent(term));
-  if (branch) config.headers.set('X-EduTrack-Branch', encodeURIComponent(branch));
+  if (session) config.headers.set('X-Ashlar-Session', encodeURIComponent(session));
+  if (term) config.headers.set('X-Ashlar-Term', encodeURIComponent(term));
+  if (branch) config.headers.set('X-Ashlar-Branch', encodeURIComponent(branch));
   return config;
 });
 

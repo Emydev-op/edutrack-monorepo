@@ -1,4 +1,4 @@
-// Questions and answers shown on the site. Keep every answer true to what EduTrack does today.
+// Questions and answers shown on the site. Keep every answer true to what Ashlar does today.
 
 export interface Faq {
   q: string;
@@ -24,7 +24,7 @@ export const FAQ_CATEGORIES: [string, string][] = [
 export const FAQS: CategorisedFaq[] = [
   {
     cat: 'start',
-    q: 'Can we start EduTrack in the middle of a session?',
+    q: 'Can we start Ashlar in the middle of a session?',
     a: 'Yes, and most schools do. Upload your earlier term results and current fee balances, then carry on with the term you are in. Third-term cumulative averages still add up, because the earlier terms are already in.',
   },
   {
@@ -40,17 +40,17 @@ export const FAQS: CategorisedFaq[] = [
   {
     cat: 'start',
     q: 'Our teachers are not computer people. Will they manage?',
-    a: 'If a teacher can use WhatsApp, they can use EduTrack. Everything works on a phone. We train your staff for free, role by role, and your onboarding person stays with you through your first term.',
+    a: 'If a teacher can use WhatsApp, they can use Ashlar. Everything works on a phone. We train your staff for free, role by role, and your onboarding person stays with you through your first term.',
   },
   {
     cat: 'start',
     q: 'Do we need to buy computers or install anything?',
-    a: 'No. EduTrack runs in the browser of any smartphone, tablet or computer. Nothing to install for staff, parents or students.',
+    a: 'No. Ashlar runs in the browser of any smartphone, tablet or computer. Nothing to install for staff, parents or students.',
   },
   {
     cat: 'start',
-    q: 'Does EduTrack work without internet?',
-    a: 'No. You need an internet connection to use EduTrack, but it is light on data and works on everyday Android phones and mobile data.',
+    q: 'Does Ashlar work without internet?',
+    a: 'No. You need an internet connection to use Ashlar, but it is light on data and works on everyday Android phones and mobile data.',
   },
   {
     cat: 'results',
@@ -75,7 +75,7 @@ export const FAQS: CategorisedFaq[] = [
   {
     cat: 'results',
     q: 'How does third term work?',
-    a: 'Third-term report cards show the cumulative annual average. EduTrack suggests promote or repeat based on your own rule, such as a minimum average plus subjects that must be passed, and you can override any decision with a reason.',
+    a: 'Third-term report cards show the cumulative annual average. Ashlar suggests promote or repeat based on your own rule, such as a minimum average plus subjects that must be passed, and you can override any decision with a reason.',
   },
   {
     cat: 'results',
@@ -110,7 +110,7 @@ export const FAQS: CategorisedFaq[] = [
   {
     cat: 'fees',
     q: 'Can parents pay in installments?',
-    a: "Yes. Split the term's fees into installments with their own due dates. EduTrack reminds parents before each one and tracks the balance.",
+    a: "Yes. Split the term's fees into installments with their own due dates. Ashlar reminds parents before each one and tracks the balance.",
   },
   {
     cat: 'fees',
@@ -140,7 +140,7 @@ export const FAQS: CategorisedFaq[] = [
   {
     cat: 'parents',
     q: 'A parent has children in two different schools. Two logins?',
-    a: 'No. If both schools use EduTrack, the parent uses one login and switches between their children.',
+    a: 'No. If both schools use Ashlar, the parent uses one login and switches between their children.',
   },
   {
     cat: 'parents',
@@ -150,12 +150,12 @@ export const FAQS: CategorisedFaq[] = [
   {
     cat: 'parents',
     q: 'Will teachers have to give parents their personal numbers?',
-    a: "No. Parents chat with their child's own teachers inside EduTrack, or with the school office through a shared inbox. Nobody's personal number is exposed.",
+    a: "No. Parents chat with their child's own teachers inside Ashlar, or with the school office through a shared inbox. Nobody's personal number is exposed.",
   },
   {
     cat: 'parents',
     q: "Can we send bulk SMS in our school's name?",
-    a: 'Yes, on Growth and Enterprise. Your plan includes SMS units each term, and you can top up any time. Messages go out under your own sender ID once it is approved; until then they go out as EDUTRACK.',
+    a: 'Yes, on Growth and Enterprise. Your plan includes SMS units each term, and you can top up any time. Messages go out under your own sender ID once it is approved; until then they go out as ASHLAR.',
   },
   {
     cat: 'parents',
@@ -169,7 +169,7 @@ export const FAQS: CategorisedFaq[] = [
   },
   {
     cat: 'campus',
-    q: 'We have more than one campus. Does EduTrack handle that?',
+    q: 'We have more than one campus. Does Ashlar handle that?',
     a: 'Yes. Each campus has its own sections, calendar and, if you like, its own branding. Campus admins see only their campus; the proprietor sees everything.',
   },
   {
@@ -210,7 +210,7 @@ export const FAQS: CategorisedFaq[] = [
   {
     cat: 'data',
     q: 'Who owns our data?',
-    a: 'Your school does. We never sell your data or use it for anything except running your school on EduTrack.',
+    a: 'Your school does. We never sell your data or use it for anything except running your school on Ashlar.',
   },
   {
     cat: 'data',
@@ -224,7 +224,7 @@ export const FAQS: CategorisedFaq[] = [
   },
   {
     cat: 'plans',
-    q: 'How much does EduTrack cost?',
+    q: 'How much does Ashlar cost?',
     a: "It depends on your number of students and campuses. Tell us about your school and we'll send you a clear written quote. See the Pricing page for what each plan includes.",
   },
   {
@@ -239,13 +239,13 @@ export const FAQS: CategorisedFaq[] = [
   },
   {
     cat: 'plans',
-    q: 'Does EduTrack handle payroll, transport, library or CBT exams?',
-    a: 'Not yet. Today EduTrack covers admissions, academics, results, attendance, fees, communication and boarding. Tell us what you need most; founding schools help decide what we build next.',
+    q: 'Does Ashlar handle payroll, transport, library or CBT exams?',
+    a: 'Not yet. Today Ashlar covers admissions, academics, results, attendance, fees, communication and boarding. Tell us what you need most; founding schools help decide what we build next.',
   },
   {
     cat: 'plans',
     q: 'How do we get help when something goes wrong?',
-    a: 'WhatsApp or call us on 0815 836 4325, email support@edutrack.com, or open a ticket from your dashboard. A real person will answer.',
+    a: 'WhatsApp or call us on 0815 836 4325, email support@ashlar.ng, or open a ticket from your dashboard. A real person will answer.',
   },
   {
     cat: 'plans',
@@ -266,7 +266,7 @@ export const HOME_FAQS: Faq[] = [
   },
   {
     q: 'Our teachers are not good with computers. Will they cope?',
-    a: 'If a teacher can use WhatsApp, they can use EduTrack. Everything works on a phone, and we train your staff for free, role by role.',
+    a: 'If a teacher can use WhatsApp, they can use Ashlar. Everything works on a phone, and we train your staff for free, role by role.',
   },
   {
     q: 'How do we know a parent actually paid?',
@@ -278,7 +278,7 @@ export const HOME_FAQS: Faq[] = [
   },
   {
     q: 'Do parents need to download an app?',
-    a: 'No. Parents open your school’s address in any phone browser and sign in with their phone number. A parent with children in two EduTrack schools uses one login for both.',
+    a: 'No. Parents open your school’s address in any phone browser and sign in with their phone number. A parent with children in two Ashlar schools uses one login for both.',
   },
   {
     q: 'Can we withhold report cards for unpaid fees?',
@@ -297,7 +297,7 @@ export const PRICING_FAQS: Faq[] = [
     a: 'Because a 120-pupil nursery and a 2,000-student college with three campuses shouldn’t pay the same. Tell us your numbers and we’ll send you a written quote.',
   },
   {
-    q: 'Can we try EduTrack before paying?',
+    q: 'Can we try Ashlar before paying?',
     a: 'Yes. Book a demo and we’ll set up a trial with your own classes so your team can try it for real before you commit.',
   },
   {

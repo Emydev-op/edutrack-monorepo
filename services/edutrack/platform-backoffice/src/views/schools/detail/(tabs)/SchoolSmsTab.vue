@@ -33,7 +33,7 @@ function approve(r: SenderIdRequest) {
     description: 'Only once the networks have registered the name for this school.',
     details: [
       ['SMS goes out as', r.name],
-      ['Until now', sms.value?.sender ?? 'EDUTRACK'],
+      ['Until now', sms.value?.sender ?? 'ASHLAR'],
       ['The school', 'Is told in School Admin'],
     ],
     confirmLabel: 'Approve sender ID',
@@ -47,7 +47,7 @@ function approve(r: SenderIdRequest) {
 function reject(r: SenderIdRequest) {
   void confirm({
     title: `Reject “${r.name}”?`,
-    description: `${props.school.name} keeps sending as ${sms.value?.sender ?? 'EDUTRACK'} and can request another name.`,
+    description: `${props.school.name} keeps sending as ${sms.value?.sender ?? 'ASHLAR'} and can request another name.`,
     input: {
       label: 'Why (the school sees this)',
       placeholder: 'The networks need the school’s full name, e.g. GREENFIELDA.',

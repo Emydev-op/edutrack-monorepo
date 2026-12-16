@@ -222,7 +222,7 @@ describe('School Admin profile and branches (e2e)', () => {
       const locked = await put({ legalName: 'Greenfield Holdings Ltd' });
       expect(locked.status).toBe(422);
       expect(locked.body.error.code).toBe('LEGAL_NAME_LOCKED');
-      expect(locked.body.message).toMatch(/Contact EduTrack support/);
+      expect(locked.body.message).toMatch(/Contact Ashlar support/);
       expect((await put({ legalName: 'Greenfield Academy Limited' })).status).toBe(200);
 
       const unknown = await put({ ownership: 'Public' });
