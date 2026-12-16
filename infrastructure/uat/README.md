@@ -1,14 +1,14 @@
 # UAT environment
 
-A full copy of EduTrack for testing and school demos, on one small server, at `uat.edutrack.ng`:
+A full copy of Ashlar for testing and school demos, on one small server, at `uat.ashlar.ng`:
 
-| Address                            | App                                                  |
-| ---------------------------------- | ---------------------------------------------------- |
-| `https://uat.edutrack.ng`          | Marketing website (hidden from search)               |
-| `https://console.uat.edutrack.ng`  | Back office                                          |
-| `https://admin.uat.edutrack.ng`    | School Admin                                         |
-| `https://<school>.uat.edutrack.ng` | School entry page, `/teacher`, `/parent`, `/student` |
-| `https://cdn.uat.edutrack.ng`      | Uploaded files (signed links only)                   |
+| Address                          | App                                                  |
+| -------------------------------- | ---------------------------------------------------- |
+| `https://uat.ashlar.ng`          | Marketing website (hidden from search)               |
+| `https://console.uat.ashlar.ng`  | Back office                                          |
+| `https://admin.uat.ashlar.ng`    | School Admin                                         |
+| `https://<school>.uat.ashlar.ng` | School entry page, `/teacher`, `/parent`, `/student` |
+| `https://cdn.uat.ashlar.ng`      | Uploaded files (signed links only)                   |
 
 Everything runs with Docker Compose on the server ([`compose.yml`](compose.yml)): the API, one web
 image with every app, Postgres, Redis, a file store, and Caddy for HTTPS. It is built from the same
@@ -27,7 +27,7 @@ Differences from production:
 | DNS and certificates | Cloudflare (free) + Let's Encrypt                         | ₦0                          |
 | Email                | Brevo free plan (300 emails a day)                        | ₦0                          |
 | SMS                  | none (logged)                                             | ₦0                          |
-| Domain               | `edutrack.ng`, shared with production                     | about ₦10,000–16,000 a year |
+| Domain               | `ashlar.ng`, shared with production                       | about ₦10,000–16,000 a year |
 
 If Oracle refuses the sign-up or has no free ARM capacity, any Ubuntu server works the same way;
 the cheapest good one is a Hetzner CX23 (2 vCPU, 4 GB, about €5.50 a month). `server-setup.sh`
@@ -40,15 +40,15 @@ rest are commands from your laptop, which Claude can run for you.
 
 ### 1. Accounts and domain (You)
 
-1. **Domain.** Buy `edutrack.ng` from an accredited `.ng` registrar (compare the renewal price, not just the first year).
-2. **Cloudflare.** Create a free account, _Add a site_ → `edutrack.ng`, Free plan, then at the
+1. **Domain.** Buy `ashlar.ng` from an accredited `.ng` registrar (compare the renewal price, not just the first year).
+2. **Cloudflare.** Create a free account, _Add a site_ → `ashlar.ng`, Free plan, then at the
    registrar replace the nameservers with the two Cloudflare gives you. Wait until Cloudflare
    says the site is active (minutes to a day).
 3. **Cloudflare API token** for certificates: _My Profile → API Tokens → Create Token → Edit zone
-   DNS_ template, _Zone Resources: Include → Specific zone → edutrack.ng_. Copy the token somewhere
+   DNS_ template, _Zone Resources: Include → Specific zone → ashlar.ng_. Copy the token somewhere
    safe for step 4; you paste it only into the server's settings file.
 4. **Brevo.** Create a free account. _Senders, Domains & Dedicated IPs → Domains → Add a domain_ →
-   `edutrack.ng`, and add the DNS records it shows in Cloudflare (Brevo can do this
+   `ashlar.ng`, and add the DNS records it shows in Cloudflare (Brevo can do this
    automatically). Then _SMTP & API → SMTP_ shows the SMTP login and lets you generate an SMTP key.
 5. **Oracle Cloud.** Sign up for the Free Tier (choose a home region close to Nigeria with ARM
    capacity, e.g. _UK South (London)_ or _Germany Central (Frankfurt)_; it can't be changed later).
@@ -65,7 +65,7 @@ rest are commands from your laptop, which Claude can run for you.
 2. Open the web ports: _Networking → Virtual cloud networks → (your VCN) → Security → Default
    security list → Add ingress rules_: source `0.0.0.0/0`, TCP, destination ports `80,443`.
 3. Copy the instance's **public IP address**.
-4. In Cloudflare → `edutrack.ng` → _DNS → Records_, add two **A** records pointing at that IP,
+4. In Cloudflare → `ashlar.ng` → _DNS → Records_, add two **A** records pointing at that IP,
    both with the proxy **off (grey cloud, "DNS only")**:
 
    | Name    | Content       |
@@ -73,8 +73,8 @@ rest are commands from your laptop, which Claude can run for you.
    | `uat`   | the server IP |
    | `*.uat` | the server IP |
 
-   The proxy must stay off: Cloudflare's free certificate covers one level (`*.edutrack.ng`), not
-   `*.uat.edutrack.ng`. The server gets its own wildcard certificate instead.
+   The proxy must stay off: Cloudflare's free certificate covers one level (`*.ashlar.ng`), not
+   `*.uat.ashlar.ng`. The server gets its own wildcard certificate instead.
 
 5. Add the server to `~/.ssh/config` on your laptop:
 
@@ -124,12 +124,12 @@ certificates. Deploy a branch or commit instead with `uat.sh deploy origin/<bran
 infrastructure/uat/uat.sh admin you@example.com FirstName LastName
 ```
 
-Emails an invitation to set a password at `https://console.uat.edutrack.ng`.
+Emails an invitation to set a password at `https://console.uat.ashlar.ng`.
 
 A new environment starts empty: **create the subscription plans first** (back office → _Plans_),
 or provisioning a school stops at "Choose a plan". Then create schools as you would in
 production: each school's admin gets an invitation email, and the school is at
-`https://<slug>.uat.edutrack.ng` straight away (no DNS change per school).
+`https://<slug>.uat.ashlar.ng` straight away (no DNS change per school).
 
 ## Everyday commands (laptop)
 

@@ -1,11 +1,11 @@
 # The front door of the UAT server: HTTPS for every UAT address, then on to the web image (which
 # routes to the right app and forwards /api to the API) or, for cdn., to the file store.
 #
-#   uat.edutrack.ng                 marketing website
-#   console.uat.edutrack.ng         back office
-#   admin.uat.edutrack.ng           School Admin
-#   <school>.uat.edutrack.ng        the school's entry page and /teacher, /parent, /student
-#   cdn.uat.edutrack.ng             uploaded files (logos, photos, documents), via signed links
+#   uat.ashlar.ng                 marketing website
+#   console.uat.ashlar.ng         back office
+#   admin.uat.ashlar.ng           School Admin
+#   <school>.uat.ashlar.ng        the school's entry page and /teacher, /parent, /student
+#   cdn.uat.ashlar.ng             uploaded files (logos, photos, documents), via signed links
 #
 # Certificates: CERTIFICATES=cloudflare (the server) gets real Let's Encrypt certificates through
 # the Cloudflare DNS API, including the wildcard; CERTIFICATES=internal (trying the stack on your

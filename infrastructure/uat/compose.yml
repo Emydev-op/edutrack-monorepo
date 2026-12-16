@@ -95,7 +95,7 @@ services:
       SUPPORT_EMAIL: ${SUPPORT_EMAIL:?set SUPPORT_EMAIL in uat.env}
       # No SMS provider in UAT: messages are written to the API log instead of being sent.
       SMS_DRIVER: log
-      SMS_SENDER_ID: EduTrack
+      SMS_SENDER_ID: Ashlar
       # Only for trying the stack on your own machine (CERTIFICATES=internal); never on the server.
       NODE_TLS_REJECT_UNAUTHORIZED: ${NODE_TLS_REJECT_UNAUTHORIZED:-1}
     healthcheck:
