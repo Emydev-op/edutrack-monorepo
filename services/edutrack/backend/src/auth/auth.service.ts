@@ -66,7 +66,7 @@ export class AuthService {
   ) {}
 
   /**
-   * The portal a call is for: explicit (body or X-Ashlar-Portal), else Teacher Workspace on a
+   * The portal a call is for: explicit (body or X-EduTrack-Portal), else Teacher Workspace on a
    * school's subdomain and School Admin elsewhere.
    */
   resolvePortal(name: string | undefined, client: ClientInfo): Portal {
@@ -91,7 +91,7 @@ export class AuthService {
     );
   }
 
-  /** @param portalHeader the X-Ashlar-Portal header, used when the body names no portal. */
+  /** @param portalHeader the X-EduTrack-Portal header, used when the body names no portal. */
   async login(dto: LoginDto, client: ClientInfo, portalHeader?: string): Promise<SignedIn> {
     const portal = this.resolvePortal(dto.portal ?? portalHeader, client);
     const hostSchoolId = this.hostSchoolFor(portal, client);

@@ -12,7 +12,7 @@ describe('School Admin working context (e2e)', () => {
   let t: TestApp;
   let admin: Api;
 
-  const past = { 'X-Ashlar-Session': '2025%2F2026', 'X-Ashlar-Term': 'Third%20Term' };
+  const past = { 'X-EduTrack-Session': '2025%2F2026', 'X-EduTrack-Term': 'Third%20Term' };
   const get = (path: string, headers: Record<string, string> = {}) => admin.get(path).set(headers);
 
   beforeAll(async () => {

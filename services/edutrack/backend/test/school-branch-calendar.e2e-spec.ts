@@ -3,8 +3,8 @@ import { authed, createTestApp, PASSWORD, signIn, type TestApp } from './support
 
 type Api = ReturnType<typeof authed>;
 const A = '/api/v1/academics';
-const LEKKI = { 'X-Ashlar-Branch': 'Lekki%20Campus' };
-const MAIN = { 'X-Ashlar-Branch': 'Main%20Campus' };
+const LEKKI = { 'X-EduTrack-Branch': 'Lekki%20Campus' };
+const MAIN = { 'X-EduTrack-Branch': 'Main%20Campus' };
 const DAY = 86_400_000;
 
 interface Day {

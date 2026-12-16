@@ -368,7 +368,7 @@ describe('Teacher Workspace (e2e)', () => {
         .http()
         .post('/api/v1/auth/login')
         .set('Host', HOST)
-        .set('X-Ashlar-Portal', 'teacher')
+        .set('X-EduTrack-Portal', 'teacher')
         .send({ email: OKAFOR, password: 'Edutrack2026!' });
       expect(res.status).toBe(403);
       await t.prisma.schoolMembership.update({

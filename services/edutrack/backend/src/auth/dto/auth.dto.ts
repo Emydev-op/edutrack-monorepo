@@ -25,7 +25,7 @@ export class PortalDto {
     enum: PORTAL_NAMES,
     description:
       'Which portal is signing in. Defaults to `teacher` on a school subdomain and `school_admin` ' +
-      'elsewhere; the back office sends `platform`. The `X-Ashlar-Portal` header works too.',
+      'elsewhere; the back office sends `platform`. The `X-EduTrack-Portal` header works too.',
   })
   @IsOptional()
   @Transform(lower)
