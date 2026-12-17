@@ -71,6 +71,8 @@ export interface Invitation {
   status: 'pending' | 'accepted';
   /** The children the school linked to this parent. */
   children: InvitationChild[];
+  /** Already has an EduTrack password (another school): accepting adds this school to it. */
+  hasAccount?: boolean;
 }
 
 export interface AcceptInvitationPayload {

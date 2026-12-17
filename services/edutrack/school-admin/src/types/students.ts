@@ -1,4 +1,5 @@
 import type { PageQuery, TimelineEntry } from './common';
+import type { StudentFieldValue } from './settings';
 
 export type StudentStatus =
   'Active' | 'Incomplete profile' | 'Transferred' | 'Withdrawn' | 'Graduated';
@@ -97,6 +98,8 @@ export interface StudentDetail extends StudentRow {
   activity: TimelineEntry[];
   /** Set once a transfer or withdrawal is recorded. */
   exit: { kind: string; date: string; reason: string; destination: string } | null;
+  /** The school's student fields with this student's values (Settings › Students). */
+  extraFields: StudentFieldValue[];
 }
 
 export interface TransferPayload {
@@ -279,6 +282,8 @@ export interface AdmitPayload {
   siblingDiscount: boolean;
   /** Boards this session (only where the campus and class take boarders). */
   boarding?: boolean;
+  /** Values for the school's student fields, by key (subject-choice fields excluded). */
+  extraFields?: Record<string, string | null>;
 }
 
 export interface AdmitResult {

@@ -1,4 +1,4 @@
-import { ScopedBy } from '../../common/plan/branch-scope.js';
+import { SchoolWide, ScopedBy } from '../../common/plan/branch-scope.js';
 import { Body, Controller, Get, HttpCode, Param, Post, Put, Query } from '@nestjs/common';
 import {
   ApiConflictResponse,
@@ -36,6 +36,8 @@ import {
   StudentRowDto,
 } from './dto/students.responses.js';
 import { StudentMovesService } from './student-moves.service.js';
+import { StudentFieldsService } from './student-fields.service.js';
+import { SaveStudentFieldsDto, StudentFieldValuesDto } from './dto/student-fields.dto.js';
 import { STUDENT_NOT_FOUND, StudentsService } from './students.service.js';
 
 const studentId = new RecordIdPipe(STUDENT_NOT_FOUND);
@@ -55,6 +57,7 @@ export class StudentsController {
     private readonly moves: StudentMovesService,
     private readonly photos: StudentPhotoService,
     private readonly subjectsService: StudentSubjectsService,
+    private readonly fields: StudentFieldsService,
   ) {}
 
   @ResponseMessage('Students loaded.')
@@ -112,8 +115,28 @@ export class StudentsController {
   @ApiNotFoundResponse({ description: NOT_FOUND })
   @ScopedBy('student')
   async get(@Param('id', studentId) id: string) {
-    const [detail, photoUrl] = await Promise.all([this.students.detail(id), this.photos.url(id)]);
-    return { ...detail, photoUrl };
+    const [detail, photoUrl, extraFields] = await Promise.all([
+      this.students.detail(id),
+      this.photos.url(id),
+      this.fields.valuesFor(id),
+    ]);
+    return { ...detail, photoUrl, extraFields };
+  }
+
+  @ResponseMessage((r: unknown) => noticeOf(r, 'Details saved.'))
+  @Put(':id/fields')
+  @RequirePermission('students.edit')
+  @ApiOperation({
+    summary: 'Change a student’s values for the school’s student fields',
+    description:
+      'Only the keys given change; an empty value clears one (not allowed for required fields). ' +
+      'Subject-choice fields change through `PUT /v1/students/:id/subjects`.',
+  })
+  @ApiNotFoundResponse({ description: NOT_FOUND })
+  @ApiUnprocessableEntityResponse({ description: 'VALIDATION (unknown field, bad value)' })
+  @ScopedBy('student')
+  saveFields(@Param('id', studentId) id: string, @Body() dto: StudentFieldValuesDto) {
+    return this.fields.saveValues(id, dto.values ?? {});
   }
 
   @ResponseMessage((r: { name: string; removed: boolean }) =>
@@ -262,5 +285,44 @@ export class EnrollmentController {
   @ApiUnprocessableEntityResponse({ description: 'VALIDATION (arm, level, one branch)' })
   enroll(@Body() dto: EnrollDto) {
     return this.moves.enroll(dto);
+  }
+}
+
+/**
+ * Setup › Student fields (also Settings › Students): the extra things the school records about
+ * each student. Every School Admin member can read them (the admission form and import need
+ * them); changing them needs `settings.profile`.
+ */
+@ApiTags('school · settings')
+@Portals('SCHOOL_ADMIN')
+@SchoolWide()
+@Controller('settings/student-fields')
+export class StudentFieldsController {
+  constructor(private readonly fields: StudentFieldsService) {}
+
+  @ResponseMessage('Student fields loaded.')
+  @Get()
+  @ApiOperation({
+    summary: 'The fields captured on students, and the ready-made ones the school can add',
+    description:
+      '`fields` in order; `catalog` is EduTrack’s ready-made fields with `chosen`. Subject-choice ' +
+      'fields (`religious_studies`, `electives`) set the student’s subjects from the curriculum.',
+  })
+  view() {
+    return this.fields.view();
+  }
+
+  @ResponseMessage((r: unknown) => noticeOf(r, 'Student fields saved.'))
+  @Put()
+  @RequirePermission('settings.profile')
+  @ApiOperation({
+    summary: 'Replace the list of student fields',
+    description:
+      'The whole list, in order. A school field keeps its key (and recorded values) when sent ' +
+      'with it; new ones get a key from the label. Completes the Setup Center step.',
+  })
+  @ApiUnprocessableEntityResponse({ description: 'VALIDATION (names, choices, duplicates)' })
+  save(@Body() dto: SaveStudentFieldsDto) {
+    return this.fields.save(dto);
   }
 }

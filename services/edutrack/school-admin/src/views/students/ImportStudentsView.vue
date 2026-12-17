@@ -18,6 +18,7 @@ import StepIndicator from '@edutrack/app-kit/components/common/StepIndicator.vue
 import { downloadCsv } from '@edutrack/app-kit/lib/csv';
 
 import { downloadFile } from '@/api/helpers';
+import { useStudentFieldsQuery } from '@/api/services/settings';
 import { useCommitImportMutation, useValidateImportMutation } from '@/api/services/students';
 import { readImportFile } from '@/lib/import-file';
 import { env } from '@/config/env';
@@ -57,6 +58,10 @@ const result = ref<ImportResult | null>(null);
 const fixes = reactive<Record<string, string>>({});
 const exclude = ref(false);
 const fileInput = ref<HTMLInputElement | null>(null);
+
+/** The school's student fields (Settings › Students) are extra columns in the template. */
+const { data: fieldSettings } = useStudentFieldsQuery();
+const fieldLabels = computed(() => fieldSettings.value?.fields.map((f) => f.label) ?? []);
 
 /** The Excel template, built by the server with the school's classes and choices as dropdowns. */
 async function downloadTemplate() {
@@ -234,6 +239,9 @@ const choice = (row: number, value: string) =>
         </span>
       </button>
       <p class="text-xs text-muted-foreground">Columns: {{ COLUMNS.join(', ') }}.</p>
+      <p v-if="fieldLabels.length" class="text-xs text-muted-foreground">
+        Your student fields ({{ fieldLabels.join(', ') }}) are columns in the template too.
+      </p>
       <div class="flex justify-end">
         <Button @click="step = 1">I’ve filled the template</Button>
       </div>

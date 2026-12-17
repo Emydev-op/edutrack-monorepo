@@ -7,6 +7,7 @@ import { academicsData } from '../academics-db';
 import { smsCreditOf } from '../comms-db';
 import { setup, setupConfirmed, type AutoStep } from '../db';
 import { schoolData } from '../school-db';
+import { studentFieldsOf } from '../student-fields-db';
 import {
   academicSteps,
   completeAcademicStep,
@@ -81,6 +82,7 @@ export function setupView(req: Pick<MockRequest, 'headers'>): SetupProgress {
     if (isAcademicStep(s.id)) return { ...s, ...academic[s.id], auto: true };
     if (s.id === 'fees') return { ...s, ...feesStep(schoolId), auto: true };
     if (s.id === 'notifications') return { ...s, ...notificationsStep(schoolId), auto: true };
+    if (s.id === 'student-fields') return { ...s, ...studentFieldsStep(schoolId), auto: true };
     return id in live
       ? { ...s, ...live[id], done: confirmed[id], auto: true }
       : { ...s, auto: false };
@@ -118,6 +120,11 @@ mock.post('/v1/setup/steps/:id/complete', (req) => {
         422,
         'Request an SMS sender ID in Settings › Notifications first. Until it is approved, SMS goes out as “EDUTRACK”.',
       );
+    return setupView(req).steps.find((s) => s.id === id);
+  }
+  if (id === 'student-fields') {
+    // Optional: an empty list is fine (saving it in Settings › Students completes it too).
+    studentFieldsOf(schoolId).confirmed = true;
     return setupView(req).steps.find((s) => s.id === id);
   }
   if (id === 'fees') {
@@ -167,6 +174,20 @@ mock.post('/v1/setup/finish', (req) => {
   setup[currentUser(req).schoolId]!.finished = true;
   return { ...view, finished: true, foundationComplete: true };
 });
+
+/* ---------------- Student fields (Settings › Students) ---------------- */
+
+function studentFieldsStep(schoolId: string): Pick<SetupStep, 'description' | 'to' | 'done'> {
+  const { fields, confirmed } = studentFieldsOf(schoolId);
+  const labels = fields.map((f) => f.label);
+  return {
+    done: confirmed,
+    description: fields.length
+      ? `${fields.length} captured: ${labels.slice(0, 3).join(', ')}${fields.length > 3 ? '…' : ''}`
+      : 'Choose or create extra things to record about each student',
+    to: { name: routesPath.settings.name, query: { tab: 'students' } },
+  };
+}
 
 /* ---------------- Notifications (Communication) ---------------- */
 

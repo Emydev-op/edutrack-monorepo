@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Button } from '@edutrack/ui/components/button';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { RouterLink } from 'vue-router';
 
 import ActivityTimeline from '@edutrack/app-kit/components/common/ActivityTimeline.vue';
@@ -9,9 +9,12 @@ import KeyValueCard from '@edutrack/app-kit/components/common/KeyValueCard.vue';
 import { formatNaira } from '@edutrack/app-kit/lib/format';
 
 import { useCan } from '@/composables/useCan';
+import { fieldDisplay } from '@/lib/student-fields';
 import { routesPath } from '@/router/routes-path';
 import { useContextStore } from '@/stores/context';
 import type { StudentDetail } from '@/types';
+
+import StudentFieldsDrawer from '../StudentFieldsDrawer.vue';
 
 const props = defineProps<{ student: StudentDetail }>();
 const context = useContextStore();
@@ -86,6 +89,15 @@ const cards = computed(() => [
     ],
   },
 ]);
+/** The school's own student fields (Settings › Students). */
+const extraRows = computed(() =>
+  (s.value.extraFields ?? []).map((f) => ({
+    label: f.label,
+    value: f.value ? fieldDisplay(f.kind, f.value) : 'Not recorded',
+  })),
+);
+const editingFields = ref(false);
+
 const feesTo = computed(() => ({
   name: routesPath.students.fees.name,
   params: { id: s.value.id },
@@ -150,6 +162,18 @@ const feesTo = computed(() => ({
       :rows="c.rows"
       :status="c.status"
     />
+    <KeyValueCard v-if="extraRows.length" title="More details" :rows="extraRows">
+      <template v-if="can('students.edit') && !s.exit" #action>
+        <Button variant="outline" size="sm" @click="editingFields = true">Edit</Button>
+      </template>
+    </KeyValueCard>
   </div>
   <ActivityTimeline title="Recent activity" :items="s.activity.slice(-4).reverse()" />
+  <StudentFieldsDrawer
+    v-if="extraRows.length"
+    v-model:open="editingFields"
+    :student-id="s.id"
+    :name="s.name"
+    :fields="s.extraFields"
+  />
 </template>
