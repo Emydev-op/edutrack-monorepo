@@ -16,11 +16,11 @@ describe('Platform support desk (e2e)', () => {
   beforeAll(async () => {
     t = await createTestApp();
     await t.reseed();
-    tolu = authed(t, (await signIn(t, 'tolu@edutrack.ng', { portal: 'platform' })).token);
-    ngozi = authed(t, (await signIn(t, 'ngozi@edutrack.ng', { portal: 'platform' })).token);
+    tolu = authed(t, (await signIn(t, 'tolu@ashlar.ng', { portal: 'platform' })).token);
+    ngozi = authed(t, (await signIn(t, 'ngozi@ashlar.ng', { portal: 'platform' })).token);
     for (const email of ['tolu', 'ngozi', 'ibrahim', 'funmi', 'kemi'])
       ids[email] = (
-        await t.prisma.user.findUniqueOrThrow({ where: { email: `${email}@edutrack.ng` } })
+        await t.prisma.user.findUniqueOrThrow({ where: { email: `${email}@ashlar.ng` } })
       ).id;
   });
 
@@ -379,7 +379,7 @@ describe('Platform support desk (e2e)', () => {
       });
       await t.prisma.platformStaff.update({ where: { id: funmi.id }, data: { roleId: viewer.id } });
       try {
-        const api = authed(t, (await signIn(t, 'funmi@edutrack.ng', { portal: 'platform' })).token);
+        const api = authed(t, (await signIn(t, 'funmi@ashlar.ng', { portal: 'platform' })).token);
         expect((await api.get('/api/v1/platform/support/issues')).status).toBe(200);
         expect((await api.patch(path).send({ priority: 'Low' })).status).toBe(403);
         expect((await api.post('/api/v1/platform/support/issues').send({})).status).toBe(403);
@@ -440,7 +440,7 @@ describe('Platform support desk (e2e)', () => {
       expect(res.body.data.events).toContainEqual(
         expect.objectContaining({
           title: 'Closed automatically · no reply from the school in 7 days',
-          detail: 'EduTrack · school can see',
+          detail: 'Ashlar · school can see',
         }),
       );
     });

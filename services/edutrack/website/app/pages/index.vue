@@ -2,9 +2,9 @@
 import { HOME_FAQS } from '~/data/faqs';
 
 usePageSeo({
-  title: 'EduTrack — School management software for Nigerian schools',
+  title: 'Ashlar — School management software for Nigerian schools',
   description:
-    'Results, fees, attendance, parents and boarding in one place. EduTrack helps Nigerian nursery, primary and secondary schools run every term with less paperwork and fewer disputes.',
+    'Results, fees, attendance, parents and boarding in one place. Ashlar helps Nigerian nursery, primary and secondary schools run every term with less paperwork and fewer disputes.',
   path: '/',
 });
 useHead({
@@ -16,17 +16,17 @@ useHead({
         {
           '@context': 'https://schema.org',
           '@type': 'Organization',
-          name: 'EduTrack',
+          name: 'Ashlar',
           url: useRuntimeConfig().public.siteUrl,
           logo: new URL('/favicon.svg', useRuntimeConfig().public.siteUrl).toString(),
-          email: 'support@edutrack.com',
+          email: 'support@ashlar.ng',
           telephone: '+2348158364325',
           areaServed: 'NG',
         },
         {
           '@context': 'https://schema.org',
           '@type': 'SoftwareApplication',
-          name: 'EduTrack',
+          name: 'Ashlar',
           applicationCategory: 'BusinessApplication',
           operatingSystem: 'Web',
           description: 'School management software for Nigerian schools.',
@@ -127,9 +127,9 @@ const { items: faqs } = useFaqAccordion(HOME_FAQS);
             ></span>
           </p>
           <p class="lead" style="margin-top: 22px; max-width: 540px">
-            EduTrack runs admissions, results, fees, attendance and parent communication for
-            Nigerian nursery, primary and secondary schools, and shows the proprietor everything
-            from their phone.
+            Ashlar runs admissions, results, fees, attendance and parent communication for Nigerian
+            nursery, primary and secondary schools, and shows the proprietor everything from their
+            phone.
           </p>
           <div style="display: flex; gap: 16px; flex-wrap: wrap; margin-top: 32px">
             <a class="btn btn-brick" href="/contact">Book a free demo</a>
@@ -283,7 +283,7 @@ const { items: faqs } = useFaqAccordion(HOME_FAQS);
     </div>
 
     <section
-      aria-label="Who EduTrack is for"
+      aria-label="Who Ashlar is for"
       style="background: #252321; color: #fcf6ec; padding: 26px 0; overflow: hidden"
     >
       <div
@@ -326,10 +326,10 @@ const { items: faqs } = useFaqAccordion(HOME_FAQS);
           "
         >
           <h2 class="h2" style="max-width: 780px">
-            Sound familiar? <span class="brick">We built EduTrack to end it.</span>
+            Sound familiar? <span class="brick">We built Ashlar to end it.</span>
           </h2>
           <p class="lead" style="max-width: 380px">
-            Six headaches every school owner knows, and what changes on EduTrack.
+            Six headaches every school owner knows, and what changes on Ashlar.
           </p>
         </div>
         <div class="grid3 m-scroll" style="margin-top: 56px">
@@ -358,7 +358,7 @@ const { items: faqs } = useFaqAccordion(HOME_FAQS);
                 letter-spacing: 0.06em;
               "
             >
-              On EduTrack
+              On Ashlar
             </div>
             <p class="body" style="margin-top: 8px">
               Every payment is tied to a bank-transfer proof and verified by your bursar before it
@@ -390,7 +390,7 @@ const { items: faqs } = useFaqAccordion(HOME_FAQS);
                 letter-spacing: 0.06em;
               "
             >
-              On EduTrack
+              On Ashlar
             </div>
             <p class="body" style="margin-top: 8px">
               Teachers enter CA and exam scores once. Totals, grades, positions and cumulative
@@ -421,7 +421,7 @@ const { items: faqs } = useFaqAccordion(HOME_FAQS);
                 letter-spacing: 0.06em;
               "
             >
-              On EduTrack
+              On Ashlar
             </div>
             <p class="body" style="margin-top: 8px">
               Parents check results, balances, attendance and homework themselves, and message the
@@ -453,7 +453,7 @@ const { items: faqs } = useFaqAccordion(HOME_FAQS);
                 letter-spacing: 0.06em;
               "
             >
-              On EduTrack
+              On Ashlar
             </div>
             <p class="body" style="margin-top: 8px">
               See who has taken the register, submitted score sheets and sent lesson notes for
@@ -485,7 +485,7 @@ const { items: faqs } = useFaqAccordion(HOME_FAQS);
                 letter-spacing: 0.06em;
               "
             >
-              On EduTrack
+              On Ashlar
             </div>
             <p class="body" style="margin-top: 8px">
               Every campus and every school in your group on one dashboard. Branch heads see only
@@ -517,7 +517,7 @@ const { items: faqs } = useFaqAccordion(HOME_FAQS);
                 letter-spacing: 0.06em;
               "
             >
-              On EduTrack
+              On Ashlar
             </div>
             <p class="body" style="margin-top: 8px">
               Records live in the school's account, not on one laptop. Switch off a leaver's login
@@ -548,7 +548,7 @@ const { items: faqs } = useFaqAccordion(HOME_FAQS);
             Know your school's numbers before you reach the gate.
           </h2>
           <p class="lead" style="margin-top: 20px">
-            Open EduTrack on your phone in Abuja, Lagos or abroad and see what your bursar and
+            Open Ashlar on your phone in Abuja, Lagos or abroad and see what your bursar and
             principal see.
           </p>
           <ul class="ticks" style="margin-top: 28px; color: #fcf6ec">
@@ -703,7 +703,7 @@ const { items: faqs } = useFaqAccordion(HOME_FAQS);
           </h2>
           <p class="lead" style="max-width: 380px">
             Four portals on your school's own address, like
-            <strong style="color: #252321">yourschool.edutrack.ng</strong>, carrying your crest and
+            <strong style="color: #252321">yourschool.ashlar.ng</strong>, carrying your crest and
             colours.
           </p>
         </div>
@@ -1307,7 +1307,7 @@ const { items: faqs } = useFaqAccordion(HOME_FAQS);
           <div class="eyebrow">Results &amp; report cards</div>
           <h2 class="h2" style="margin-top: 20px">Report cards ready the day exams end.</h2>
           <p class="lead" style="margin-top: 20px">
-            No broadsheets, no calculators, no "please recompute". EduTrack does the arithmetic, so
+            No broadsheets, no calculators, no "please recompute". Ashlar does the arithmetic, so
             your teachers can concentrate on teaching.
           </p>
           <ul class="ticks" style="margin-top: 28px">
@@ -1572,7 +1572,7 @@ const { items: faqs } = useFaqAccordion(HOME_FAQS);
           <div>
             <div class="eyebrow">Founding schools</div>
             <h2 class="h2" style="margin-top: 20px; font-size: clamp(36px, 4.2vw, 58px)">
-              Be one of the first schools on EduTrack.
+              Be one of the first schools on Ashlar.
             </h2>
             <p class="lead" style="margin-top: 20px">
               We're welcoming a small group of founding schools for the 2026/2027 session. You get

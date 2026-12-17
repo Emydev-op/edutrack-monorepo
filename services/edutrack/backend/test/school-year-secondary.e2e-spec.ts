@@ -24,7 +24,7 @@ import {
  * Through the session: JSS 3 moves up into SSS 1, SSS 3 graduates and loses its logins.
  */
 
-const PLATFORM: Person = { id: 'tolu@edutrack.ng', password: PASSWORD, portal: 'platform' };
+const PLATFORM: Person = { id: 'tolu@ashlar.ng', password: PASSWORD, portal: 'platform' };
 const CAMPUS = 'Main Campus';
 const STUDENT_LIMIT = 10;
 /** Staff with a login: the School Admin, the Principal and four teachers. */

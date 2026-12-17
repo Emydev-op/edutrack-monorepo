@@ -120,7 +120,7 @@ export class ParentAccountService {
       });
       if (taken)
         throw AppException.validation({
-          phone: 'This number is used by another EduTrack account. Contact the school.',
+          phone: 'This number is used by another Ashlar account. Contact the school.',
         });
     }
     await this.scope.db.$transaction(async (tx) => {

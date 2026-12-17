@@ -456,7 +456,7 @@ export class CurriculumService {
     ]);
     if (used.some(Boolean))
       throw fail(
-        `${s.name} has history on EduTrack. Make it inactive instead.`,
+        `${s.name} has history on Ashlar. Make it inactive instead.`,
         'SUBJECT_IN_USE',
         HttpStatus.CONFLICT,
       );

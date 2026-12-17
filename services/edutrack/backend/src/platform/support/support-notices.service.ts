@@ -9,15 +9,15 @@ export type SchoolNotice = 'reply' | 'waiting' | 'resolved' | 'closed';
 export type DeskNotice = 'created' | 'reply' | 'reopened' | 'confirmed' | 'closed';
 
 const SCHOOL_TITLE: Record<SchoolNotice, string> = {
-  reply: 'EduTrack support replied',
-  waiting: 'EduTrack support is waiting for your reply',
-  resolved: 'EduTrack support marked it resolved',
-  closed: 'EduTrack support closed it',
+  reply: 'Ashlar support replied',
+  waiting: 'Ashlar support is waiting for your reply',
+  resolved: 'Ashlar support marked it resolved',
+  closed: 'Ashlar support closed it',
 };
 
 /**
  * Tells each side of a support ticket what the other did. The school's admins get an in-app
- * notification (School Admin's bell) and an email; EduTrack's desk gets back-office alerts (the
+ * notification (School Admin's bell) and an email; Ashlar's desk gets back-office alerts (the
  * assignee, or everyone who works tickets). Failures are logged, never thrown: a reply is saved
  * even if a notification can't be sent.
  */

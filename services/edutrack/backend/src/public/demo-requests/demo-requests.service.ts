@@ -20,7 +20,7 @@ const USER_AGENT_MAX = 500;
 
 /**
  * "Book a demo" requests from the marketing website: stored as leads for the back office and
- * emailed to EduTrack support (SUPPORT_EMAIL). The person who asked gets no email.
+ * emailed to Ashlar support (SUPPORT_EMAIL). The person who asked gets no email.
  */
 @Injectable()
 export class DemoRequestsService {

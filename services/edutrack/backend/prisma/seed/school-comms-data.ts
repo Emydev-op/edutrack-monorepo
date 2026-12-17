@@ -1,7 +1,7 @@
 /**
  * Communication demo data: every school's notification settings start from the defaults, with
  * its plan's SMS units for the current term. Greenfield has quiet hours on and its sender ID
- * "GREENFIELD" waiting for EduTrack's approval (SMS goes out as EDUTRACK until then).
+ * "GREENFIELD" waiting for Ashlar's approval (SMS goes out as ASHLAR until then).
  *
  * Announcements, messages and deliveries are cleared on every seed (tests send their own), before
  * the student and staff seeds can remove the people those rows point at.

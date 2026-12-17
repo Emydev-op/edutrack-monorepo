@@ -139,7 +139,7 @@ const save = handleSubmit(async (values) => {
         label="Email"
         type="email"
         required
-        placeholder="osegbo.emeka@edutrack.ng"
+        placeholder="osegbo.emeka@ashlar.ng"
       />
       <FormInput name="phone" label="Phone" type="tel" placeholder="0803 555 0123" />
       <FormSelect

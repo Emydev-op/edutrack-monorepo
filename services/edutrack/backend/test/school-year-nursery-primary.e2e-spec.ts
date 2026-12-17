@@ -29,7 +29,7 @@ import {
  * Complements test/school-year.e2e-spec.ts, which runs three other layouts through the year.
  */
 
-const PLATFORM: Person = { id: 'tolu@edutrack.ng', password: PASSWORD, portal: 'platform' };
+const PLATFORM: Person = { id: 'tolu@ashlar.ng', password: PASSWORD, portal: 'platform' };
 const CAMPUS = 'Main Campus';
 
 describe('Setup 1: one campus, Nursery and Primary, class teachers teach everything (e2e)', () => {

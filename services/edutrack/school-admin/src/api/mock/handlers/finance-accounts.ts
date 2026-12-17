@@ -395,7 +395,7 @@ const parseDate = (v: string) => {
   return Number.isNaN(d.getTime()) ? null : d.toISOString().slice(0, 10);
 };
 
-/** Matches each statement line to a payment, expense or transfer already in EduTrack. */
+/** Matches each statement line to a payment, expense or transfer already in Ashlar. */
 function matchLines(
   ctx: FinCtx,
   acc: AccountRec,
@@ -482,7 +482,7 @@ function matchLines(
               ? 'Matches a transfer'
               : 'Matches a refund',
         }
-      : { ...l, match: 'No match', paymentId: null, note: 'Money out not recorded in EduTrack' };
+      : { ...l, match: 'No match', paymentId: null, note: 'Money out not recorded in Ashlar' };
   });
 }
 

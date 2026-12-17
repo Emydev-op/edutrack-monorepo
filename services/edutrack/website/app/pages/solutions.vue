@@ -1,8 +1,8 @@
 <script setup lang="ts">
 usePageSeo({
-  title: 'Who it’s for — EduTrack',
+  title: 'Who it’s for — Ashlar',
   description:
-    'What EduTrack changes for school owners, principals, bursars, teachers and HODs, parents, students and boarding staff.',
+    'What Ashlar changes for school owners, principals, bursars, teachers and HODs, parents, students and boarding staff.',
   path: '/solutions',
 });
 </script>
@@ -16,7 +16,7 @@ usePageSeo({
           One system. <span class="brick">Seven people</span> whose day gets easier.
         </h1>
         <p class="lead" style="margin: 22px auto 0; max-width: 680px">
-          EduTrack isn't only for the school office. Pick your role and see what changes for you on
+          Ashlar isn't only for the school office. Pick your role and see what changes for you on
           Monday morning.
         </p>
         <div
@@ -144,7 +144,7 @@ usePageSeo({
               </p>
             </div>
             <div style="background: #fff; color: #252321; border: 3px solid #252321">
-              <div class="k" style="color: #24664a">With EduTrack</div>
+              <div class="k" style="color: #24664a">With Ashlar</div>
               <p style="margin: 8px 0 0; line-height: 1.55">
                 Collections, debtors and expenses on your phone, live, for every campus.
               </p>
@@ -156,7 +156,7 @@ usePageSeo({
               </p>
             </div>
             <div style="background: #fff; color: #252321; border: 3px solid #252321">
-              <div class="k" style="color: #24664a">With EduTrack</div>
+              <div class="k" style="color: #24664a">With Ashlar</div>
               <p style="margin: 8px 0 0; line-height: 1.55">
                 Everything lives in the school's account, with an audit log of who changed what.
               </p>
@@ -524,7 +524,7 @@ usePageSeo({
             <li>Pay by transfer and upload proof without visiting the school</li>
             <li>Attendance, homework and timetables</li>
             <li>Chat with your child's teachers or the school office</li>
-            <li>Children in different EduTrack schools? One login for all of them</li>
+            <li>Children in different Ashlar schools? One login for all of them</li>
           </ul>
           <p class="small" style="margin-top: 18px">
             Parents can also update their own phone number and home address, so the school always

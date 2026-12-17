@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# The marketing website (edutrack.ng) on its own: every page prerendered to HTML by
+# The marketing website (ashlar.ng) on its own: every page prerendered to HTML by
 # `nuxt generate`, served by nginx. The single web image (infrastructure/docker/web.Dockerfile)
 # serves it together with every portal and the routing built in.
 #
@@ -11,7 +11,7 @@ WORKDIR /repo
 COPY . .
 RUN npm ci
 # The address in canonical links, social cards and the sitemap.
-ARG NUXT_PUBLIC_SITE_URL=https://edutrack.ng
+ARG NUXT_PUBLIC_SITE_URL=https://ashlar.ng
 # Same-site by default: the router in front forwards /api to the API, keeping the Host.
 ARG NUXT_PUBLIC_API_URL=/api
 ENV NUXT_PUBLIC_SITE_URL=$NUXT_PUBLIC_SITE_URL NUXT_PUBLIC_API_URL=$NUXT_PUBLIC_API_URL

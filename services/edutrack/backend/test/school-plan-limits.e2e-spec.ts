@@ -7,7 +7,7 @@ const ADAEZE = 'adaeze.okonkwo@greenfield.edu.ng';
 /**
  * The school's plan: modules outside it are refused (MODULE_NOT_IN_PLAN) and left out of the Setup
  * Center, its portals close when the plan lacks them, and the student and staff-login limits refuse
- * new ones at the limit while telling EduTrack's back office.
+ * new ones at the limit while telling Ashlar's back office.
  */
 describe('Plan modules and limits (e2e)', () => {
   let t: TestApp;
@@ -155,7 +155,7 @@ describe('Plan modules and limits (e2e)', () => {
       await usePlan({ modules: full.modules });
     });
 
-    it('refuses an admission at the student limit and alerts EduTrack', async () => {
+    it('refuses an admission at the student limit and alerts Ashlar', async () => {
       const onRoll = await t.prisma.student.count({
         where: { schoolId, status: { in: ['ACTIVE', 'INCOMPLETE_PROFILE'] }, deletedAt: null },
       });
@@ -187,7 +187,7 @@ describe('Plan modules and limits (e2e)', () => {
       expect(res.status).toBe(409);
       expect(res.body.error.code).toBe('STUDENT_LIMIT');
       expect(res.body.message).toMatch(/Upgrade your plan to admit more\.$/);
-      const tolu = await t.prisma.user.findUniqueOrThrow({ where: { email: 'tolu@edutrack.ng' } });
+      const tolu = await t.prisma.user.findUniqueOrThrow({ where: { email: 'tolu@ashlar.ng' } });
       expect(
         await t.prisma.notification.count({
           where: { userId: tolu.id, category: 'plan.limit', entityId: schoolId },

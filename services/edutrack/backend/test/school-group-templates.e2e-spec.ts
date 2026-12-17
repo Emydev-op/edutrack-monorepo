@@ -53,7 +53,7 @@ describe('Group templates (e2e)', () => {
         passwordChangedAt: new Date(),
       },
     });
-    const tolu = authed(t, (await signIn(t, 'tolu@edutrack.ng', { portal: 'platform' })).token);
+    const tolu = authed(t, (await signIn(t, 'tolu@ashlar.ng', { portal: 'platform' })).token);
     const g = (await tolu.post('/api/v1/platform/groups').send({ name: `Templates ${suffix}` }))
       .body.data;
     groupId = g.id;
@@ -163,7 +163,7 @@ describe('Group templates (e2e)', () => {
     const lagoon = (await t.prisma.school.findUniqueOrThrow({ where: { slug: 'lagoon' } })).id;
     const outside = await owner.post(`${T}/messages/save`).send({ schoolId: lagoon });
     expect(outside.body.error.code).toBe('NOT_IN_GROUP');
-    const tolu = authed(t, (await signIn(t, 'tolu@edutrack.ng', { portal: 'platform' })).token);
+    const tolu = authed(t, (await signIn(t, 'tolu@ashlar.ng', { portal: 'platform' })).token);
     await tolu
       .put(`/api/v1/platform/groups/${groupId}/staff/${staffId}`)
       .send({ role: 'Group finance' });

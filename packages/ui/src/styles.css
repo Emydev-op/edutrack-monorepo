@@ -1,10 +1,10 @@
 /*
- * EduTrack design tokens.
+ * Ashlar design tokens.
  * Every portal imports this file once from its own main.css, after `@import "tailwindcss"`.
  *
- * Palette, type and radii come from the EduTrack product design (Lexend, brick and cream).
+ * Palette, type and radii come from the Ashlar product design (Lexend, brick and cream).
  * shadcn-vue components read the semantic tokens (--primary, --muted, …); app code can also use
- * the EduTrack extensions below: text-faint, border-divider, bg-brand-subtle, and the status tones
+ * the Ashlar extensions below: text-faint, border-divider, bg-brand-subtle, and the status tones
  * (bg-success-subtle text-success-strong, …) that drive badges, notes and charts.
  */
 @import 'tw-animate-css';
@@ -43,7 +43,7 @@
   --input: #e7e3dc;
   --ring: #9b403c;
 
-  /* EduTrack extensions */
+  /* Ashlar extensions */
   --faint: #918b83;
   --body: #4a4641;
   --divider: #f1eee8;

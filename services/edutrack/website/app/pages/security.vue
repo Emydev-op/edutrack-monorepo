@@ -1,8 +1,8 @@
 <script setup lang="ts">
 usePageSeo({
-  title: 'Security — EduTrack',
+  title: 'Security — Ashlar',
   description:
-    'How EduTrack protects your school’s records: data kept separate per school, role-based access, an audit log, sign-in rules and session control.',
+    'How Ashlar protects your school’s records: data kept separate per school, role-based access, an audit log, sign-in rules and session control.',
   path: '/security',
 });
 </script>
@@ -18,7 +18,7 @@ usePageSeo({
           </h1>
           <p class="lead" style="margin-top: 22px; max-width: 560px">
             Children's results, family contacts and school finances deserve serious care. Here's how
-            EduTrack protects them, and how you stay in control.
+            Ashlar protects them, and how you stay in control.
           </p>
         </div>
         <div style="display: flex; justify-content: center">
@@ -115,8 +115,8 @@ usePageSeo({
           <div class="eyebrow">Your data, your school</div>
           <h2 class="h2" style="margin-top: 18px">We don't sell school data. Ever.</h2>
           <p class="lead" style="margin-top: 16px">
-            Your school owns its records. We use them only to run EduTrack for you, and we never
-            sell them or use them for advertising.
+            Your school owns its records. We use them only to run Ashlar for you, and we never sell
+            them or use them for advertising.
           </p>
         </div>
         <ul class="ticks" style="color: #fcf6ec">
@@ -143,7 +143,7 @@ usePageSeo({
             margin-top: 28px;
           "
         >
-          <a class="btn btn-brick" href="mailto:support@edutrack.com">Email support@edutrack.com</a
+          <a class="btn btn-brick" href="mailto:support@ashlar.ng">Email support@ashlar.ng</a
           ><a class="btn btn-white" href="/privacy">Read our privacy policy</a>
         </div>
       </div>

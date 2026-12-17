@@ -191,7 +191,7 @@ export class SchoolsController {
   @ResponseMessage('Billing history loaded.')
   @Get(':id/billing')
   @PlatformOnly('Schools.View', 'Subscriptions.View')
-  @ApiOperation({ summary: 'EduTrack’s invoices to the school' })
+  @ApiOperation({ summary: 'Ashlar’s invoices to the school' })
   billing(@Param('id', schoolId) id: string) {
     return this.schools.billing(id);
   }

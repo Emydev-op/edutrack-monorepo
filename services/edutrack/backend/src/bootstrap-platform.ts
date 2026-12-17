@@ -13,7 +13,7 @@ import { PrismaService } from './prisma/prisma.service.js';
  * secret is stored or printed). Safe to run again: roles are updated, and someone already on
  * the back office is left as they are.
  *
- *   node dist/bootstrap-platform.js --email ada@edutrack.ng --first-name Ada --last-name Obi
+ *   node dist/bootstrap-platform.js --email ada@ashlar.ng --first-name Ada --last-name Obi
  *
  * The API must be running too: it delivers the invitation email from the queue.
  */

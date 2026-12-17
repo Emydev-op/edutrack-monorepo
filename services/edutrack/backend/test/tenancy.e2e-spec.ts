@@ -254,13 +254,13 @@ describe('Tenant isolation, resolution and permissions (e2e)', () => {
     });
 
     it('keeps back-office routes for platform staff with the right role', async () => {
-      const tolu = await signIn(t, 'tolu@edutrack.ng', { portal: 'platform' });
+      const tolu = await signIn(t, 'tolu@ashlar.ng', { portal: 'platform' });
       const res = await authed(t, tolu.token).get('/api/v1/test-tenancy/platform');
       expect(res.body.data).toEqual({ ok: true, schoolId: null });
       expect(
         (await authed(t, tolu.token).get('/api/v1/test-tenancy/platform-settings')).status,
       ).toBe(200);
-      const ngozi = await signIn(t, 'ngozi@edutrack.ng', { portal: 'platform' });
+      const ngozi = await signIn(t, 'ngozi@ashlar.ng', { portal: 'platform' });
       expect((await authed(t, ngozi.token).get('/api/v1/test-tenancy/platform')).status).toBe(200);
       expect(
         (await authed(t, ngozi.token).get('/api/v1/test-tenancy/platform-settings')).status,

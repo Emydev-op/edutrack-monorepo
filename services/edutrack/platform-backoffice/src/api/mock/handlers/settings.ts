@@ -17,7 +17,7 @@ import { fullName, requireText, roleName, toIssue } from './shared';
 
 mock.get('/v1/platform/me/profile', () => ({
   ...profile,
-  email: 'tolu.bamidele@edutrack.ng',
+  email: 'tolu.bamidele@ashlar.ng',
   roleName: 'Platform Administrator',
   status: 'Active',
   memberSince: '14 Mar 2024',

@@ -73,14 +73,14 @@ const emptyText = computed(() => {
   if (safeTab.value === 'open')
     return 'No open tickets. If something isn’t working, create one and we’ll pick it up.';
   if (safeTab.value === 'closed') return 'No resolved or closed tickets yet.';
-  return 'No tickets yet. Create one whenever you need help from the EduTrack team.';
+  return 'No tickets yet. Create one whenever you need help from the Ashlar team.';
 });
 </script>
 
 <template>
   <PageHeader
     title="Support"
-    description="Get help from the EduTrack platform team. Typical first reply within 4 working hours (Mon–Fri, 8:00–17:00)."
+    description="Get help from the Ashlar platform team. Typical first reply within 4 working hours (Mon–Fri, 8:00–17:00)."
   >
     <template #actions>
       <Button as-child

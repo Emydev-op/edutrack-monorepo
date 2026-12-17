@@ -2,7 +2,7 @@
   "name": "@edutrack/website",
   "version": "0.1.0",
   "private": true,
-  "description": "EduTrack marketing website (edutrack.ng) \u2014 Nuxt, prerendered to static HTML",
+  "description": "Ashlar marketing website (ashlar.ng) \u2014 Nuxt, prerendered to static HTML",
   "type": "module",
   "scripts": {
     "dev": "nuxt dev",
@@ -23,20 +23,20 @@
     "@nuxtjs/robots": "^7.1.0",
     "@nuxtjs/sitemap": "^9.3.0",
     "nuxt": "^4.7.1",
-    "vue": "^3.5.45"
+    "vue": "^3.5.47"
   },
   "devDependencies": {
     "@vue/eslint-config-typescript": "^14.9.0",
-    "eslint": "^10.16.0",
+    "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-oxlint": "~1.97.0",
     "eslint-plugin-vue": "~10.13.0",
     "jiti": "^2.7.0",
     "jsdom": "^31.0.1",
     "npm-run-all2": "^9.1.0",
-    "oxlint": "~1.97.0",
+    "oxlint": "~1.98.0",
     "typescript": "~6.0.3",
     "vitest": "^5.1.0",
-    "vue-tsc": "^3.3.14"
+    "vue-tsc": "^3.4.1"
   }
 }

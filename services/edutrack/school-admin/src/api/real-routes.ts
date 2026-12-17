@@ -95,7 +95,7 @@ export const REAL_ROUTES: readonly string[] = [
   'PUT /v1/academics/results/head-remarks/:armId',
   'GET /v1/academics/results/corrections',
   'POST /v1/academics/results/corrections/:id/:action',
-  // Past results: terms from before the school started on EduTrack, uploaded from paper.
+  // Past results: terms from before the school started on Ashlar, uploaded from paper.
   'GET /v1/academics/results/past',
   'GET /v1/academics/results/past/:termId/:armId/template',
   'POST /v1/academics/results/past/:termId/:armId/preview',
@@ -142,7 +142,7 @@ export const REAL_ROUTES: readonly string[] = [
   'DELETE /v1/guardians/:id/invite',
   'GET /v1/students/logins',
   'POST /v1/students/logins',
-  // Support: tickets with EduTrack, the header bell, the inbox and the sidebar counts.
+  // Support: tickets with Ashlar, the header bell, the inbox and the sidebar counts.
   '* /v1/support/**',
   'GET /v1/notifications',
   'POST /v1/notifications/read-all',

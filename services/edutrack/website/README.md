@@ -1,6 +1,6 @@
-# EduTrack website
+# Ashlar website
 
-The public marketing site at **edutrack.ng**: Home, Features, Who it's for, Pricing, About, Book a
+The public marketing site at **ashlar.ng**: Home, Features, Who it's for, Pricing, About, Book a
 demo, FAQ, Security, Sign in, Privacy and Terms. Built with Nuxt and prerendered to static HTML
 (`nuxt generate`), so every page is complete HTML for search engines and loads without waiting for
 JavaScript. nginx serves the files; there is no Node server in production.
@@ -46,9 +46,9 @@ home and pricing pages also publish their questions as schema.org `FAQPage` data
 - Privacy and Terms are drafts with a "legal review required" banner. They carry `noindex` and are
   left out of the sitemap until reviewed (remove `noindex` in their pages and the sitemap exclusion
   in `nuxt.config.ts`).
-- Keep the copy true to what EduTrack does: no online card payments, payroll, inventory, WhatsApp
+- Keep the copy true to what Ashlar does: no online card payments, payroll, inventory, WhatsApp
   alerts, transport, library or CBT until they are built. Plan limits on Pricing come from the
   back office's plan seeds.
 
-Deployment: see `DEPLOYMENT.md` (the single web image serves the site at `edutrack.ng`; the site
+Deployment: see `DEPLOYMENT.md` (the single web image serves the site at `ashlar.ng`; the site
 also has its own image, `services/edutrack/website/Dockerfile`).

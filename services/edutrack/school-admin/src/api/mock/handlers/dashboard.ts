@@ -194,7 +194,7 @@ function opsAttention(school: string): (typeof dashboards)[string]['attention'] 
       badge: { label: senderId.status === 'Rejected' ? 'Rejected' : 'Pending', tone: 'warning' },
       text:
         senderId.status === 'Not requested'
-          ? 'No SMS sender ID yet · SMS goes out as “EDUTRACK”'
+          ? 'No SMS sender ID yet · SMS goes out as “ASHLAR”'
           : `SMS sender ID “${senderId.name}” ${senderId.status === 'Rejected' ? 'was rejected' : 'awaiting approval'}`,
       area: 'Communication · Notifications',
       action: 'Review',

@@ -154,7 +154,7 @@ const detail = (id: string) => ({ name: r.detail.name, params: { id } });
 <template>
   <PageHeader
     title="Users"
-    description="People at EduTrack with access to this back office. School users are managed inside each school."
+    description="People at Ashlar with access to this back office. School users are managed inside each school."
   >
     <template #actions><Button @click="inviting = true">Invite user</Button></template>
   </PageHeader>

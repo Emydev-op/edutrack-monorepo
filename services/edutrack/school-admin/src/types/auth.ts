@@ -16,7 +16,7 @@ export interface SchoolSummary {
   /** Staff are signed out after this many minutes without using the page (unless remembered). */
   idleTimeoutMinutes?: number;
   id: string;
-  /** `greenfield`, as in greenfield.edutrack.ng. */
+  /** `greenfield`, as in greenfield.ashlar.ng. */
   slug?: string;
   name: string;
   initials: string;
@@ -63,7 +63,7 @@ export interface Invitation {
   invitedBy: string;
   expiresIn: string;
   status: 'pending' | 'accepted' | 'expired';
-  /** Already has an EduTrack password (another school): accepting adds this school to it. */
+  /** Already has an Ashlar password (another school): accepting adds this school to it. */
   hasAccount?: boolean;
 }
 

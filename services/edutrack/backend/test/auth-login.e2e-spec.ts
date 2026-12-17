@@ -171,7 +171,7 @@ describe('Sign-in (e2e)', () => {
 
   describe('Platform back office', () => {
     it('signs in platform staff with the back-office shape', async () => {
-      const res = await login(t, 'tolu@edutrack.ng', PASSWORD, { portal: 'platform' });
+      const res = await login(t, 'tolu@ashlar.ng', PASSWORD, { portal: 'platform' });
       expect(res.status).toBe(200);
       expect(res.body.data).toMatchObject({
         user: {
@@ -189,10 +189,10 @@ describe('Sign-in (e2e)', () => {
     });
 
     it.each([
-      ['kemi@edutrack.ng', 403, 'ACCOUNT_SUSPENDED'],
-      ['bayo@edutrack.ng', 403, 'ACCOUNT_DEACTIVATED'],
+      ['kemi@ashlar.ng', 403, 'ACCOUNT_SUSPENDED'],
+      ['bayo@ashlar.ng', 403, 'ACCOUNT_DEACTIVATED'],
       // Invited and never accepted: no password yet, so it is just a wrong password.
-      ['dayo@edutrack.ng', 401, 'INVALID_CREDENTIALS'],
+      ['dayo@ashlar.ng', 401, 'INVALID_CREDENTIALS'],
       // School staff are not platform staff.
       ['adaeze.okonkwo@greenfield.edu.ng', 403, 'NO_ACCESS'],
     ])('%s → %s %s', async (email, status, code) => {

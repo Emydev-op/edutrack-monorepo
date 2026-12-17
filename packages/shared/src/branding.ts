@@ -1,7 +1,7 @@
-/** EduTrack's own brand colour (Brick). Used wherever a school hasn't chosen one. */
+/** Ashlar's own brand colour (Brick). Used wherever a school hasn't chosen one. */
 export const DEFAULT_BRAND_COLOR = '#9B403C';
 
-/** The portals that live under a school's address: `greenfield.edutrack.ng/teacher`, … */
+/** The portals that live under a school's address: `greenfield.ashlar.ng/teacher`, … */
 export const SCHOOL_PORTALS = ['teacher', 'parent', 'student'] as const;
 export type SchoolPortal = (typeof SCHOOL_PORTALS)[number];
 

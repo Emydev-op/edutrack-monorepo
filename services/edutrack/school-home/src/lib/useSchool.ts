@@ -31,7 +31,7 @@ export function useSchool() {
       } else {
         applyBrandTheme(null);
         rememberBrandColor(null);
-        document.title = 'School not found · Edutrack';
+        document.title = 'School not found · Ashlar';
         state.value = { status: 'not-found', message: result.message };
       }
     } catch (error) {

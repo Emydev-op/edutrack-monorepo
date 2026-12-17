@@ -93,7 +93,7 @@ describe('CreateDemoRequestDto', () => {
 describe('DemoRequestsService', () => {
   const clock = new FixedClock(new Date('2026-12-08T08:30:00Z'));
   const config = {
-    get: (key: string) => ({ SUPPORT_EMAIL: 'support@edutrack.com' })[key],
+    get: (key: string) => ({ SUPPORT_EMAIL: 'support@ashlar.ng' })[key],
   } as unknown as ConfigService<Env, true>;
   const client = { ip: '102.89.1.2', userAgent: 'Mozilla/5.0 (iPhone) Safari/604.1' };
 
@@ -130,7 +130,7 @@ describe('DemoRequestsService', () => {
     });
     expect(email).toHaveBeenCalledTimes(1);
     const [to, template, data] = email.mock.calls[0] as [string, 'demo-request', never];
-    expect(to).toBe('support@edutrack.com');
+    expect(to).toBe('support@ashlar.ng');
     expect(template).toBe('demo-request');
 
     const rendered = renderEmail(template, data);
@@ -198,10 +198,7 @@ describe('DemoRequestsController', () => {
 });
 
 describe('corsFor', () => {
-  const cors = corsFor(
-    ['http://localhost:5171'],
-    ['https://edutrack.ng', 'https://www.edutrack.ng'],
-  );
+  const cors = corsFor(['http://localhost:5171'], ['https://ashlar.ng', 'https://www.ashlar.ng']);
   const answer = (origin: string | undefined, url: string) => {
     let result: unknown;
     cors({ headers: { origin }, url, originalUrl: url } as never, (_e, options) => {
@@ -211,18 +208,18 @@ describe('corsFor', () => {
   };
 
   it('lets the marketing site call public routes without credentials', () => {
-    expect(answer('https://www.edutrack.ng', '/api/public/demo-requests')).toMatchObject({
-      origin: 'https://www.edutrack.ng',
+    expect(answer('https://www.ashlar.ng', '/api/public/demo-requests')).toMatchObject({
+      origin: 'https://www.ashlar.ng',
       credentials: false,
     });
-    expect(answer('https://edutrack.ng', '/api/v1/public/demo-requests')).toMatchObject({
-      origin: 'https://edutrack.ng',
+    expect(answer('https://ashlar.ng', '/api/v1/public/demo-requests')).toMatchObject({
+      origin: 'https://ashlar.ng',
       credentials: false,
     });
   });
 
   it('keeps every other route to the portals, with credentials', () => {
-    expect(answer('https://edutrack.ng', '/api/v1/auth/me')).toEqual({
+    expect(answer('https://ashlar.ng', '/api/v1/auth/me')).toEqual({
       origin: ['http://localhost:5171'],
       credentials: true,
     });

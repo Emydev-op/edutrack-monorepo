@@ -76,7 +76,7 @@ const tabs = computed(() =>
             >Create issue</RouterLink
           >
         </Button>
-        <!-- Muted until EduTrack decides what support staff may do inside a school. -->
+        <!-- Muted until Ashlar decides what support staff may do inside a school. -->
         <Button
           variant="outline"
           disabled

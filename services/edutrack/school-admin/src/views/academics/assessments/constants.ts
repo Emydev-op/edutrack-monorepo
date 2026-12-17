@@ -1,6 +1,6 @@
 import type { AssessmentComponent, AssessmentScheme, GradeBand } from '@/types';
 
-/** Presets offered when editing a scheme. Mirrors the defaults Edutrack suggests to new schools. */
+/** Presets offered when editing a scheme. Mirrors the defaults Ashlar suggests to new schools. */
 export const COMPONENT_PRESETS: Record<string, [string, number, number, string][]> = {
   'CA1 20 · CA2 20 · Exam 60': [
     ['CA 1', 20, 20, 'Week 5'],

@@ -25,7 +25,7 @@ import { acceptInvitationSchema } from '@/schema/auth';
 import AuthHeading from './AuthHeading.vue';
 
 const STEPS = ['Invitation', 'Your details', 'Password', 'Confirm'];
-/** Someone who already has an EduTrack account keeps their name and enters their password. */
+/** Someone who already has an Ashlar account keeps their name and enters their password. */
 const EXISTING_STEPS = ['Invitation', 'Your password', 'Done'];
 
 /** Their current password may predate today’s policy, so it only has to be filled in. */
@@ -34,7 +34,7 @@ const existingAccountSchema = toTypedSchema(
     firstName: yup.string(),
     lastName: yup.string(),
     phone: yup.string(),
-    password: yup.string().required('Enter your EduTrack password'),
+    password: yup.string().required('Enter your Ashlar password'),
     confirmPassword: yup.string(),
   }),
 );
@@ -189,7 +189,7 @@ const goToSignIn = () =>
           <dd>{{ invitation.expiresOn }}</dd>
         </dl>
         <p v-if="hasAccount" class="text-[13px] text-muted-foreground">
-          You already have an EduTrack account with {{ invitation.email }}. Accepting adds
+          You already have an Ashlar account with {{ invitation.email }}. Accepting adds
           {{ invitation.schoolName }} to it.
         </p>
         <p class="text-[13px] text-muted-foreground">
@@ -247,7 +247,7 @@ const goToSignIn = () =>
         @submit.prevent="addToAccount"
       >
         <AuthHeading
-          title="Enter your EduTrack password"
+          title="Enter your Ashlar password"
           :description="`The password you already use with ${invitation.email}.`"
         />
         <InlineNotice
@@ -262,7 +262,7 @@ const goToSignIn = () =>
           label="Password"
           type="password"
           autocomplete="current-password"
-          placeholder="Your EduTrack password"
+          placeholder="Your Ashlar password"
         >
           <template #label-aside>
             <RouterLink
@@ -359,7 +359,7 @@ const goToSignIn = () =>
         <ResultIcon tone="success" centered />
         <AuthHeading
           title="Invitation accepted"
-          :description="`${invitation.schoolName} is added to your account. Sign in with your usual EduTrack password.`"
+          :description="`${invitation.schoolName} is added to your account. Sign in with your usual Ashlar password.`"
           centered
         />
         <Button size="lg" @click="goToSignIn">Continue to sign in</Button>

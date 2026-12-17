@@ -106,7 +106,7 @@ const columns: Column[] = [
   { key: 'description', label: 'Statement line', width: 'minmax(220px,2fr)' },
   { key: 'amount', label: 'Amount', align: 'right', width: 'minmax(110px,1fr)' },
   { key: 'match', label: 'Match', width: 'minmax(130px,1fr)' },
-  { key: 'payment', label: 'EduTrack payment', width: 'minmax(220px,1.8fr)' },
+  { key: 'payment', label: 'Ashlar payment', width: 'minmax(220px,1.8fr)' },
 ];
 </script>
 

@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {
-  /** Base URL of the EduTrack API, e.g. /api (same address as the page). */
+  /** Base URL of the Ashlar API, e.g. /api (same address as the page). */
   readonly VITE_API_URL?: string;
 }
 

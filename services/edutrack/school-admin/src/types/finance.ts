@@ -5,7 +5,7 @@ import type { TimelineEntry } from './common';
 
 /*
  * Finance: fees → invoices → payments, with credit, refunds, bank & cash accounts, statement
- * matching, expenses and vendors. Money is whole naira. EduTrack never collects money itself:
+ * matching, expenses and vendors. Money is whole naira. Ashlar never collects money itself:
  * payments are recorded by the school, or claimed by a parent ("I've made a payment") and then
  * verified against the bank statement.
  */

@@ -96,16 +96,16 @@ const NOTICES: Record<
   SUBSCRIPTION_LAPSED: {
     tone: 'warning',
     title: 'The Teacher Workspace is closed for now.',
-    text: 'Your school’s EduTrack subscription has lapsed. It opens again as soon as the school renews. Contact the school office.',
+    text: 'Your school’s Ashlar subscription has lapsed. It opens again as soon as the school renews. Contact the school office.',
   },
   lapsed: {
     tone: 'warning',
     title: 'The Teacher Workspace is closed for now.',
-    text: 'Your school’s EduTrack subscription has lapsed, so you’ve been signed out. It opens again as soon as the school renews.',
+    text: 'Your school’s Ashlar subscription has lapsed, so you’ve been signed out. It opens again as soon as the school renews.',
   },
   SCHOOL_SUSPENDED: {
     tone: 'error',
-    title: 'Your school’s access to EduTrack is suspended.',
+    title: 'Your school’s access to Ashlar is suspended.',
     text: OFFICE,
   },
   PASSWORD_EXPIRED: {

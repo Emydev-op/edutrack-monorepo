@@ -59,7 +59,7 @@ const toggleGroup = (label: string) =>
     <SidebarHeader class="flex-row items-center gap-2.5 px-4 pt-4 pb-3">
       <img :src="logoMark" alt="" class="size-8 shrink-0 object-contain" />
       <div class="flex min-w-0 flex-col">
-        <span class="text-sm font-semibold">EduTrack</span>
+        <span class="text-sm font-semibold">Ashlar</span>
         <span class="text-xs text-faint">Platform back office</span>
       </div>
     </SidebarHeader>

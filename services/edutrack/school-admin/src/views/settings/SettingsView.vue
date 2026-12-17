@@ -50,7 +50,7 @@ const DESCRIPTIONS: Record<SettingsTab, string> = {
   students:
     'Extra things you record about each student: in the admission form, the profile and the import.',
   notifications: 'Which messages go out automatically, and on which channels.',
-  subscription: 'Your Edutrack plan and what you’re using.',
+  subscription: 'Your Ashlar plan and what you’re using.',
   modules: 'What your plan includes and what’s coming next.',
   security: 'Your password and devices, and the sign-in rules for staff.',
 };

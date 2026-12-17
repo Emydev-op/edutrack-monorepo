@@ -1,7 +1,7 @@
 # @edutrack/school-home
 
 The school's entry page: what people see at the root of a school's address
-(`greenfield.edutrack.ng`). It shows the school's logo (or initials badge), name and motto in the
+(`greenfield.ashlar.ng`). It shows the school's logo (or initials badge), name and motto in the
 school's brand colour, with one link each to the **Teacher**, **Parent** and **Student** portals
 (`/teacher/`, `/parent/`, `/student/` on the same address).
 
@@ -28,7 +28,7 @@ It reads `GET /api/v1/public/school` (`PublicSchool` from `@edutrack/shared`).
 | loading                             | The page's outline (skeleton) in the remembered colour                     |
 | 200, `available: true`              | Logo or initials, name, motto, and the three portal links                  |
 | 200, `available: false` (suspended) | The school's name and colour, "Sign-in is unavailable", contact the school |
-| 404 `SCHOOL_NOT_FOUND`              | "School not found" with the API's message, in Edutrack's own colours       |
+| 404 `SCHOOL_NOT_FOUND`              | "School not found" with the API's message, in Ashlar's own colours         |
 | network or server error             | "We couldn't load this page" with **Try again**                            |
 
 The tab title is the school's name. The brand colour is applied with `applyBrandTheme` and

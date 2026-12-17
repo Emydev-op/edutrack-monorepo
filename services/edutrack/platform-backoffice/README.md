@@ -1,6 +1,6 @@
 # @edutrack/platform-backoffice
 
-The internal back office EduTrack staff use to run the platform: provision schools, manage
+The internal back office Ashlar staff use to run the platform: provision schools, manage
 subscriptions and plans, support schools, manage platform users and roles, and review activity
 and the audit log. Built from the **Platform Back Office** design in Claude Design.
 
@@ -13,14 +13,14 @@ npm run dev -w @edutrack/platform-backoffice   # http://localhost:5170
 ```
 
 Through the local router (`npm run infra:up`) it is http://console.localhost; deployed at
-`console.edutrack.ng`.
+`console.ashlar.ng`.
 
 Sign in with the prefilled demo account. In development every API call is answered by an
 in-browser **mock API**, so the app works before the backend exists.
 
 | Variable         | Default           | Purpose                                                        |
 | ---------------- | ----------------- | -------------------------------------------------------------- |
-| `VITE_API_URL`   | `/api`            | Base URL of the EduTrack API                                   |
+| `VITE_API_URL`   | `/api`            | Base URL of the Ashlar API                                     |
 | `VITE_USE_MOCKS` | on in development | `false` calls the real backend; `true` forces mocks in a build |
 
 ### Mock API
@@ -34,7 +34,7 @@ Built-in test hooks, kept from the design:
 
 | Try                                                    | You see                          |
 | ------------------------------------------------------ | -------------------------------- |
-| Sign in as `kemi@edutrack.ng` / `bayo@edutrack.ng`     | Suspended / deactivated notices  |
+| Sign in as `kemi@ashlar.ng` / `bayo@ashlar.ng`         | Suspended / deactivated notices  |
 | An admin or invitee email containing `fail`            | Provisioning / invitation errors |
 | `/reset-password?token=expired` then submit            | Expired reset link               |
 | `/accept-invitation/u6` · `/accept-invitation/expired` | Invitation flow / expired link   |

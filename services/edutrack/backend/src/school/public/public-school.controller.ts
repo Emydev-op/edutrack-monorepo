@@ -29,7 +29,7 @@ export class PublicSchoolController {
     description:
       'Read by the school entry page and the teacher, parent and student sign-in pages to show ' +
       'the school’s name, logo and colour before anyone signs in. The school comes from the ' +
-      'address: `greenfield.edutrack.ng` (or `greenfield.localhost` locally). From curl or ' +
+      'address: `greenfield.ashlar.ng` (or `greenfield.localhost` locally). From curl or ' +
       'Postman set the `Host` header, e.g. `Host: greenfield.localhost`. Public details only.',
   })
   @ApiHeader({

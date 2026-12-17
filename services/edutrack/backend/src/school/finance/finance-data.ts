@@ -520,7 +520,7 @@ export async function loadFinance(db: TenantTx, schoolId: string, now: Date): Pr
       })
     : [];
   const users = new Map(userRows.map((u) => [u.id, `${u.firstName} ${u.lastName}`]));
-  const who = (id: string | null | undefined) => (id ? (users.get(id) ?? 'EduTrack') : 'EduTrack');
+  const who = (id: string | null | undefined) => (id ? (users.get(id) ?? 'Ashlar') : 'Ashlar');
 
   /* ---------- Academic frame ---------- */
 
@@ -882,7 +882,7 @@ export async function loadFinance(db: TenantTx, schoolId: string, now: Date): Pr
       ? who(p.recordedById)
       : p.claimedByGuardianId
         ? `${guardianNames.get(p.claimedByGuardianId) ?? p.payerName} · Parent Portal`
-        : 'EduTrack',
+        : 'Ashlar',
     recordedOn: lagosIso(p.createdAt),
     verifiedBy: p.verifiedById ? who(p.verifiedById) : null,
     verifiedOn: p.verifiedAt ? lagosIso(p.verifiedAt) : null,

@@ -104,7 +104,7 @@ export class HistoryService {
       rows.map((e) => ({
         id: e.id,
         when: formatStamp(e.createdAt),
-        actor: e.actorName ?? 'EduTrack',
+        actor: e.actorName ?? 'Ashlar',
         summary: e.summary,
         schoolName: e.school?.name ?? '—',
         entity: e.entityType,

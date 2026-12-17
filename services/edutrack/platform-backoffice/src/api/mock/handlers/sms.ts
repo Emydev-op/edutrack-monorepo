@@ -38,7 +38,7 @@ function smsOf(id: string): SchoolSms {
       allowancePerTerm: allowance,
       balance: fresh ? 0 : allowance - used,
       usedThisTerm: used,
-      sender: 'EDUTRACK',
+      sender: 'ASHLAR',
       senderId: requests[0]
         ? { name: requests[0].name, status: requests[0].status }
         : { name: '', status: 'Not requested' },
@@ -52,7 +52,7 @@ function smsOf(id: string): SchoolSms {
               kind: 'Used',
               units: -used,
               detail: 'Announcements and automatic messages this term',
-              by: 'EduTrack',
+              by: 'Ashlar',
             },
             {
               id: 'l1',
@@ -60,7 +60,7 @@ function smsOf(id: string): SchoolSms {
               kind: 'Plan allowance',
               units: allowance,
               detail: `${school.plan} plan · SMS units for the term`,
-              by: 'EduTrack',
+              by: 'Ashlar',
             },
           ],
     };
@@ -109,7 +109,7 @@ function decide(id: string, approve: boolean, note: string) {
   Object.assign(r, {
     status: approve ? 'Approved' : 'Rejected',
     decidedAt: stamp,
-    note: note || (approve ? 'Approved by EduTrack.' : ''),
+    note: note || (approve ? 'Approved by Ashlar.' : ''),
   });
   s.senderId = { name: r.name, status: r.status };
   if (approve) s.sender = r.name;

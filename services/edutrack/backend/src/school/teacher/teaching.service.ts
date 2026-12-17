@@ -40,7 +40,7 @@ const role = (type: string) =>
   type === 'PART_TIME' ? ('Part-time' as const) : ('Subject teacher' as const);
 
 /**
- * Teacher Workspace (`<slug>.edutrack.ng/teacher`): the frame (who I am, terms and the clock, my
+ * Teacher Workspace (`<slug>.ashlar.ng/teacher`): the frame (who I am, terms and the clock, my
  * scope, search) and Teaching (my classes, subjects, students, timetable, lessons). Shapes follow
  * the Teacher Workspace mock (`teacher-portal/src/api/mock/handlers/shell.ts` and `teaching.ts`).
  * The lesson page shows the class's open assignment and newest material (homework module).

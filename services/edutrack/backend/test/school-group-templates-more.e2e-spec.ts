@@ -79,7 +79,7 @@ describe('Group templates: term dates, subjects, policies, branding; group annou
         where: { schoolId: { in: [greenfield, crestview] } },
       }),
     };
-    tolu = authed(t, (await signIn(t, 'tolu@edutrack.ng', { portal: 'platform' })).token);
+    tolu = authed(t, (await signIn(t, 'tolu@ashlar.ng', { portal: 'platform' })).token);
     const g = (await tolu.post('/api/v1/platform/groups').send({ name: `More ${suffix}` })).body
       .data;
     groupId = g.id;

@@ -272,7 +272,7 @@ const firstInvoice = computed(() => receipt.value?.allocations[0]?.invoiceId ?? 
       :description="
         account
           ? `${account.name} · fee payer ${account.payer ?? 'not linked'} · outstanding ${formatNaira(account.outstanding)}`
-          : 'Money the school has received for a student’s fees. EduTrack doesn’t collect money; record what reached the school’s account or cash office.'
+          : 'Money the school has received for a student’s fees. Ashlar doesn’t collect money; record what reached the school’s account or cash office.'
       "
     />
   </div>

@@ -15,7 +15,7 @@ import { PlatformSmsService } from './platform-sms.service.js';
 
 /**
  * A school's SMS in the back office: units (balance, ledger, top-ups) and sender ID approval.
- * Until EduTrack approves a school's sender ID, its SMS goes out as "EDUTRACK".
+ * Until Ashlar approves a school's sender ID, its SMS goes out as "ASHLAR".
  */
 @ApiTags('platform · sms')
 @Controller('platform')

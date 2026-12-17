@@ -26,7 +26,7 @@ export class SchoolProfileController {
   @ApiOperation({
     summary: 'The school’s details, plan and change history',
     description:
-      'Legal name, ownership, sections and plan are set by EduTrack and only shown. The logo ' +
+      'Legal name, ownership, sections and plan are set by Ashlar and only shown. The logo ' +
       'comes back as `logo.dataUrl`, a signed link valid for an hour.',
   })
   @ApiOkResponse({ type: SchoolProfileResponse })
