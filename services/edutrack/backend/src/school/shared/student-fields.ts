@@ -5,7 +5,7 @@ import type { TenantTx } from './tenant-tx.js';
 /** How a subject-choice field sets the student's subjects. */
 export type SubjectChoice = 'religious' | 'electives';
 
-/** One of EduTrack's ready-made student fields, offered in Setup › Student fields. */
+/** One of Ashlar's ready-made student fields, offered in Setup › Student fields. */
 export interface CatalogField {
   key: string;
   label: string;

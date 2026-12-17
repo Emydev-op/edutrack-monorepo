@@ -107,7 +107,7 @@ export class InvitationService {
       status: inv.status === 'ACCEPTED' ? ('accepted' as const) : ('pending' as const),
       email: inv.email ?? inv.user.email ?? '',
       /**
-       * The person already has an EduTrack password (invited to another school, or a parent of
+       * The person already has an Ashlar password (invited to another school, or a parent of
        * children in two schools): accepting confirms that password instead of creating one, and
        * keeps their name.
        */

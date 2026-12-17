@@ -546,7 +546,7 @@ enum StudentFieldKind {
 }
 
 /// Something extra the school records about each student, chosen in Setup › Student fields: one
-/// of EduTrack's ready-made fields (`builtIn`, e.g. blood group, religious studies) or one the
+/// of Ashlar's ready-made fields (`builtIn`, e.g. blood group, religious studies) or one the
 /// school created. Shown in the admission form, the student's profile and the import template.
 /// Subject-choice fields (`religious_studies`, `electives`) set the student's subjects instead of
 /// a value.
@@ -560,7 +560,7 @@ model StudentField {
   /// The choices, for CHOICE fields the school made.
   options   String[]         @default([])
   required  Boolean          @default(false)
-  /// One of EduTrack's ready-made fields, or false for the school's own.
+  /// One of Ashlar's ready-made fields, or false for the school's own.
   builtIn   Boolean          @default(false) @map("built_in")
   position  Int              @default(0)
   createdAt DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)

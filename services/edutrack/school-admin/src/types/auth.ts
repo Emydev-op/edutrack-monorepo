@@ -63,7 +63,7 @@ export interface Invitation {
   invitedBy: string;
   expiresIn: string;
   status: 'pending' | 'accepted' | 'expired';
-  /** Already has an EduTrack password (another school): accepting adds this school to it. */
+  /** Already has an Ashlar password (another school): accepting adds this school to it. */
   hasAccount?: boolean;
 }
 

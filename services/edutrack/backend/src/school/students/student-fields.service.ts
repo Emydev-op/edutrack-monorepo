@@ -26,7 +26,7 @@ const unprocessable = (field: string, message: string) =>
 
 /**
  * Setup › Student fields: the extra things a school records about each student, picked from
- * EduTrack's ready-made fields or created by the school, and their values on each student.
+ * Ashlar's ready-made fields or created by the school, and their values on each student.
  */
 @Injectable()
 export class StudentFieldsService {
