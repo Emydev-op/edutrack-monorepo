@@ -4,6 +4,7 @@ import { Injectable } from '@nestjs/common';
 import { Clock } from '../../common/clock/clock.js';
 import { choiceOptions, pickRule, requireChoices, saveChoices } from '../shared/subject-choices.js';
 import { boardsAt } from '../boarding/boarding-use.js';
+import { readFieldValues, studentFields } from '../shared/student-fields.js';
 import { RequestContext } from '../../common/context/request-context.js';
 import { AppException } from '../../common/errors/app.exception.js';
 import { displayPhone, formatDay } from '../../platform/shared/format.js';
@@ -414,6 +415,14 @@ export class AdmissionsService {
         )
       : null;
 
+    // The school's own student fields (Setup › Student fields).
+    const extra = readFieldValues(await studentFields(this.db), dto.extraFields);
+    if (Object.keys(extra.errors).length)
+      throw AppException.validation(
+        Object.fromEntries(Object.entries(extra.errors).map(([k, v]) => [`extraFields.${k}`, v])),
+        Object.values(extra.errors)[0],
+      );
+
     if (dto.boarding && !(await boardsAt(this.db, branch.id, arm.levelId)))
       throw unprocessable(
         `${branch.name} doesn’t take boarders in ${arm.levelName}.`,
@@ -465,6 +474,7 @@ export class AdmissionsService {
             ? (stateOf(dto.stateOfOrigin) ?? dto.stateOfOrigin)
             : null,
           previousSchool: dto.previousSchool || null,
+          extraFields: Object.fromEntries(Object.entries(extra.values).filter(([, v]) => v)),
           status: guardianRow ? 'ACTIVE' : 'INCOMPLETE_PROFILE',
           admissionType: ADMISSION_TYPE_OF[dto.admissionType],
           admittedOn,

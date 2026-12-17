@@ -46,8 +46,9 @@ const excuseReason = ref('');
 const errors = ref<{ score?: string; feedback?: string; reason?: string; form?: string }>({});
 
 // Reset the form when the record (or the student) changes.
+// Separate sources, so a refetch of the same record doesn't wipe what is being typed.
 watch(
-  () => [s.value?.id, s.value?.status, s.value?.score, s.value?.feedback] as const,
+  [() => s.value?.id, () => s.value?.status, () => s.value?.score, () => s.value?.feedback],
   () => {
     score.value =
       s.value?.score === null || s.value?.score === undefined ? '' : String(s.value.score);

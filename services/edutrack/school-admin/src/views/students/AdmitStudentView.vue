@@ -24,6 +24,7 @@ import { useUnsavedChanges } from '@edutrack/app-kit/composables/useUnsavedChang
 import { formatNaira } from '@edutrack/app-kit/lib/format';
 
 import { useBoardingSettingsQuery } from '@/api/services/boarding';
+import { useStudentFieldsQuery } from '@/api/services/settings';
 import {
   useAdmissionMatchesQuery,
   useAdmissionOptionsQuery,
@@ -34,7 +35,9 @@ import {
   useGuardiansQuery,
 } from '@/api/services/students';
 import FileUpload from '@/components/school/FileUpload.vue';
+import StudentFieldInput from '@/components/students/StudentFieldInput.vue';
 import SubjectPicker from '@/components/students/SubjectPicker.vue';
+import { fieldDisplay, fieldErrorsFrom, fieldProblems } from '@/lib/student-fields';
 import { choiceProblems, keepOffered, namesOf } from '@/lib/subject-choices';
 import { routesPath } from '@/router/routes-path';
 import type { AdmitResult, FileRef, Gender } from '@/types';
@@ -98,6 +101,23 @@ const blank = () => ({
 });
 const d = reactive(blank());
 const docs = reactive<Record<string, FileRef | null>>({ birth: null, photo: null, report: null });
+/**
+ * The school's own student fields (Settings › Students), by key. Subject-choice fields are asked
+ * in the Subjects step. Their errors are keyed `extra.<key>` so they can't clash with the form's.
+ */
+const { data: fieldSettings } = useStudentFieldsQuery();
+const extraFields = computed(
+  () => fieldSettings.value?.fields.filter((f) => !f.subjectChoice) ?? [],
+);
+const extra = reactive<Record<string, string>>({});
+watch(
+  extraFields,
+  (fields) => {
+    for (const f of fields) extra[f.key] ??= '';
+  },
+  { immediate: true },
+);
+const extraError = (key: string) => errors.value[`extra.${key}`];
 const step = ref(0);
 const errors = ref<Record<string, string>>({});
 const serverError = ref('');
@@ -143,11 +163,15 @@ watch(
 const draft = useStorage<string | null>('edutrack.school-admin.admission-draft', null);
 const hasDraft = computed(() => !!draft.value && !d.firstName && !applicationId.value);
 function saveDraft() {
-  draft.value = JSON.stringify({ d, step: step.value });
+  draft.value = JSON.stringify({ d, step: step.value, extra });
   toast.success('Draft saved on this device. Resume it from Start admission.');
 }
 function resumeDraft() {
-  const saved = JSON.parse(draft.value ?? '{}') as { d?: Partial<typeof d>; step?: number };
+  const saved = JSON.parse(draft.value ?? '{}') as {
+    d?: Partial<typeof d>;
+    step?: number;
+    extra?: Record<string, string>;
+  };
   // Only the fields this version knows (older drafts kept a religious code and one elective).
   const known = Object.keys(blank()) as (keyof typeof d)[];
   Object.assign(
@@ -161,10 +185,14 @@ function resumeDraft() {
       d,
       keepOffered(subjectOffer.value, { religious: d.religious, electives: d.electives }),
     );
+  Object.assign(extra, saved.extra ?? {});
   step.value = saved.step ?? 0;
 }
 
-const dirty = computed(() => JSON.stringify(d) !== JSON.stringify(blank()));
+const dirty = computed(
+  () =>
+    JSON.stringify(d) !== JSON.stringify(blank()) || Object.values(extra).some((v) => !!v.trim()),
+);
 useUnsavedChanges(() => dirty.value && !result.value);
 
 /* Possible duplicate and sibling, from the name. */
@@ -281,6 +309,8 @@ function validate(i: number) {
     if (!d.surname.trim()) e.surname = 'Enter the surname';
     if (!d.firstName.trim()) e.firstName = 'Enter the first name';
     if (!d.dateOfBirth) e.dateOfBirth = 'Enter the date of birth';
+    for (const [k, v] of Object.entries(fieldProblems(extraFields.value, extra)))
+      e[`extra.${k}`] = v;
   }
   if (i === 1) {
     if (d.guardianMode === 'link' && !d.guardianId) e.guardianId = 'Choose the guardian to link';
@@ -367,6 +397,13 @@ async function submit() {
       billing: d.billing,
       siblingDiscount: showSibling.value && d.siblingDiscount,
       ...(canBoard.value ? { boarding: d.boarding } : {}),
+      ...(extraFields.value.length
+        ? {
+            extraFields: Object.fromEntries(
+              extraFields.value.map((f) => [f.key, extra[f.key]?.trim() || null]),
+            ),
+          }
+        : {}),
     });
     admittedBoarder.value = canBoard.value && d.boarding;
     draft.value = null;
@@ -387,7 +424,13 @@ async function submit() {
     );
     const fields = getApiErrorFields(e);
     const subjectError = fields['subjects.religious'] ?? fields['subjects.electives'];
-    if (subjectError) {
+    const extraErrors = fieldErrorsFrom(fields, 'extraFields');
+    if (Object.keys(extraErrors).length) {
+      errors.value = Object.fromEntries(
+        Object.entries(extraErrors).map(([k, v]) => [`extra.${k}`, v]),
+      );
+      step.value = 0;
+    } else if (subjectError) {
       errors.value = { subjects: subjectError };
       step.value = 3;
     } else if (fields.boarding) {
@@ -400,6 +443,7 @@ async function submit() {
 function restart() {
   Object.assign(d, blank());
   Object.assign(docs, { birth: null, photo: null, report: null });
+  for (const k of Object.keys(extra)) extra[k] = '';
   step.value = 0;
   errors.value = {};
   result.value = null;
@@ -415,6 +459,7 @@ const review = computed(() => [
       ['Date of birth', d.dateOfBirth],
       ['State of origin', d.stateOfOrigin],
       ['Previous school', d.previousSchool],
+      ...extraFields.value.map((f) => [f.label, fieldDisplay(f.kind, extra[f.key] ?? '')]),
     ],
   },
   {
@@ -644,6 +689,19 @@ const chip = (on: boolean, full = false) =>
               placeholder="e.g. Little Angels School, Ikeja"
             />
           </FieldShell>
+          <template v-if="extraFields.length">
+            <h3 class="border-t border-divider pt-4 text-sm font-semibold">More details</h3>
+            <div class="grid gap-4 sm:grid-cols-3">
+              <StudentFieldInput
+                v-for="f in extraFields"
+                :id="`ad-x-${f.key}`"
+                :key="f.key"
+                v-model="extra[f.key]"
+                :field="f"
+                :error="extraError(f.key)"
+              />
+            </div>
+          </template>
         </template>
 
         <!-- 2 · Guardian -->

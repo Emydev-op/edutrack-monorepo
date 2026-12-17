@@ -25,7 +25,8 @@ import { FeesService } from './fees.service.js';
 /**
  * School Admin › Finance › Fees: fee items, fee structures per term and branch, discounts,
  * payment plans and billing settings. Reading needs `finance.view`, changing `finance.invoice`
- * (whole-school admins only: section admins can look but not change finance).
+ * (whole-school admins only: section admins can look but not change finance). Adding or changing
+ * discounts and payment plans also needs the plan's Discounts & payment plans module.
  */
 @ApiTags('school · finance')
 @Portals('SCHOOL_ADMIN')
@@ -147,6 +148,7 @@ export class FeesController {
 
   @ResponseMessage((d: { name: string }) => `${d.name} added.`)
   @Post('discounts')
+  @RequiresModule('discounts')
   @RequirePermission('finance.invoice')
   @ApiOperation({ summary: 'Add a discount (sibling, staff child, scholarship, custom)' })
   @ApiUnprocessableEntityResponse({ description: 'VALIDATION' })
@@ -156,6 +158,7 @@ export class FeesController {
 
   @ResponseMessage((d: { name: string }) => `${d.name} saved.`)
   @Put('discounts/:id')
+  @RequiresModule('discounts')
   @RequirePermission('finance.invoice')
   @ApiOperation({ summary: 'Edit a discount (applies to invoices created from now on)' })
   @ApiNotFoundResponse({ description: 'DISCOUNT_NOT_FOUND' })
@@ -173,6 +176,7 @@ export class FeesController {
 
   @ResponseMessage((p: { name: string }) => `${p.name} added.`)
   @Post('plans')
+  @RequiresModule('discounts')
   @RequirePermission('finance.invoice')
   @ApiOperation({ summary: 'Add an installment plan' })
   @ApiUnprocessableEntityResponse({ description: 'VALIDATION' })
@@ -182,6 +186,7 @@ export class FeesController {
 
   @ResponseMessage((p: { name: string }) => `${p.name} saved.`)
   @Put('plans/:id')
+  @RequiresModule('discounts')
   @RequirePermission('finance.invoice')
   @ApiOperation({ summary: 'Edit an installment plan' })
   @ApiNotFoundResponse({ description: 'PLAN_NOT_FOUND' })
@@ -191,6 +196,7 @@ export class FeesController {
 
   @ResponseMessage((p: { name: string }) => `${p.name} is now the default plan.`)
   @Post('plans/:id/default')
+  @RequiresModule('discounts')
   @HttpCode(200)
   @RequirePermission('finance.invoice')
   @ApiOperation({ summary: 'Make a plan the default for new invoices' })
@@ -204,6 +210,7 @@ export class FeesController {
       `${p.name} ${p.status === 'Active' ? 'reactivated' : 'deactivated'}.`,
   )
   @Post('plans/:id/toggle')
+  @RequiresModule('discounts')
   @HttpCode(200)
   @RequirePermission('finance.invoice')
   @ApiOperation({ summary: 'Deactivate or reactivate a plan (not the default)' })

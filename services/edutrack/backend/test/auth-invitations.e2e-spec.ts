@@ -50,6 +50,7 @@ describe('Invitations (e2e)', () => {
       schoolName: 'Greenfield Academy',
       invitedBy: 'Mrs. Adaeze Okonkwo · Principal',
       expiresIn: 'In 7 days',
+      hasAccount: false,
     });
   });
 
@@ -120,6 +121,8 @@ describe('Invitations (e2e)', () => {
 
   it('asks an existing account for its current password instead of replacing it', async () => {
     // Kemi Lawal already has a password (seeded); her School Admin invitation is pending.
+    // The accept page is told, so it asks for that password instead of a new one.
+    expect((await lookup('GFA-INV-LAWAL')).body.data.hasAccount).toBe(true);
     const wrong = await accept('GFA-INV-LAWAL', {
       firstName: 'Kemi',
       lastName: 'Lawal',

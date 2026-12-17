@@ -394,6 +394,14 @@ const STEP_SEEDS: StepSeed[] = [
     true,
     'Needs: Staff, Subjects',
   ],
+  [
+    'People',
+    'Student Fields',
+    'Choose or create extra things to record about each student',
+    r.settings,
+    false,
+    false,
+  ],
   ['People', 'Students', '1,248 enrolled for 2026/2027', r.students.list, true, true],
   [
     'People',
@@ -443,6 +451,7 @@ const NEW_SCHOOL_DESCRIPTIONS: Record<string, string> = {
   'Organogram & Roles': 'Positions and what each role can do',
   Staff: 'Add teachers and office staff',
   'Teacher Assignments': 'Who teaches which subject in which class',
+  'Student Fields': 'Choose or create extra things to record about each student',
   Students: 'Admit students or import them from a spreadsheet',
   'Parents / Guardians': 'Link guardians so they can use the Parent Portal',
   Fees: 'Fee items by class and term',

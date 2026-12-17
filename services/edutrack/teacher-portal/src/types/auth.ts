@@ -60,6 +60,8 @@ export interface Invitation {
   invitedBy: string;
   expiresOn: string;
   status: 'pending' | 'accepted' | 'expired';
+  /** Already has an EduTrack password (another school): accepting adds this school to it. */
+  hasAccount?: boolean;
 }
 
 export interface AcceptInvitationPayload {

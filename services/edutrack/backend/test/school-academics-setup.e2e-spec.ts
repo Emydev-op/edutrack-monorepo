@@ -86,7 +86,7 @@ describe('School academics and setup (e2e)', () => {
         foundationComplete: true,
         foundationSteps: ['school-profile', 'academic-session', 'classes-arms'],
       });
-      expect(s.steps).toHaveLength(16);
+      expect(s.steps).toHaveLength(17);
       expect(step(s, 'academic-sections')).toMatchObject({
         done: true,
         auto: true,

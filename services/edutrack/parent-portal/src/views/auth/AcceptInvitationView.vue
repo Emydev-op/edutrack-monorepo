@@ -4,9 +4,11 @@ import { Skeleton } from '@edutrack/ui/components/skeleton';
 import { Spinner } from '@edutrack/ui/components/spinner';
 import { StatusBadge } from '@edutrack/ui/components/status-badge';
 import { LockIcon } from '@lucide/vue';
+import { toTypedSchema } from '@vee-validate/yup';
 import { useForm } from 'vee-validate';
 import { computed, ref, watch } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
+import * as yup from 'yup';
 
 import InlineNotice from '@edutrack/app-kit/components/common/InlineNotice.vue';
 import ResultIcon from '@edutrack/app-kit/components/common/ResultIcon.vue';
@@ -30,9 +32,22 @@ import AuthHeading from './AuthHeading.vue';
 /**
  * A parent's invitation: what the school linked (the children), then activation in three steps:
  * confirm details, create a password, ready. An expired invitation asks them to contact the
- * school (the school sends a new one).
+ * school (the school sends a new one). A parent who already has an EduTrack account (children
+ * at another school) skips the details and enters their existing password instead.
  */
 const STEPS = ['Invitation', 'Confirm details', 'Password', 'Ready'];
+const EXISTING_STEPS = ['Invitation', 'Your password', 'Ready'];
+
+/** Their current password may predate today’s policy, so it only has to be filled in. */
+const existingAccountSchema = toTypedSchema(
+  yup.object({
+    firstName: yup.string(),
+    lastName: yup.string(),
+    phone: yup.string(),
+    password: yup.string().required('Enter your EduTrack password'),
+    confirmPassword: yup.string(),
+  }),
+);
 
 const route = useRoute();
 const router = useRouter();
@@ -45,6 +60,10 @@ const login = useLoginMutation();
 const step = ref(0);
 const failure = ref('');
 const used = ref(false);
+const hasAccount = computed(() => !!invitation.value?.hasAccount);
+const steps = computed(() => (hasAccount.value ? EXISTING_STEPS : STEPS));
+// The existing-account flow skips the details step.
+const currentStep = computed(() => (hasAccount.value ? Math.max(step.value - 1, 0) : step.value));
 const code = computed(() => errorCodeOf(error.value));
 const expired = computed(() => code.value === 'INVITATION_EXPIRED');
 const invalidLink = computed(
@@ -62,7 +81,7 @@ const initials = (name: string) =>
     .toUpperCase();
 
 const { values, validateField, resetForm, setFieldError } = useForm({
-  validationSchema: activationSchema,
+  validationSchema: computed(() => (hasAccount.value ? existingAccountSchema : activationSchema)),
   // Steps unmount as you move through them; keep what was typed for the final request.
   keepValuesOnUnmount: true,
   initialValues: { firstName: '', lastName: '', phone: '', password: '', confirmPassword: '' },
@@ -94,11 +113,13 @@ async function activate() {
   if (!ok.every((r) => r.valid)) return;
   failure.value = '';
   try {
+    // An existing account keeps its name and phone; the API ignores what's sent for them.
+    const inv = hasAccount.value ? invitation.value : undefined;
     await accept.mutateAsync({
       token: token.value,
-      firstName: values.firstName ?? '',
-      lastName: values.lastName ?? '',
-      phone: values.phone ?? '',
+      firstName: inv ? inv.firstName : (values.firstName ?? ''),
+      lastName: inv ? inv.lastName : (values.lastName ?? ''),
+      phone: inv ? '' : (values.phone ?? ''),
       password: values.password ?? '',
     });
     step.value = 3;
@@ -182,7 +203,7 @@ async function enter() {
     </template>
 
     <template v-else-if="invitation">
-      <StepIndicator v-if="step > 0" :steps="STEPS" :current="step" size="sm" />
+      <StepIndicator v-if="step > 0" :steps="steps" :current="currentStep" size="sm" />
 
       <!-- 1. The invitation -->
       <template v-if="step === 0">
@@ -234,7 +255,11 @@ async function enter() {
             </li>
           </ul>
         </div>
-        <Button size="lg" class="h-12" @click="step = 1">Accept invitation</Button>
+        <p v-if="hasAccount" class="text-[13px] text-muted-foreground">
+          You already have an EduTrack account with {{ invitation.email }}. Accepting adds
+          {{ invitation.schoolName }} to it.
+        </p>
+        <Button size="lg" class="h-12" @click="step = hasAccount ? 2 : 1">Accept invitation</Button>
         <p class="text-[13px] text-muted-foreground">
           Not you, or a child is missing? Contact the school office before you continue.
         </p>
@@ -303,7 +328,57 @@ async function enter() {
         </div>
       </form>
 
-      <!-- 3. Password -->
+      <!-- 3. Password: an existing account enters the one it already has -->
+      <form
+        v-else-if="step === 2 && hasAccount"
+        class="flex flex-col gap-4.5"
+        novalidate
+        @submit.prevent="activate"
+      >
+        <AuthHeading
+          title="Enter your EduTrack password"
+          :description="`The password you already use with ${invitation.email}.`"
+        />
+        <InlineNotice
+          v-if="failure"
+          tone="error"
+          title="We couldn’t accept the invitation."
+          :description="failure"
+          role="alert"
+        />
+        <FormInput
+          name="password"
+          label="Password"
+          type="password"
+          autocomplete="current-password"
+          placeholder="Your EduTrack password"
+          required
+        >
+          <template #label-aside>
+            <RouterLink
+              :to="{ name: routesPath.auth.forgot.name }"
+              class="font-medium text-primary hover:underline"
+              >Forgot password?</RouterLink
+            >
+          </template>
+        </FormInput>
+        <div class="flex gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="lg"
+            class="h-12 flex-1"
+            :disabled="accept.isPending.value"
+            @click="step = 0"
+            >Back</Button
+          >
+          <Button type="submit" size="lg" class="h-12 flex-[2]" :disabled="accept.isPending.value">
+            <Spinner v-if="accept.isPending.value" />
+            {{ accept.isPending.value ? 'Accepting…' : 'Accept invitation' }}
+          </Button>
+        </div>
+      </form>
+
       <form
         v-else-if="step === 2"
         class="flex flex-col gap-4.5"
@@ -360,6 +435,13 @@ async function enter() {
       <template v-else>
         <ResultIcon tone="success" centered />
         <AuthHeading
+          v-if="hasAccount"
+          title="Invitation accepted"
+          :description="`${invitation.schoolName} is added to your account. Keep signing in with your usual EduTrack password.`"
+          centered
+        />
+        <AuthHeading
+          v-else
           title="Your Parent Portal is ready"
           description="Your account has been activated. You can now see your children’s school information."
           centered
