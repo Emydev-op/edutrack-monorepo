@@ -195,8 +195,8 @@ export class SessionsService {
   }
 
   /** Closing checklist for the active term, from its result sheets. */
-  /** Whether a term ended before the school started on EduTrack (its results were kept on paper). */
-  private async beforeEduTrack(term: { endsOn: Date }) {
+  /** Whether a term ended before the school started on Ashlar (its results were kept on paper). */
+  private async beforeAshlar(term: { endsOn: Date }) {
     const sub = await this.db.subscription.findFirst({ select: { startedOn: true } });
     return !!sub && isoDate(term.endsOn) < isoDate(sub.startedOn);
   }
@@ -210,9 +210,9 @@ export class SessionsService {
         select: { status: true, armId: true, _count: { select: { entries: true } } },
       }),
       this.db.resultPublication.findMany({ where: { termId: term.id }, select: { armId: true } }),
-      this.beforeEduTrack(term),
+      this.beforeAshlar(term),
     ]);
-    // A term from before the school used EduTrack: sheets nobody filled in (opened by a teacher
+    // A term from before the school used Ashlar: sheets nobody filled in (opened by a teacher
     // or the office before the term was closed) don't hold it up, and are removed when it closes.
     const sheets = past ? all.filter((s) => !untouched(s)) : all;
     const notIn = sheets.filter((s) => ['NOT_STARTED', 'DRAFT'].includes(s.status)).length;
@@ -255,7 +255,7 @@ export class SessionsService {
         detail: armIds.length
           ? `${pub} of ${plural(armIds.length, 'class', 'classes')} published`
           : 'No results recorded this term',
-        // A term with no result sheets (results not kept in EduTrack yet) has nothing to wait for.
+        // A term with no result sheets (results not kept in Ashlar yet) has nothing to wait for.
         status:
           !armIds.length || pub === armIds.length ? 'Complete' : pub ? 'In progress' : 'Pending',
         to: results,
@@ -276,7 +276,7 @@ export class SessionsService {
         ? [
             {
               label: 'Past results',
-              detail: `${term.name} ended before your school started on EduTrack. Upload its results from your records (Results › Upload past results) so averages and promotion include them. You can do this after closing too.`,
+              detail: `${term.name} ended before your school started on Ashlar. Upload its results from your records (Results › Upload past results) so averages and promotion include them. You can do this after closing too.`,
               status: 'Optional' as const,
               to: results,
             },
@@ -380,7 +380,7 @@ export class SessionsService {
             from && copy.length
               ? `Configuration copied from ${from.name}`
               : first
-                ? 'First session on Edutrack'
+                ? 'First session on Ashlar'
                 : 'Started blank',
           copiedFromId: from && copy.length ? from.id : null,
         },
@@ -674,7 +674,7 @@ export class SessionsService {
         HttpStatus.CONFLICT,
       );
     const next = session.terms.find((t) => t.sequence > term.sequence && t.status === 'UPCOMING');
-    const past = await this.beforeEduTrack(term);
+    const past = await this.beforeAshlar(term);
     await this.db.$transaction(async (tx) => {
       if (past)
         await tx.resultSheet.deleteMany({

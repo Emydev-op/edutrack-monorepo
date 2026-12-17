@@ -445,7 +445,7 @@ export class GroupReportsService {
   async workbook(auth: AuthUserContext, period: Period = 'current') {
     const r = await this.report(auth, period);
     const wb = new ExcelJS.Workbook();
-    wb.creator = 'EduTrack';
+    wb.creator = 'Ashlar';
     const MONEY = '"₦"#,##0.00';
     const add = (
       name: string,

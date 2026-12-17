@@ -755,7 +755,7 @@ const selectClass = 'h-9 w-full rounded-md border bg-card px-2.5 text-sm';
               v-if="hasSms && !pv.enough"
               tone="warning"
               title="Not enough SMS units"
-              :description="`This needs ${fmtCount(pv.smsUnits)} units and your school has ${fmtCount(pv.credit)}, so ${fmtCount(pv.smsSendable)} of ${fmtCount(pv.reach.SMS)} SMS can go out. The rest are marked “Not sent · out of SMS units” (retry them from Delivery logs after a top-up); in-app and email still go. Shorten the SMS, narrow the audience, or ask EduTrack to top up.`"
+              :description="`This needs ${fmtCount(pv.smsUnits)} units and your school has ${fmtCount(pv.credit)}, so ${fmtCount(pv.smsSendable)} of ${fmtCount(pv.reach.SMS)} SMS can go out. The rest are marked “Not sent · out of SMS units” (retry them from Delivery logs after a top-up); in-app and email still go. Shorten the SMS, narrow the audience, or ask Ashlar to top up.`"
             />
             <InlineNotice
               v-if="hasSms && pv.senderNote"

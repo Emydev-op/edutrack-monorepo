@@ -137,7 +137,7 @@ const actions = (s: StaffListRow): RowAction[] => [
   can('settings.users')
     ? [
         {
-          label: s.account === 'Invited' ? 'Resend invitation' : 'Invite to Edutrack',
+          label: s.account === 'Invited' ? 'Resend invitation' : 'Invite to Ashlar',
           icon: MailIcon,
           onSelect: () => void sendInvites([s.id]),
         },

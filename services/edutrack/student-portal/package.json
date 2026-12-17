@@ -2,7 +2,7 @@
   "name": "@edutrack/student-portal",
   "version": "0.1.0",
   "private": true,
-  "description": "EduTrack Student Portal — Students viewing timetables, assignments and results",
+  "description": "Ashlar Student Portal — Students viewing timetables, assignments and results",
   "type": "module",
   "scripts": {
     "dev": "vite",

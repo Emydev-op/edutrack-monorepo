@@ -883,7 +883,7 @@ export interface AttendanceArmDetail {
   summary: AttendanceArmRow;
   days: AttendanceDay[];
   students: AttendanceStudent[];
-  /** Students counted in the arm without a record on EduTrack; included in the day totals. */
+  /** Students counted in the arm without a record on Ashlar; included in the day totals. */
   others: number;
 }
 
@@ -956,7 +956,7 @@ export interface PromotionDecisionInput {
   reason: string;
 }
 
-/* ---------------- Past results (terms before EduTrack) ---------------- */
+/* ---------------- Past results (terms before Ashlar) ---------------- */
 
 /** A class arm's upload progress for a past term. */
 export interface PastResultsClass {
@@ -977,9 +977,9 @@ export interface PastResultsTerm {
   classes: PastResultsClass[];
 }
 
-/** Terms that ended before the school started on EduTrack, which take a paper-results upload. */
+/** Terms that ended before the school started on Ashlar, which take a paper-results upload. */
 export interface PastResultsOverview {
-  /** When the school started on EduTrack (ISO date); null when not known. */
+  /** When the school started on Ashlar (ISO date); null when not known. */
   startedOn: string | null;
   terms: PastResultsTerm[];
 }

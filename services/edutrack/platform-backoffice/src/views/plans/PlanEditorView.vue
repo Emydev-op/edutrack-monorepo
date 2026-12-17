@@ -413,7 +413,7 @@ const description = computed(() => {
       <div class="flex min-w-0 flex-col gap-4">
         <SectionCard
           title="Basics"
-          description="Shown to the Edutrack team when provisioning and on the school’s subscription page."
+          description="Shown to the Ashlar team when provisioning and on the school’s subscription page."
           class="px-5 py-4.5"
         >
           <div class="flex flex-col gap-3.5">

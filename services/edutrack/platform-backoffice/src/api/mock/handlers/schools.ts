@@ -317,7 +317,7 @@ mock.post('/v1/platform/schools', ({ body }) => {
     admin: `${admins[0]!.name} (invited)${admins.length > 1 ? ` +${admins.length - 1}` : ''}`,
     contactEmail: p.email,
     phone: p.phone,
-    subdomain: `${id}.edutrack.ng`,
+    subdomain: `${id}.ashlar.ng`,
     createdAt: 'Today',
     brandColor: p.brandColor,
   };

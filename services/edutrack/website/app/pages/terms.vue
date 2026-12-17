@@ -2,8 +2,8 @@
 definePageMeta({ footerCta: false });
 // Draft: kept out of search until it has had a legal review.
 usePageSeo({
-  title: 'Terms of service — EduTrack',
-  description: 'The terms that apply when a school uses EduTrack.',
+  title: 'Terms of service — Ashlar',
+  description: 'The terms that apply when a school uses Ashlar.',
   path: '/terms',
   noindex: true,
 });
@@ -34,13 +34,13 @@ usePageSeo({
         <p class="small" style="margin-top: 14px">Last updated: [date]</p>
         <div class="legal">
           <p>
-            These terms govern a school's use of EduTrack. By signing up or using EduTrack, the
-            school ("you") agrees to them. [Registered company name and address]
+            These terms govern a school's use of Ashlar. By signing up or using Ashlar, the school
+            ("you") agrees to them. [Registered company name and address]
           </p>
           <h2>1. The service</h2>
           <p>
-            EduTrack is school management software available in a web browser. The features
-            available to you depend on your plan, as described on our
+            Ashlar is school management software available in a web browser. The features available
+            to you depend on your plan, as described on our
             <a href="/pricing">Pricing page</a> and in your quote.
           </p>
           <h2>2. Your account</h2>
@@ -51,8 +51,8 @@ usePageSeo({
             </li>
             <li>Keep passwords private and switch off access for staff who leave.</li>
             <li>
-              You confirm you have the right to enter the information you put into EduTrack,
-              including information about students and parents.
+              You confirm you have the right to enter the information you put into Ashlar, including
+              information about students and parents.
             </li>
           </ul>
           <h2>3. Fees and payment</h2>
@@ -76,20 +76,20 @@ usePageSeo({
           </p>
           <h2>6. Your data</h2>
           <p>
-            Your school owns its data. We process it only to provide EduTrack to you, as described
-            in our <a href="/privacy">Privacy Policy</a>. On Growth and Enterprise plans you can
-            export your data at any time.
+            Your school owns its data. We process it only to provide Ashlar to you, as described in
+            our <a href="/privacy">Privacy Policy</a>. On Growth and Enterprise plans you can export
+            your data at any time.
           </p>
           <h2>7. Acceptable use</h2>
           <p>
-            Don't use EduTrack to send spam or unlawful messages, to attempt to access other
-            schools' information, or to interfere with the service.
+            Don't use Ashlar to send spam or unlawful messages, to attempt to access other schools'
+            information, or to interfere with the service.
           </p>
           <h2>8. Support and availability</h2>
           <p>
-            We provide support by WhatsApp, phone, email and in-app tickets. We work to keep
-            EduTrack available at all times, but there may be occasional maintenance or
-            interruptions. [Service level commitments, if any]
+            We provide support by WhatsApp, phone, email and in-app tickets. We work to keep Ashlar
+            available at all times, but there may be occasional maintenance or interruptions.
+            [Service level commitments, if any]
           </p>
           <h2>9. Liability</h2>
           <p>[Limitation of liability clause, to be drafted by counsel.]</p>
@@ -102,7 +102,7 @@ usePageSeo({
           </p>
           <h2>12. Contact</h2>
           <p>
-            Email <a href="mailto:support@edutrack.com">support@edutrack.com</a>, call or WhatsApp
+            Email <a href="mailto:support@ashlar.ng">support@ashlar.ng</a>, call or WhatsApp
             <a href="https://wa.me/2348158364325">0815 836 4325</a>.
           </p>
         </div>

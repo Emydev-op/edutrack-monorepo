@@ -15,7 +15,7 @@ describe('portal link templates', () => {
       validateEnv({
         ...base,
         TEACHER_PORTAL_URL_TEMPLATE: 'http://{slug}.localhost:5172/teacher',
-        PARENT_PORTAL_URL_TEMPLATE: 'https://{slug}.edutrack.ng/parent/',
+        PARENT_PORTAL_URL_TEMPLATE: 'https://{slug}.ashlar.ng/parent/',
       }),
     ).not.toThrow();
   });
@@ -36,13 +36,13 @@ describe('production settings', () => {
     ...base,
     NODE_ENV: 'production',
     JWT_SECRET: 'x'.repeat(48),
-    APP_BASE_DOMAIN: 'edutrack.ng',
+    APP_BASE_DOMAIN: 'ashlar.ng',
     TRUST_PROXY: '2',
-    PLATFORM_PORTAL_URL: 'https://console.edutrack.ng',
-    SCHOOL_ADMIN_PORTAL_URL: 'https://admin.edutrack.ng',
-    TEACHER_PORTAL_URL_TEMPLATE: 'https://{slug}.edutrack.ng/teacher',
-    PARENT_PORTAL_URL_TEMPLATE: 'https://{slug}.edutrack.ng/parent',
-    STUDENT_PORTAL_URL_TEMPLATE: 'https://{slug}.edutrack.ng/student',
+    PLATFORM_PORTAL_URL: 'https://console.ashlar.ng',
+    SCHOOL_ADMIN_PORTAL_URL: 'https://admin.ashlar.ng',
+    TEACHER_PORTAL_URL_TEMPLATE: 'https://{slug}.ashlar.ng/teacher',
+    PARENT_PORTAL_URL_TEMPLATE: 'https://{slug}.ashlar.ng/parent',
+    STUDENT_PORTAL_URL_TEMPLATE: 'https://{slug}.ashlar.ng/student',
     SMTP_HOST: 'smtp.example.com',
   };
 

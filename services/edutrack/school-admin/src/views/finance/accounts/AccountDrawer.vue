@@ -145,7 +145,7 @@ const onSubmit = handleSubmit(async (v) => {
       />
       <FormInput
         name="name"
-        label="Account name in EduTrack"
+        label="Account name in Ashlar"
         required
         placeholder="e.g. Fees collection · Main Campus"
       />

@@ -33,7 +33,7 @@ const fmt = (n: number) => n.toLocaleString('en-NG');
  * The plan's student and user limits. Students on roll count toward the student limit; staff with
  * a login (School Admin users and teachers, invited, active or suspended) toward the user limit;
  * parents and students never do. At a limit new admissions, imports and staff logins are refused
- * and EduTrack's back office is told, so billing can follow up. Existing records are untouched.
+ * and Ashlar's back office is told, so billing can follow up. Existing records are untouched.
  */
 @Injectable()
 export class PlanLimitsService {
@@ -82,7 +82,7 @@ export class PlanLimitsService {
     return usage(used, p.userLimit);
   }
 
-  /** Refuses adding `adding` students past the plan's limit (and tells EduTrack). */
+  /** Refuses adding `adding` students past the plan's limit (and tells Ashlar). */
   async requireStudents(adding = 1) {
     const p = await this.plan();
     if (!p.studentLimit) return;
@@ -102,7 +102,7 @@ export class PlanLimitsService {
   }
 
   /**
-   * Refuses another staff login past the plan's user limit (and tells EduTrack). Pass the
+   * Refuses another staff login past the plan's user limit (and tells Ashlar). Pass the
    * transaction when inviting several in one, so its own invitations count.
    */
   async requireUser(

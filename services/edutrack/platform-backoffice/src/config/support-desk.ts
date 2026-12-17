@@ -66,7 +66,7 @@ export const HOLD_REASONS: Choice[] = [
   ['Payment provider', 'Waiting on Paystack / Flutterwave'],
   ['SMS or WhatsApp provider', 'Waiting on the messaging gateway'],
   ['Scheduled fix', 'Fix ships in an upcoming release'],
-  ['Internal team', 'Waiting on another Edutrack team'],
+  ['Internal team', 'Waiting on another Ashlar team'],
 ];
 export const CLOSE_REASONS: Choice[] = [
   ['Duplicate', 'Already tracked in another ticket'],

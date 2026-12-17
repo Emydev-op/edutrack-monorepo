@@ -51,7 +51,7 @@ const NOTICES: Record<
   ACCOUNT_SUSPENDED: {
     tone: 'error',
     title: 'This account is suspended',
-    text: "You can't sign in while your account is suspended. Contact a Platform Administrator at admin@edutrack.ng.",
+    text: "You can't sign in while your account is suspended. Contact a Platform Administrator at admin@ashlar.ng.",
   },
   ACCOUNT_PENDING: {
     tone: 'info',
@@ -61,7 +61,7 @@ const NOTICES: Record<
   ACCOUNT_DEACTIVATED: {
     tone: 'neutral',
     title: 'This account has been deactivated',
-    text: "Deactivated accounts can't be used to sign in. If you've returned to EduTrack, ask an administrator to send a new invitation.",
+    text: "Deactivated accounts can't be used to sign in. If you've returned to Ashlar, ask an administrator to send a new invitation.",
   },
 };
 const notice = computed(() =>
@@ -95,7 +95,7 @@ const onSubmit = handleSubmit(async (values) => {
     />
     <AuthHeading
       title="Sign in"
-      description="Sign in to the EduTrack platform administration portal."
+      description="Sign in to the Ashlar platform administration portal."
     />
     <form class="flex flex-col gap-4.5" novalidate @submit="onSubmit">
       <FormInput
@@ -103,7 +103,7 @@ const onSubmit = handleSubmit(async (values) => {
         label="Work email"
         type="email"
         autocomplete="username"
-        placeholder="you@edutrack.ng"
+        placeholder="you@ashlar.ng"
       />
       <FormInput
         name="password"

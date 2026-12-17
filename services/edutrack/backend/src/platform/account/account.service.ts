@@ -96,7 +96,7 @@ export class AccountService {
       const taken = await this.prisma.user.findUnique({ where: { phone }, select: { id: true } });
       if (taken && taken.id !== userId)
         throw AppException.validation({
-          phone: 'This phone number is already used by another EduTrack account.',
+          phone: 'This phone number is already used by another Ashlar account.',
         });
     }
     const changed =

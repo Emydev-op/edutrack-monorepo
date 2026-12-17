@@ -37,7 +37,7 @@ const PORTAL_BY_NAME: Record<PortalName, Portal> = {
 };
 
 const PORTAL_TITLES: Record<Portal, string> = {
-  PLATFORM: 'the EduTrack back office',
+  PLATFORM: 'the Ashlar back office',
   SCHOOL_ADMIN: 'School Admin',
   TEACHER: 'the Teacher Workspace',
   PARENT: 'the Parent Portal',
@@ -84,9 +84,9 @@ export class AuthService {
     if (!HOST_PORTALS.has(portal)) return undefined;
     if (client.hostSchool) return client.hostSchool.id;
     if (client.unknownHostSlug)
-      throw AppException.notFound('We couldn’t find this school on EduTrack.', 'SCHOOL_NOT_FOUND');
+      throw AppException.notFound('We couldn’t find this school on Ashlar.', 'SCHOOL_NOT_FOUND');
     throw AppException.badRequest(
-      'Open your school’s EduTrack address (for example greenfield.edutrack.ng) to sign in.',
+      'Open your school’s Ashlar address (for example greenfield.ashlar.ng) to sign in.',
       'TENANT_REQUIRED',
     );
   }

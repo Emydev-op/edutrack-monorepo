@@ -29,7 +29,7 @@ const PERIOD_FROM_LABEL = Object.fromEntries(
   Object.entries(PERIOD_LABEL).map(([k, v]) => [v, k as BillingPeriod]),
 ) as Record<string, BillingPeriod>;
 
-/** Subscriptions EduTrack staff stopped on purpose; the group plan doesn't reopen them. */
+/** Subscriptions Ashlar staff stopped on purpose; the group plan doesn't reopen them. */
 const HELD = ['RESTRICTED', 'CANCELLED'];
 
 /** What a school pays for its plan on its own (when it leaves group billing). */
@@ -45,7 +45,7 @@ function ownPrice(plan: Plan, period: BillingPeriod): bigint {
 /**
  * One bill per group (Back office › Groups › Billing): the group has one plan at one agreed price
  * for the whole group, whatever the number of schools. Member schools' subscriptions follow it —
- * same plan, period and renewal date, with no price of their own — and EduTrack invoices the group,
+ * same plan, period and renewal date, with no price of their own — and Ashlar invoices the group,
  * not the schools. Recording the group's payment moves every school's renewal on. A school that
  * leaves the group, or a group that stops group billing, goes back to paying for its plan itself.
  */
@@ -228,7 +228,7 @@ export class GroupBillingService {
   /**
    * Keeps member schools' subscriptions on the group plan: same plan, period and renewal date,
    * no price of their own, and a lapsed school opened again once the group is paid up (schools
-   * EduTrack restricted or cancelled stay as they are). Schools no longer in the group, or in a
+   * Ashlar restricted or cancelled stay as they are). Schools no longer in the group, or in a
    * group without a plan, go back to their own price, keeping the renewal date already paid for.
    */
   async syncMembers(id: string, db: Db = this.prisma) {

@@ -34,7 +34,7 @@ enum SheetAction {
   CORRECTION_APPLIED
   /// The teacher took a submitted sheet back to Draft before anyone acted on it.
   RECALLED
-  /// Past results (a term from before the school used EduTrack) uploaded by the office.
+  /// Past results (a term from before the school used Ashlar) uploaded by the office.
   UPLOADED
 
   @@map("sheet_action")

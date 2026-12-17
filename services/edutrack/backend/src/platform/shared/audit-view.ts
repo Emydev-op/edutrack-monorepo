@@ -36,7 +36,7 @@ export function toAuditEntry(e: {
   return {
     id: e.id,
     timestamp: formatStamp(e.createdAt),
-    actor: e.actorName ?? 'EduTrack',
+    actor: e.actorName ?? 'Ashlar',
     action: e.action,
     entity: e.entityType,
     entityId: e.entityId ?? '—',

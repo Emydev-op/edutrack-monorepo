@@ -47,7 +47,7 @@ export class StudentFieldInputDto {
   @IsBoolean()
   required!: boolean;
 
-  @ApiProperty({ description: 'One of EduTrack’s ready-made fields (`key` names it)' })
+  @ApiProperty({ description: 'One of Ashlar’s ready-made fields (`key` names it)' })
   @IsBoolean()
   builtIn!: boolean;
 }

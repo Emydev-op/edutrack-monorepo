@@ -28,7 +28,7 @@ import { routesPath } from '@/router/routes-path';
 import type { PastResultsClass, PastResultsPreview, PastResultsTerm } from '@/types';
 
 /**
- * Past results (Academics › Results › Upload past results): a school that joined EduTrack partway
+ * Past results (Academics › Results › Upload past results): a school that joined Ashlar partway
  * through a session uploads the terms it kept on paper, one class at a time: download the class
  * template, fill each subject's term total, upload it, check the preview, save. Saving is all or
  * nothing, so it waits until no row has an issue.
@@ -176,7 +176,7 @@ function saveUpload() {
 <template>
   <PageHeader
     title="Upload past results"
-    description="Joined EduTrack mid-session? Upload the terms you kept on paper — each subject’s term total out of 100 — so cumulative averages and promotion include them."
+    description="Joined Ashlar mid-session? Upload the terms you kept on paper — each subject’s term total out of 100 — so cumulative averages and promotion include them."
   >
     <template #actions>
       <Button as-child variant="outline"
@@ -201,11 +201,11 @@ function saveUpload() {
   <EmptyState
     v-else-if="!overview?.terms.length"
     title="No past terms to upload"
-    :description="`Uploads are only for terms that ended before your school started on EduTrack${startedOn ? ` (${startedOn})` : ''}. Results for later terms are entered by teachers and approved in Results.`"
+    :description="`Uploads are only for terms that ended before your school started on Ashlar${startedOn ? ` (${startedOn})` : ''}. Results for later terms are entered by teachers and approved in Results.`"
   />
   <template v-else>
     <p v-if="startedOn" class="text-[13px] text-muted-foreground">
-      Your school started on EduTrack on {{ startedOn }}. Terms before then are listed here.
+      Your school started on Ashlar on {{ startedOn }}. Terms before then are listed here.
     </p>
 
     <section

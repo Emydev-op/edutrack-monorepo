@@ -20,7 +20,7 @@ import { usePlansQuery } from '@/api/services/plans';
 
 /**
  * One bill per group: one plan at one price for the whole group. Member schools follow the group
- * plan with no price of their own; EduTrack invoices the group, and recording its payment moves
+ * plan with no price of their own; Ashlar invoices the group, and recording its payment moves
  * every school's renewal on.
  */
 const props = defineProps<{ groupId: string }>();
@@ -99,7 +99,7 @@ const pay = (number: string) =>
 <template>
   <SectionCard
     title="Billing"
-    description="One plan at one price for the whole group. The group's schools follow its plan and renewal date, and EduTrack invoices the group."
+    description="One plan at one price for the whole group. The group's schools follow its plan and renewal date, and Ashlar invoices the group."
   >
     <Skeleton v-if="isPending" class="h-24" />
     <template v-else-if="billing">

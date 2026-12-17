@@ -20,7 +20,7 @@ export interface SentMessage {
   to: string;
   template: TemplateName;
   data: TemplateDataMap[TemplateName];
-  /** SMS: the sender ID it goes out as (undefined: EduTrack's default). */
+  /** SMS: the sender ID it goes out as (undefined: Ashlar's default). */
   senderId?: string;
 }
 

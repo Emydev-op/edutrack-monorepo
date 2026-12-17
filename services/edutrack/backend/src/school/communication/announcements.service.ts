@@ -174,7 +174,7 @@ export class AnnouncementsService {
       snippet: a.body.length > 90 ? `${a.body.slice(0, 90).trimEnd()}…` : a.body,
       audience: this.audienceLabel(a),
       channels: sortChannels(a.channels.map(channelLabel)),
-      by: names.get(a.createdById ?? '') ?? 'EduTrack',
+      by: names.get(a.createdById ?? '') ?? 'Ashlar',
       date: localStamp(at),
       dateLabel:
         status === 'Scheduled'
@@ -277,7 +277,7 @@ export class AnnouncementsService {
       action: status === 'Scheduled' ? 'schedule' : status === 'Draft' ? 'draft' : 'send',
       status,
       audienceLabel: this.audienceLabel(a),
-      createdBy: names.get(a.createdById ?? '') ?? 'EduTrack',
+      createdBy: names.get(a.createdById ?? '') ?? 'Ashlar',
       createdAt: localStamp(a.createdAt),
       sentAt: a.sentAt ? localStamp(a.sentAt) : null,
       withdrawnAt: a.withdrawnAt ? localStamp(a.withdrawnAt) : null,
@@ -289,7 +289,7 @@ export class AnnouncementsService {
       history: events.map((e) => ({
         id: e.id,
         title: e.summary,
-        detail: [e.actorName ?? 'EduTrack', e.detail].filter(Boolean).join(' · '),
+        detail: [e.actorName ?? 'Ashlar', e.detail].filter(Boolean).join(' · '),
         when: atLabel(e.createdAt, now),
         ...((e.after as { tone?: Tone } | null)?.tone && {
           tone: (e.after as { tone: Tone }).tone,
@@ -399,7 +399,7 @@ export class AnnouncementsService {
           : pending
             ? `Sender ID “${settings.senderId}” is awaiting approval, so SMS goes out from “${sender}” until then.`
             : sender === DEFAULT_SENDER
-              ? 'SMS goes out from “EDUTRACK” until your school’s sender ID is approved.'
+              ? 'SMS goes out from “ASHLAR” until your school’s sender ID is approved.'
               : '',
       quietHoursNote: settings.quietHoursEnabled
         ? quietNow

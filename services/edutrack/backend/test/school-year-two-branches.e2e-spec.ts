@@ -25,7 +25,7 @@ import {
  * on in it.
  */
 
-const PLATFORM: Person = { id: 'tolu@edutrack.ng', password: PASSWORD, portal: 'platform' };
+const PLATFORM: Person = { id: 'tolu@ashlar.ng', password: PASSWORD, portal: 'platform' };
 const IKEJA = 'Ikeja Campus';
 const LEKKI = 'Lekki Campus';
 

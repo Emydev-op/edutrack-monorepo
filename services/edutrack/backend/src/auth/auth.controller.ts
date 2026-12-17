@@ -430,7 +430,7 @@ export class AuthController {
   }
 
   @Public()
-  @ResponseMessage('Invitation accepted. Welcome to EduTrack.')
+  @ResponseMessage('Invitation accepted. Welcome to Ashlar.')
   @Post('invitations/:token/accept')
   @HttpCode(200)
   @ApiOperation({

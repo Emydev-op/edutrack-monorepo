@@ -22,7 +22,7 @@ model AttendanceRegister {
   takenByStaffId String?  @map("taken_by_staff_id") @db.Uuid
   /// First save.
   takenAt        DateTime @map("taken_at") @db.Timestamptz(3)
-  /// Students counted in the arm without an EduTrack record (headcount only), per mark.
+  /// Students counted in the arm without an Ashlar record (headcount only), per mark.
   othersPresent  Int      @default(0) @map("others_present")
   othersLate     Int      @default(0) @map("others_late")
   othersAbsent   Int      @default(0) @map("others_absent")

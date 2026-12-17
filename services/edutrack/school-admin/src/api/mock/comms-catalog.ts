@@ -1,5 +1,5 @@
 /*
- * The messages EduTrack sends on a school's behalf: which events exist, who gets them, the
+ * The messages Ashlar sends on a school's behalf: which events exist, who gets them, the
  * channels each can use and the default wording. Schools can switch channels and events in
  * Settings → Notifications and reword templates in Delivery Logs → Templates.
  */
@@ -82,7 +82,7 @@ export const EVENTS: EventDef[] = [
       PARENT,
       SCHOOL,
       v('children', 'Children linked to them', 'Emmanuel and Michael'),
-      v('invite_link', 'Link to set up their account', 'https://parents.edutrack.ng/i/8KQ2'),
+      v('invite_link', 'Link to set up their account', 'https://parents.ashlar.ng/i/8KQ2'),
     ],
     templates: {
       Email: {
@@ -110,16 +110,16 @@ export const EVENTS: EventDef[] = [
       v('staff_name', 'Staff member', 'Mr. Tunde Nwankwo'),
       SCHOOL,
       v('role', 'Role they’re invited as', 'Teacher'),
-      v('invite_link', 'Link to set up their account', 'https://app.edutrack.ng/i/R2LM'),
+      v('invite_link', 'Link to set up their account', 'https://app.ashlar.ng/i/R2LM'),
     ],
     templates: {
       Email: {
-        subject: 'You’re invited to [school_name] on EduTrack',
-        body: 'Dear [staff_name],\n\n[school_name] has invited you to EduTrack as [role].\n\nSet up your account: [invite_link]\n\nThe link expires in 7 days.',
+        subject: 'You’re invited to [school_name] on Ashlar',
+        body: 'Dear [staff_name],\n\n[school_name] has invited you to Ashlar as [role].\n\nSet up your account: [invite_link]\n\nThe link expires in 7 days.',
       },
       SMS: {
         subject: '',
-        body: '[school_name] invited you to EduTrack as [role]. Check your email to set up your account.',
+        body: '[school_name] invited you to Ashlar as [role]. Check your email to set up your account.',
       },
     },
   },

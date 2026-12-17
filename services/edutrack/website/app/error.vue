@@ -4,7 +4,7 @@ import type { NuxtError } from '#app';
 const props = defineProps<{ error: NuxtError }>();
 const notFound = computed(() => props.error.statusCode === 404);
 useSeoMeta({
-  title: notFound.value ? 'Page not found — EduTrack' : 'Something went wrong — EduTrack',
+  title: notFound.value ? 'Page not found — Ashlar' : 'Something went wrong — Ashlar',
   robots: 'noindex',
 });
 </script>

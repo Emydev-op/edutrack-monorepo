@@ -86,14 +86,14 @@ export interface StudentField {
   options: string[];
   /** Asked for at admission and in every import row. */
   required: boolean;
-  /** One of EduTrack's ready-made fields (`key` names it). */
+  /** One of Ashlar's ready-made fields (`key` names it). */
   builtIn: boolean;
   subjectChoice: StudentFieldSubjectChoice | null;
   /** Health data: shown only to staff who can edit student records. */
   sensitive: boolean;
 }
 
-/** One of EduTrack's ready-made fields, offered to add. */
+/** One of Ashlar's ready-made fields, offered to add. */
 export interface StudentFieldCatalogEntry {
   key: string;
   label: string;

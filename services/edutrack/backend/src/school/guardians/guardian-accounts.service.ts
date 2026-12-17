@@ -33,7 +33,7 @@ const HOLDS_ACCESS = ['INVITED', 'ACTIVE', 'SUSPENDED'] as const;
 
 /**
  * Parent Portal accounts. Never created at admission: the school invites guardians when it is
- * ready, one at a time or in bulk. One parent has one EduTrack login across schools: an invitation
+ * ready, one at a time or in bulk. One parent has one Ashlar login across schools: an invitation
  * reuses the User that already has the guardian's phone number or email, and adds a GUARDIAN
  * membership at this school (Guardian → SchoolMembership → User). Each school only ever sees its
  * own guardian records; on its address the parent only sees that school's children.
@@ -238,7 +238,7 @@ export class GuardianAccountsService {
     if (byPhone && byEmail && byPhone.id !== byEmail.id)
       throw refuse(
         HttpStatus.CONFLICT,
-        'Their phone number and email belong to two different EduTrack accounts. Correct one of them first.',
+        'Their phone number and email belong to two different Ashlar accounts. Correct one of them first.',
         'ACCOUNT_CONFLICT',
       );
     let user = byPhone ?? byEmail;
@@ -250,7 +250,7 @@ export class GuardianAccountsService {
     if (user && user.status !== 'ACTIVE')
       throw refuse(
         HttpStatus.CONFLICT,
-        'This person’s EduTrack account is blocked.',
+        'This person’s Ashlar account is blocked.',
         'ACCOUNT_BLOCKED',
       );
 

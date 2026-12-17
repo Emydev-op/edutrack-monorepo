@@ -861,7 +861,7 @@ describe('School academics and setup (e2e)', () => {
       expect(created.status).toBe(201);
       expect(created.body.data).toMatchObject({
         status: 'Active',
-        note: 'First session on Edutrack',
+        note: 'First session on Ashlar',
         terms: [{ status: 'Active' }, { status: 'Upcoming' }, { status: 'Upcoming' }],
       });
       let s = await setup(cv);

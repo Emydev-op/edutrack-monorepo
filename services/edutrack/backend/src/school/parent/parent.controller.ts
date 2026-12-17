@@ -31,7 +31,7 @@ import { ParentScopeService } from './parent-scope.service.js';
 const studentId = new RecordIdPipe('That child isn’t linked to your account.');
 
 /**
- * Parent Portal (`<slug>.edutrack.ng/parent`). Every child route is scoped to the signed-in
+ * Parent Portal (`<slug>.ashlar.ng/parent`). Every child route is scoped to the signed-in
  * parent's children at this school: `full` access while the child is on the roll, `read-only`
  * for two years after they left (old balances stay payable). Another family's child answers 404.
  * Homework and materials are in `ParentHomeworkController`; notifications in the school inbox.

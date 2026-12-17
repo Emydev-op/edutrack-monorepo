@@ -14,7 +14,7 @@ describe('templates', () => {
       link: 'http://localhost:5171/reset-password?token=abc&x=1',
       expiresInMinutes: 60,
     });
-    expect(email.subject).toBe('Reset your EduTrack password');
+    expect(email.subject).toBe('Reset your Ashlar password');
     expect(email.text).toContain('http://localhost:5171/reset-password?token=abc&x=1');
     expect(email.html).toContain('reset-password?token=abc&amp;x=1');
     expect(email.html).not.toContain('<b>Ada</b>');
@@ -27,7 +27,7 @@ describe('templates', () => {
       invitedBy: 'Mrs. Adaeze Okonkwo · Principal',
       organisation: 'Greenfield Academy',
       position: 'Teacher',
-      link: 'https://greenfield.edutrack.ng/teacher/accept-invitation/t',
+      link: 'https://greenfield.ashlar.ng/teacher/accept-invitation/t',
       expiresOn: '20 Nov 2026',
     };
     expect(renderEmail('invitation', invitation).subject).toContain('Greenfield Academy');
@@ -49,7 +49,7 @@ describe('templates', () => {
 describe('NotificationsProcessor', () => {
   const config = {
     get: (key: string) =>
-      ({ MAIL_FROM: 'EduTrack <no-reply@edutrack.ng>', SMS_SENDER_ID: 'EduTrack' })[key],
+      ({ MAIL_FROM: 'Ashlar <no-reply@ashlar.ng>', SMS_SENDER_ID: 'Ashlar' })[key],
   } as unknown as ConfigService;
   const job = (data: NotificationJob) => ({ id: '1', data }) as Job<NotificationJob>;
 
@@ -70,15 +70,15 @@ describe('NotificationsProcessor', () => {
     expect(sendMail).toHaveBeenCalledWith(
       expect.objectContaining({
         to: 'a@b.ng',
-        from: 'EduTrack <no-reply@edutrack.ng>',
-        subject: 'Reset your EduTrack password',
+        from: 'Ashlar <no-reply@ashlar.ng>',
+        subject: 'Reset your Ashlar password',
       }),
     );
     await processor.process(
       job({ channel: 'sms', to: '+2348030000000', template: 'password-reset', data }),
     );
     expect(send).toHaveBeenCalledWith(
-      expect.objectContaining({ to: '+2348030000000', senderId: 'EduTrack' }),
+      expect.objectContaining({ to: '+2348030000000', senderId: 'Ashlar' }),
     );
   });
 
@@ -115,12 +115,12 @@ describe('environment', () => {
     ...base,
     NODE_ENV: 'production',
     JWT_SECRET: 'a-real-secret-that-is-long-enough-0123456789',
-    APP_BASE_DOMAIN: 'edutrack.ng',
-    PLATFORM_PORTAL_URL: 'https://console.edutrack.ng',
-    SCHOOL_ADMIN_PORTAL_URL: 'https://admin.edutrack.ng',
-    TEACHER_PORTAL_URL_TEMPLATE: 'https://{slug}.edutrack.ng/teacher',
-    PARENT_PORTAL_URL_TEMPLATE: 'https://{slug}.edutrack.ng/parent',
-    STUDENT_PORTAL_URL_TEMPLATE: 'https://{slug}.edutrack.ng/student',
+    APP_BASE_DOMAIN: 'ashlar.ng',
+    PLATFORM_PORTAL_URL: 'https://console.ashlar.ng',
+    SCHOOL_ADMIN_PORTAL_URL: 'https://admin.ashlar.ng',
+    TEACHER_PORTAL_URL_TEMPLATE: 'https://{slug}.ashlar.ng/teacher',
+    PARENT_PORTAL_URL_TEMPLATE: 'https://{slug}.ashlar.ng/parent',
+    STUDENT_PORTAL_URL_TEMPLATE: 'https://{slug}.ashlar.ng/student',
     TRUST_PROXY: '2',
     SMTP_HOST: 'smtp.example.com',
   };

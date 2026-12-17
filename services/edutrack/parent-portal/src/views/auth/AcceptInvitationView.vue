@@ -32,7 +32,7 @@ import AuthHeading from './AuthHeading.vue';
 /**
  * A parent's invitation: what the school linked (the children), then activation in three steps:
  * confirm details, create a password, ready. An expired invitation asks them to contact the
- * school (the school sends a new one). A parent who already has an EduTrack account (children
+ * school (the school sends a new one). A parent who already has an Ashlar account (children
  * at another school) skips the details and enters their existing password instead.
  */
 const STEPS = ['Invitation', 'Confirm details', 'Password', 'Ready'];
@@ -44,7 +44,7 @@ const existingAccountSchema = toTypedSchema(
     firstName: yup.string(),
     lastName: yup.string(),
     phone: yup.string(),
-    password: yup.string().required('Enter your EduTrack password'),
+    password: yup.string().required('Enter your Ashlar password'),
     confirmPassword: yup.string(),
   }),
 );
@@ -256,7 +256,7 @@ async function enter() {
           </ul>
         </div>
         <p v-if="hasAccount" class="text-[13px] text-muted-foreground">
-          You already have an EduTrack account with {{ invitation.email }}. Accepting adds
+          You already have an Ashlar account with {{ invitation.email }}. Accepting adds
           {{ invitation.schoolName }} to it.
         </p>
         <Button size="lg" class="h-12" @click="step = hasAccount ? 2 : 1">Accept invitation</Button>
@@ -336,7 +336,7 @@ async function enter() {
         @submit.prevent="activate"
       >
         <AuthHeading
-          title="Enter your EduTrack password"
+          title="Enter your Ashlar password"
           :description="`The password you already use with ${invitation.email}.`"
         />
         <InlineNotice
@@ -351,7 +351,7 @@ async function enter() {
           label="Password"
           type="password"
           autocomplete="current-password"
-          placeholder="Your EduTrack password"
+          placeholder="Your Ashlar password"
           required
         >
           <template #label-aside>
@@ -437,7 +437,7 @@ async function enter() {
         <AuthHeading
           v-if="hasAccount"
           title="Invitation accepted"
-          :description="`${invitation.schoolName} is added to your account. Keep signing in with your usual EduTrack password.`"
+          :description="`${invitation.schoolName} is added to your account. Keep signing in with your usual Ashlar password.`"
           centered
         />
         <AuthHeading

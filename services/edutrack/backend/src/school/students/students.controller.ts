@@ -305,7 +305,7 @@ export class StudentFieldsController {
   @ApiOperation({
     summary: 'The fields captured on students, and the ready-made ones the school can add',
     description:
-      '`fields` in order; `catalog` is EduTrack’s ready-made fields with `chosen`. Subject-choice ' +
+      '`fields` in order; `catalog` is Ashlar’s ready-made fields with `chosen`. Subject-choice ' +
       'fields (`religious_studies`, `electives`) set the student’s subjects from the curriculum.',
   })
   view() {

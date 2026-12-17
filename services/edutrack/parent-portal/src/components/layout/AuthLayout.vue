@@ -32,7 +32,7 @@ const patternStyle = { backgroundImage: `url("${authPattern}")`, backgroundSize:
         :style="patternStyle"
       />
       <div class="relative flex min-h-0 flex-1 flex-col gap-5.5 overflow-y-auto px-11 pt-8 pb-6">
-        <!-- The school's own sign-in: its logo (or initials) and name; EduTrack sits at the bottom. -->
+        <!-- The school's own sign-in: its logo (or initials) and name; Ashlar sits at the bottom. -->
         <div class="flex items-center gap-3">
           <span
             v-if="school.logoUrl && !logoFailed"
@@ -86,7 +86,7 @@ const patternStyle = { backgroundImage: `url("${authPattern}")`, backgroundSize:
           </p>
           <p class="flex items-center gap-2 text-xs text-brand-subtle">
             <img :src="logoWhite" alt="" class="size-4.5 opacity-90" />
-            Powered by <span class="font-semibold text-white">EduTrack</span>
+            Powered by <span class="font-semibold text-white">Ashlar</span>
           </p>
         </div>
       </div>
@@ -112,7 +112,7 @@ const patternStyle = { backgroundImage: `url("${authPattern}")`, backgroundSize:
         </div>
         <slot />
         <p class="mt-2 flex items-center gap-1.5 text-xs text-faint lg:hidden">
-          Powered by <span class="font-semibold text-muted-foreground">EduTrack</span>
+          Powered by <span class="font-semibold text-muted-foreground">Ashlar</span>
         </p>
       </div>
     </main>

@@ -98,7 +98,7 @@ function blockOf(m: MembershipWithSchool, portal: Portal): AppException {
   if (m.school.status === 'SUSPENDED')
     return new AppException(
       HttpStatus.FORBIDDEN,
-      `${m.school.name}’s access to EduTrack is suspended. Contact the school.`,
+      `${m.school.name}’s access to Ashlar is suspended. Contact the school.`,
       'SCHOOL_SUSPENDED',
     );
   if (m.status === 'ACTIVE' && lapsedFor(m, portal))
@@ -110,7 +110,7 @@ function blockOf(m: MembershipWithSchool, portal: Portal): AppException {
   if (m.status === 'ACTIVE' && notInPlan(m, portal))
     return new AppException(
       HttpStatus.FORBIDDEN,
-      `${m.school.name}’s EduTrack plan doesn’t include the ${moduleName(PORTAL_MODULE[portal]!)}. Contact the school.`,
+      `${m.school.name}’s Ashlar plan doesn’t include the ${moduleName(PORTAL_MODULE[portal]!)}. Contact the school.`,
       'MODULE_NOT_IN_PLAN',
     );
   switch (m.status) {
@@ -144,7 +144,7 @@ const BLOCK_PRIORITY = [
 ];
 
 const NO_ACCESS: Record<Portal, string> = {
-  PLATFORM: 'This account doesn’t have access to the EduTrack back office.',
+  PLATFORM: 'This account doesn’t have access to the Ashlar back office.',
   TEACHER: 'This account doesn’t have access to the Teacher Workspace at this school.',
   SCHOOL_ADMIN: 'This account doesn’t have access to School Admin.',
   PARENT: 'This account doesn’t have access to the Parent Portal at this school.',

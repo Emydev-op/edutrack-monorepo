@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # The school entry page on its own, served at the root of the school's address
-# (<school>.edutrack.ng/). The single web image (infrastructure/docker/web.Dockerfile) serves it
+# (<school>.ashlar.ng/). The single web image (infrastructure/docker/web.Dockerfile) serves it
 # together with every portal and the routing built in.
 #
 # Build from the repo root:

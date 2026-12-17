@@ -22,8 +22,8 @@ const KIND_LABEL: Record<SmsCreditKind, string> = {
 const units = (n: number) => `${n.toLocaleString('en-NG')} SMS unit${n === 1 ? '' : 's'}`;
 
 /**
- * The back office's side of a school's SMS: its units (balance, ledger, top-ups EduTrack records
- * after the school pays) and its sender ID requests, which EduTrack approves or rejects once the
+ * The back office's side of a school's SMS: its units (balance, ledger, top-ups Ashlar records
+ * after the school pays) and its sender ID requests, which Ashlar approves or rejects once the
  * networks have registered the name. The school's admins are told in School Admin.
  */
 @Injectable()
@@ -107,7 +107,7 @@ export class PlatformSmsService {
         kind: KIND_LABEL[l.kind],
         units: l.units,
         detail: [l.message?.title, l.note, l.reference].filter(Boolean).join(' · '),
-        by: l.createdById ? (names.get(l.createdById) ?? '') : 'EduTrack',
+        by: l.createdById ? (names.get(l.createdById) ?? '') : 'Ashlar',
       })),
     };
   }
@@ -163,7 +163,7 @@ export class PlatformSmsService {
       );
       await this.notifySchool(tx, schoolId, null, {
         title: `${units(dto.units)} added`,
-        body: `EduTrack topped up your SMS units. Balance: ${after.smsBalanceUnits.toLocaleString('en-NG')}. SMS that wasn’t sent for lack of units can be retried in Delivery logs.`,
+        body: `Ashlar topped up your SMS units. Balance: ${after.smsBalanceUnits.toLocaleString('en-NG')}. SMS that wasn’t sent for lack of units can be retried in Delivery logs.`,
         link: '/communication/delivery-logs',
       });
     });
@@ -192,7 +192,7 @@ export class PlatformSmsService {
         data: {
           status: approve ? 'APPROVED' : 'REJECTED',
           decidedAt: now,
-          note: note || (approve ? 'Approved by EduTrack.' : ''),
+          note: note || (approve ? 'Approved by Ashlar.' : ''),
         },
       });
       await this.ledger.settings(tx, schoolId);

@@ -67,13 +67,12 @@ type FileChange =
   | { kind: 'remove' }
   | { kind: 'upload'; name: string; upload: ParsedUpload; id: string; storageKey: string };
 
-const LOCKED_LEGAL_NAME =
-  'The legal name is set by EduTrack. Contact EduTrack support to change it.';
+const LOCKED_LEGAL_NAME = 'The legal name is set by Ashlar. Contact Ashlar support to change it.';
 
 /**
  * The school's own details (Settings › School profile). Admins edit the display name, motto,
  * logo, brand colour, contact, address and registration; the legal name, ownership, sections
- * and plan are EduTrack's and are only shown.
+ * and plan are Ashlar's and are only shown.
  */
 @Injectable()
 export class SchoolProfileService {
@@ -202,7 +201,7 @@ export class SchoolProfileService {
   async update(schoolId: string, dto: UpdateSchoolProfileDto): Promise<SchoolProfileResponse> {
     const school = await this.load(schoolId);
     const phone = this.check(dto, school.legalName);
-    // School names are unique across EduTrack (the back office enforces it when creating and
+    // School names are unique across Ashlar (the back office enforces it when creating and
     // editing); a rename here follows the same rule.
     if (dto.name.trim().toLowerCase() !== school.name.toLowerCase()) {
       const taken = await this.tenant.db.school.findFirst({
@@ -211,8 +210,8 @@ export class SchoolProfileService {
       });
       if (taken)
         throw AppException.validation(
-          { name: 'Another school on EduTrack already uses this name.' },
-          'Another school on EduTrack already uses this name.',
+          { name: 'Another school on Ashlar already uses this name.' },
+          'Another school on Ashlar already uses this name.',
         );
     }
     // Only a new colour is checked, so a school whose stored colour predates the rule can still save.

@@ -477,9 +477,9 @@ export const useCorrectionActionMutation = () =>
       postRequest<Correction>(`${A}/results/corrections/${id}/${action}`, { note }),
   );
 
-/* ---------------- Past results (terms before EduTrack) ---------------- */
+/* ---------------- Past results (terms before Ashlar) ---------------- */
 
-/** Terms that ended before the school started on EduTrack, with each class's upload progress. */
+/** Terms that ended before the school started on Ashlar, with each class's upload progress. */
 export const usePastResultsQuery = () =>
   useQuery({
     queryKey: k.pastResults,

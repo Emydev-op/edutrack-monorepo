@@ -2,7 +2,7 @@
   "name": "@edutrack/backend",
   "version": "0.1.0",
   "private": true,
-  "description": "EduTrack API — NestJS, Prisma/PostgreSQL, Redis/BullMQ, S3 storage",
+  "description": "Ashlar API — NestJS, Prisma/PostgreSQL, Redis/BullMQ, S3 storage",
   "license": "UNLICENSED",
   "type": "module",
   "scripts": {

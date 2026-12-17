@@ -31,7 +31,7 @@ describe('School group reports (e2e)', () => {
   beforeAll(async () => {
     t = await createTestApp();
     await t.reseed();
-    tolu = authed(t, (await signIn(t, 'tolu@edutrack.ng', { portal: 'platform' })).token);
+    tolu = authed(t, (await signIn(t, 'tolu@ashlar.ng', { portal: 'platform' })).token);
     const ids = await t.prisma.school.findMany({
       where: { slug: { in: ['greenfield', 'crestview'] } },
       select: { id: true },

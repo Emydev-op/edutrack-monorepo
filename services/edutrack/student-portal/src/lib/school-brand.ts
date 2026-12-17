@@ -47,7 +47,7 @@ export function installSchoolBrand() {
       applyBrandTheme(school.brandColor);
       rememberBrandColor(school.brandColor);
     })
-    // Unbranded is fine: the sign-in pages keep the fallback name and Edutrack's colours.
+    // Unbranded is fine: the sign-in pages keep the fallback name and Ashlar's colours.
     .catch(() => undefined);
 }
 

@@ -11,8 +11,8 @@ describe('schoolSlug', () => {
   });
 
   it('takes the school out of a pasted address', () => {
-    expect(schoolSlug('https://greenfield.edutrack.ng/parent')).toBe('greenfield');
-    expect(schoolSlug('greenfield.edutrack.ng')).toBe('greenfield');
+    expect(schoolSlug('https://greenfield.ashlar.ng/parent')).toBe('greenfield');
+    expect(schoolSlug('greenfield.ashlar.ng')).toBe('greenfield');
   });
 
   it('trims hyphens from the ends but keeps them inside', () => {

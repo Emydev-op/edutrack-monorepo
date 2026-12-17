@@ -3,7 +3,7 @@ import { PlatformModule } from '../../platform/platform.module.js';
 import { SchoolSupportController } from './school-support.controller.js';
 import { SchoolSupportService } from './school-support.service.js';
 
-/** School Admin › Support (`/v1/support/tickets`): the school's side of the EduTrack desk. */
+/** School Admin › Support (`/v1/support/tickets`): the school's side of the Ashlar desk. */
 @Module({
   imports: [PlatformModule],
   controllers: [SchoolSupportController],

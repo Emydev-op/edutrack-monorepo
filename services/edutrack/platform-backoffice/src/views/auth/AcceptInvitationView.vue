@@ -103,7 +103,7 @@ const goToSignIn = () =>
       <StepIndicator v-if="step < 4" :steps="STEPS" :current="step" size="sm" />
 
       <template v-if="step === 0">
-        <AuthHeading title="You've been invited to EduTrack" />
+        <AuthHeading title="You've been invited to Ashlar" />
         <dl
           class="grid grid-cols-[auto_1fr] gap-x-3.5 gap-y-1.5 rounded-md border bg-card px-3.5 py-3 text-[13px]"
         >
@@ -117,7 +117,7 @@ const goToSignIn = () =>
           <dd>{{ invitation.expiresIn }}</dd>
         </dl>
         <p class="text-[13px] text-muted-foreground">
-          This creates your platform account. It isn't a public sign-up: only invited EduTrack staff
+          This creates your platform account. It isn't a public sign-up: only invited Ashlar staff
           can join.
         </p>
         <Button size="lg" @click="step = 1">Accept invitation</Button>

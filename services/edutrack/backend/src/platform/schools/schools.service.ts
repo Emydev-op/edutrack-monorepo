@@ -405,7 +405,7 @@ export class SchoolsService {
   }
 
   /**
-   * Invites an administrator (Owner or School Admin) to the school: finds or creates their EduTrack
+   * Invites an administrator (Owner or School Admin) to the school: finds or creates their Ashlar
    * user by email, adds an invited staff membership with the role and scope, and sends the link.
    */
   async inviteAdmin(
@@ -633,7 +633,7 @@ export class SchoolsService {
     return events.map((e) => ({
       id: e.id,
       title: e.summary,
-      detail: `by ${e.actorName ?? 'EduTrack'}`,
+      detail: `by ${e.actorName ?? 'Ashlar'}`,
       when: formatDay(e.createdAt),
       tone: toneOf(e.action),
     }));

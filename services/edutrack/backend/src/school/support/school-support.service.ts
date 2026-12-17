@@ -38,7 +38,7 @@ const TOPICS: Record<string, { topic: TicketTopic; category: TicketCategory }> =
 const TOPIC_LABEL = Object.fromEntries(
   Object.entries(TOPICS).map(([label, t]) => [t.topic, label]),
 ) as Record<TicketTopic, string>;
-/** For tickets EduTrack raised (no topic), the label closest to the desk's category. */
+/** For tickets Ashlar raised (no topic), the label closest to the desk's category. */
 const CATEGORY_TOPIC: Record<TicketCategory, string> = {
   ACCOUNT: 'Account & billing',
   BILLING: 'Account & billing',
@@ -110,7 +110,7 @@ const fail = (message: string, code = 'VALIDATION', status = HttpStatus.UNPROCES
   new AppException(status, message, code);
 
 /**
- * School Admin › Support: the school's admins raise tickets with EduTrack and follow them. Only
+ * School Admin › Support: the school's admins raise tickets with Ashlar and follow them. Only
  * replies and events marked visible reach the school (internal notes and desk triage never do).
  * Shapes follow School Admin's mock (`school-admin/src/api/mock/handlers/support.ts`); the
  * ticket number (SUP-1042) is its id. Teachers, parents and students don't raise tickets.

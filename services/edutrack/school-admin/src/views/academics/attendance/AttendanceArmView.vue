@@ -176,7 +176,7 @@ const columns: Column[] = [
       <MetricCard
         label="Students"
         :value="data.summary.students"
-        :hint="data.others ? `${data.others} without a record on EduTrack` : undefined"
+        :hint="data.others ? `${data.others} without a record on Ashlar` : undefined"
       />
     </MetricGrid>
 
@@ -293,7 +293,7 @@ const columns: Column[] = [
             </li>
           </ul>
           <p v-if="data.others" class="mt-2 text-xs text-muted-foreground">
-            The totals include {{ data.others }} students counted without a record on EduTrack.
+            The totals include {{ data.others }} students counted without a record on Ashlar.
           </p>
         </template>
       </SectionCard>
@@ -303,7 +303,7 @@ const columns: Column[] = [
       title="Students"
       :description="
         data.others
-          ? `This term so far · ${data.others} more counted without a record on EduTrack`
+          ? `This term so far · ${data.others} more counted without a record on Ashlar`
           : 'This term so far'
       "
       :columns="columns"
@@ -311,7 +311,7 @@ const columns: Column[] = [
       :row-key="(s) => s.id"
       :empty-text="
         data.others
-          ? `${data.others} students are counted in this arm but have no record on EduTrack yet, so there is no per-student attendance.`
+          ? `${data.others} students are counted in this arm but have no record on Ashlar yet, so there is no per-student attendance.`
           : 'No students are placed in this arm.'
       "
     >

@@ -162,7 +162,7 @@ async function finishSetup() {
         v-if="!profileDone"
         tone="info"
         :title="`Welcome to ${auth.school?.name}, ${auth.user?.firstName}`"
-        :description="`Edutrack set up your school on the ${auth.school?.plan.split(' ·')[0]} plan. Start with your school profile: it takes about 5 minutes and you can come back to it.`"
+        :description="`Ashlar set up your school on the ${auth.school?.plan.split(' ·')[0]} plan. Start with your school profile: it takes about 5 minutes and you can come back to it.`"
       >
         <template #action>
           <Button as-child size="sm"

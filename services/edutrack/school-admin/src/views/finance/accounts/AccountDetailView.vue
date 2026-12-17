@@ -199,7 +199,7 @@ const rowKey = (row: LedgerRow) => row.id;
     <SectionCard
       v-if="uploadOpen && isBank && can('finance.payment')"
       title="Upload a bank statement"
-      description="Export the statement as CSV from internet banking. EduTrack matches each credit to a transfer waiting for verification, by amount and the reference or admission number in the narration."
+      description="Export the statement as CSV from internet banking. Ashlar matches each credit to a transfer waiting for verification, by amount and the reference or admission number in the narration."
     >
       <div class="flex flex-col gap-3">
         <InlineNotice

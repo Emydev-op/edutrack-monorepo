@@ -118,7 +118,7 @@ const submit = handleSubmit(async (v) => {
 <template>
   <PageHeader
     title="New support ticket"
-    description="Goes to the EduTrack platform support team. Include what you expected and what happened."
+    description="Goes to the Ashlar platform support team. Include what you expected and what happened."
   />
 
   <form class="flex max-w-[760px] flex-col gap-4" novalidate @submit.prevent="submit">

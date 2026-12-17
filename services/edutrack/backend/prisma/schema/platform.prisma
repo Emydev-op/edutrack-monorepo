@@ -1,4 +1,4 @@
-// Platform back office: EduTrack staff, their roles, plans, school subscriptions, platform
+// Platform back office: Ashlar staff, their roles, plans, school subscriptions, platform
 // billing, support sessions and platform-wide reference data.
 
 /// Platform staff account status (Invited · Active · Suspended · Deactivated).
@@ -100,7 +100,7 @@ model PlatformRole {
   @@map("platform_roles")
 }
 
-/// A user's EduTrack-staff access to the back office (separate from any school membership).
+/// A user's Ashlar-staff access to the back office (separate from any school membership).
 model PlatformStaff {
   id              String              @id @default(uuid(7)) @db.Uuid
   userId          String              @unique @map("user_id") @db.Uuid
@@ -218,7 +218,7 @@ model Subscription {
   @@map("subscriptions")
 }
 
-/// EduTrack's invoice to a school for its subscription, or to a school group for its group plan
+/// Ashlar's invoice to a school for its subscription, or to a school group for its group plan
 /// (then schoolId and subscriptionId are empty). Revenue reports read these.
 model PlatformInvoice {
   id               String                @id @default(uuid(7)) @db.Uuid
@@ -287,7 +287,7 @@ model PlatformSetting {
   @@map("platform_settings")
 }
 
-/// National public holidays, maintained by EduTrack. Schools add their own closures as
+/// National public holidays, maintained by Ashlar. Schools add their own closures as
 /// calendar events.
 model PublicHoliday {
   id        String   @id @default(uuid(7)) @db.Uuid
@@ -334,7 +334,7 @@ enum DemoRequestStatus {
   @@map("demo_request_status")
 }
 
-/// A "Book a demo" request from the marketing website (edutrack.ng). Platform-wide: it belongs
+/// A "Book a demo" request from the marketing website (ashlar.ng). Platform-wide: it belongs
 /// to no school. The choices (role, students, campuses, sections) are the form's own labels.
 model DemoRequest {
   id             String            @id @default(uuid(7)) @db.Uuid

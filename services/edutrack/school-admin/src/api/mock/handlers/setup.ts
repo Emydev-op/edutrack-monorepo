@@ -118,7 +118,7 @@ mock.post('/v1/setup/steps/:id/complete', (req) => {
     if (senderId.status === 'Not requested' || senderId.status === 'Rejected')
       throw new MockHttpError(
         422,
-        'Request an SMS sender ID in Settings › Notifications first. Until it is approved, SMS goes out as “EDUTRACK”.',
+        'Request an SMS sender ID in Settings › Notifications first. Until it is approved, SMS goes out as “ASHLAR”.',
       );
     return setupView(req).steps.find((s) => s.id === id);
   }

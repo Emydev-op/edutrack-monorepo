@@ -883,7 +883,7 @@ function crestview(): SchoolData {
         branchLimit: 2,
         renews: '4 Nov 2027',
       },
-      updatedAt: 'when Edutrack created the school',
+      updatedAt: 'when Ashlar created the school',
     },
     branches: [
       {
@@ -951,7 +951,7 @@ function crestview(): SchoolData {
       {
         id: 'c1',
         entity: 'School',
-        title: 'School created by Edutrack',
+        title: 'School created by Ashlar',
         detail: 'From provisioning · Starter plan',
         when: '4 Nov',
       },

@@ -163,7 +163,7 @@ const columns = computed<Column[]>(() => [
       v-if="!rows.length"
       illustrated
       title="Add the account parents pay into"
-      description="EduTrack never holds money. Invoices show your bank details and each student’s transfer reference; you then verify transfers against your statement."
+      description="Ashlar never holds money. Invoices show your bank details and each student’s transfer reference; you then verify transfers against your statement."
     >
       <Button v-if="canSetUp" @click="add">Add bank account</Button>
     </EmptyState>

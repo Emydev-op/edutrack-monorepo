@@ -5,7 +5,7 @@ const G = '/api/v1/platform/groups';
 
 /**
  * One bill per group: the group has one plan at one price for all its schools. Member schools
- * follow the group plan with no price of their own, EduTrack invoices the group, recording the
+ * follow the group plan with no price of their own, Ashlar invoices the group, recording the
  * payment moves every school's renewal on, and a school leaving goes back to paying itself.
  */
 describe('School group billing (e2e)', () => {
@@ -19,7 +19,7 @@ describe('School group billing (e2e)', () => {
   beforeAll(async () => {
     t = await createTestApp();
     await t.reseed();
-    tolu = authed(t, (await signIn(t, 'tolu@edutrack.ng', { portal: 'platform' })).token);
+    tolu = authed(t, (await signIn(t, 'tolu@ashlar.ng', { portal: 'platform' })).token);
     greenfield = (await t.prisma.school.findUniqueOrThrow({ where: { slug: 'greenfield' } })).id;
     crestview = (await t.prisma.school.findUniqueOrThrow({ where: { slug: 'crestview' } })).id;
     groupId = (await tolu.post(G).send({ name: `Billing Group ${suffix}` })).body.data.id;

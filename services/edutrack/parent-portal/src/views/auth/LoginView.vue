@@ -97,16 +97,16 @@ const NOTICES: Record<AccountBlock | Reason, Notice> = {
   SUBSCRIPTION_LAPSED: {
     tone: 'warning',
     title: 'The Parent Portal is closed for now.',
-    text: 'It opens again as soon as the school renews its EduTrack subscription. Contact the school office.',
+    text: 'It opens again as soon as the school renews its Ashlar subscription. Contact the school office.',
   },
   lapsed: {
     tone: 'warning',
     title: 'The Parent Portal is closed for now.',
-    text: 'You’ve been signed out. It opens again as soon as the school renews its EduTrack subscription.',
+    text: 'You’ve been signed out. It opens again as soon as the school renews its Ashlar subscription.',
   },
   SCHOOL_SUSPENDED: {
     tone: 'error',
-    title: 'The school’s access to EduTrack is suspended.',
+    title: 'The school’s access to Ashlar is suspended.',
     text: OFFICE,
   },
   PARENT_ACCESS_ENDED: {

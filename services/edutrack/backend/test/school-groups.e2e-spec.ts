@@ -11,7 +11,7 @@ interface GroupView {
 }
 
 /**
- * School groups: EduTrack puts a proprietor's schools in a group and adds the group's staff, who
+ * School groups: Ashlar puts a proprietor's schools in a group and adds the group's staff, who
  * get an account in every school of the group (one invitation opens them all), switch between the
  * schools, and see the group overview. Schools leaving or staff leaving closes those accounts.
  */
@@ -29,7 +29,7 @@ describe('School groups (e2e)', () => {
   beforeAll(async () => {
     t = await createTestApp();
     await t.reseed();
-    tolu = authed(t, (await signIn(t, 'tolu@edutrack.ng', { portal: 'platform' })).token);
+    tolu = authed(t, (await signIn(t, 'tolu@ashlar.ng', { portal: 'platform' })).token);
     greenfield = (await t.prisma.school.findUniqueOrThrow({ where: { slug: 'greenfield' } })).id;
     crestview = (await t.prisma.school.findUniqueOrThrow({ where: { slug: 'crestview' } })).id;
   });

@@ -105,7 +105,7 @@ export class StaffController {
   @HttpCode(200)
   @RequirePermission('settings.users')
   @ApiOperation({
-    summary: 'Invite staff to Edutrack',
+    summary: 'Invite staff to Ashlar',
     description:
       'Invites each person with the usual role for their position (Bursar → Bursar, teachers → ' +
       'Teacher), or resends a pending invitation. People with no email, an account already, or ' +
@@ -187,7 +187,7 @@ export class StaffController {
     summary: 'Add a staff member',
     description:
       'Gives them the next staff ID in the school’s format. With `access` on, creates their ' +
-      'Edutrack account with `role` and emails the invitation.',
+      'Ashlar account with `role` and emails the invitation.',
   })
   @ApiOkResponse({ type: StaffListRowDto })
   @ApiUnprocessableEntityResponse({ description: VALIDATION })
@@ -222,7 +222,7 @@ export class StaffController {
     summary: 'Deactivate a staff member',
     description:
       'Clears their teaching (cover must be confirmed), organogram posts and branch headship, ' +
-      'and ends their Edutrack access: the account is deactivated (or the invitation withdrawn) ' +
+      'and ends their Ashlar access: the account is deactivated (or the invitation withdrawn) ' +
       'and their sessions at this school are signed out.',
   })
   @ApiOkResponse({ type: StaffSavedDto })

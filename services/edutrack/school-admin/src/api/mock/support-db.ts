@@ -7,7 +7,7 @@ import type {
 } from '@/types';
 
 /**
- * Support tickets the school raises with the EduTrack platform team. On the real platform these
+ * Support tickets the school raises with the Ashlar platform team. On the real platform these
  * live in the back office's support desk; the school only ever sees its own tickets, never the
  * agents' internal notes.
  */
@@ -209,7 +209,7 @@ const msg = (
   id: nextMsgId(),
   author,
   authorRole:
-    kind === 'school' ? ADAEZE.role : kind === 'note' ? 'Internal note' : 'EduTrack Support',
+    kind === 'school' ? ADAEZE.role : kind === 'note' ? 'Internal note' : 'Ashlar Support',
   kind,
   at,
   text,
