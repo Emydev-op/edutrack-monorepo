@@ -53,7 +53,12 @@ describe('Branch calendars (e2e)', () => {
       today > term.startsOn.toISOString().slice(0, 10)
         ? today
         : term.startsOn.toISOString().slice(0, 10);
+    // A school day a few days ahead, but never past the term's end: near the end of a term (the
+    // seed follows today's date) "three weekdays on" would fall outside it and have no register.
+    const end = term.endsOn.toISOString().slice(0, 10);
     day = weekdayAfter(from, 3);
+    if (day > end) day = weekdayAfter(from, 0);
+    if (day > end) day = weekdayAfter(end, -3);
   });
 
   afterAll(async () => {
