@@ -87,7 +87,7 @@ interface PlatformSeed extends PersonSeed {
 
 const PLATFORM_STAFF: PlatformSeed[] = [
   {
-    email: 'tolu@edutrack.ng',
+    email: 'tolu@ashlar.ng',
     firstName: 'Tolu',
     lastName: 'Bamidele',
     phone: '+2348034127781',
@@ -96,7 +96,7 @@ const PLATFORM_STAFF: PlatformSeed[] = [
     supportTeam: 'TIER_1_SUPPORT',
   },
   {
-    email: 'ngozi@edutrack.ng',
+    email: 'ngozi@ashlar.ng',
     firstName: 'Ngozi',
     lastName: 'Okafor',
     phone: '+2348055550122',
@@ -105,7 +105,7 @@ const PLATFORM_STAFF: PlatformSeed[] = [
     supportTeam: 'TIER_1_SUPPORT',
   },
   {
-    email: 'ibrahim@edutrack.ng',
+    email: 'ibrahim@ashlar.ng',
     firstName: 'Ibrahim',
     lastName: 'Yusuf',
     phone: '+2348062210431',
@@ -114,7 +114,7 @@ const PLATFORM_STAFF: PlatformSeed[] = [
     supportTeam: 'TECHNICAL',
   },
   {
-    email: 'funmi@edutrack.ng',
+    email: 'funmi@ashlar.ng',
     firstName: 'Funmi',
     lastName: 'Adebayo',
     phone: '+2348062210432',
@@ -123,7 +123,7 @@ const PLATFORM_STAFF: PlatformSeed[] = [
     supportTeam: 'BILLING',
   },
   {
-    email: 'kemi@edutrack.ng',
+    email: 'kemi@ashlar.ng',
     firstName: 'Kemi',
     lastName: 'Adewale',
     role: 'ops',
@@ -131,14 +131,14 @@ const PLATFORM_STAFF: PlatformSeed[] = [
     supportTeam: 'ONBOARDING',
   },
   {
-    email: 'bayo@edutrack.ng',
+    email: 'bayo@ashlar.ng',
     firstName: 'Bayo',
     lastName: 'Ojo',
     role: 'finance',
     status: 'DEACTIVATED',
   },
   {
-    email: 'dayo@edutrack.ng',
+    email: 'dayo@ashlar.ng',
     firstName: 'Dayo',
     lastName: 'Ola',
     role: 'agent',
@@ -146,7 +146,7 @@ const PLATFORM_STAFF: PlatformSeed[] = [
     hasPassword: false,
   },
   {
-    email: 'chika@edutrack.ng',
+    email: 'chika@ashlar.ng',
     firstName: 'Chika',
     lastName: 'Obi',
     role: 'agent',
@@ -479,7 +479,7 @@ export async function seedDemoData(prisma: PrismaClient, now = new Date()): Prom
       update: data,
     });
   }
-  const tolu = userIds.get('tolu@edutrack.ng')!;
+  const tolu = userIds.get('tolu@ashlar.ng')!;
 
   // Messages point at students, guardians and staff the school seeds may remove.
   await clearSchoolComms(prisma);
@@ -708,7 +708,7 @@ export async function seedDemoData(prisma: PrismaClient, now = new Date()): Prom
     },
     {
       token: DEMO_INVITATIONS.platformPending,
-      email: 'dayo@edutrack.ng',
+      email: 'dayo@ashlar.ng',
       school: null,
       status: 'PENDING',
       expiresAt: week,
@@ -716,7 +716,7 @@ export async function seedDemoData(prisma: PrismaClient, now = new Date()): Prom
     },
     {
       token: DEMO_INVITATIONS.platformExpired,
-      email: 'chika@edutrack.ng',
+      email: 'chika@ashlar.ng',
       school: null,
       status: 'EXPIRED',
       expiresAt: past,

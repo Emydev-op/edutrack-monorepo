@@ -37,7 +37,7 @@ export class FileRefDto {
   dataUrl?: string | null;
 }
 
-/** PUT /school/profile. Legal name, ownership, sections and plan are set by EduTrack. */
+/** PUT /school/profile. Legal name, ownership, sections and plan are set by Ashlar. */
 export class UpdateSchoolProfileDto {
   @ApiProperty({ example: 'Greenfield Academy' })
   @Transform(trim)
@@ -48,7 +48,7 @@ export class UpdateSchoolProfileDto {
   name!: string;
 
   @ApiPropertyOptional({
-    description: 'Set by EduTrack; sending a different value is refused (LEGAL_NAME_LOCKED).',
+    description: 'Set by Ashlar; sending a different value is refused (LEGAL_NAME_LOCKED).',
   })
   @IsOptional()
   @IsString()

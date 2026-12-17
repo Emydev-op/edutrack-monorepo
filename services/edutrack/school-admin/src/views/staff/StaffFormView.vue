@@ -408,7 +408,7 @@ const onSubmit = handleSubmit(async (v) => {
 
     <SectionCard
       title="Employment"
-      description="Position is the job title. It doesn’t control what they can do in Edutrack; that’s the role below."
+      description="Position is the job title. It doesn’t control what they can do in Ashlar; that’s the role below."
     >
       <div class="flex flex-col gap-4">
         <ChoiceCards
@@ -515,7 +515,7 @@ const onSubmit = handleSubmit(async (v) => {
       <div class="flex flex-col gap-4">
         <label class="flex items-center gap-2.5 text-[13px]">
           <Switch v-model="access" :disabled="isYou" />
-          Give {{ firstName }} access to Edutrack
+          Give {{ firstName }} access to Ashlar
         </label>
         <template v-if="access">
           <FieldShell id="staff-role" label="System role" required :error="roleError">

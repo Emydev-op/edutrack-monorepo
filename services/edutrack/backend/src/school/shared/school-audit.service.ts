@@ -68,7 +68,7 @@ export class SchoolAuditService {
         schoolId: ctx?.schoolId ?? null,
         actorKind: ctx?.supportSessionId ? 'PLATFORM_STAFF' : ctx?.userId ? 'USER' : 'SYSTEM',
         actorUserId: ctx?.userId ?? null,
-        actorName: actor ? `${actor.firstName} ${actor.lastName}` : 'EduTrack',
+        actorName: actor ? `${actor.firstName} ${actor.lastName}` : 'Ashlar',
         action: entry.action,
         area: entry.area,
         entityType: entry.entity,
@@ -102,7 +102,7 @@ export class SchoolAuditService {
     return events.map((e) => ({
       id: e.id,
       title: e.summary,
-      detail: [e.actorName ?? 'EduTrack', e.detail].filter(Boolean).join(' · '),
+      detail: [e.actorName ?? 'Ashlar', e.detail].filter(Boolean).join(' · '),
       at: e.createdAt.toISOString(),
     }));
   }

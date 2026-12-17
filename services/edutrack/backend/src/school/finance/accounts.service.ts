@@ -623,7 +623,7 @@ export class AccountsService {
                 ? 'Matches a transfer'
                 : 'Matches a refund',
           }
-        : { ...l, match: 'No match', paymentId: null, note: 'Money out not recorded in EduTrack' };
+        : { ...l, match: 'No match', paymentId: null, note: 'Money out not recorded in Ashlar' };
     });
   }
 

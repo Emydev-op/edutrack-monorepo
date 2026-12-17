@@ -66,12 +66,12 @@ export class FinanceCore {
 
   async actorName(db: TenantTx = this.db): Promise<string> {
     const id = this.userId();
-    if (!id) return 'EduTrack';
+    if (!id) return 'Ashlar';
     const u = await db.user.findUnique({
       where: { id },
       select: { firstName: true, lastName: true },
     });
-    return u ? `${u.firstName} ${u.lastName}` : 'EduTrack';
+    return u ? `${u.firstName} ${u.lastName}` : 'Ashlar';
   }
 
   /** The school's finance as the screens see it, for this request. */
@@ -259,7 +259,7 @@ export class FinanceCore {
       return {
         id: e.id,
         title: e.summary,
-        detail: [e.actorName ?? 'EduTrack', e.detail].filter(Boolean).join(' · '),
+        detail: [e.actorName ?? 'Ashlar', e.detail].filter(Boolean).join(' · '),
         when: stamp(e.createdAt),
         tone,
       };

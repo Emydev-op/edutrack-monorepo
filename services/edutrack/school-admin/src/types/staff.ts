@@ -116,7 +116,7 @@ export interface StaffPayload {
   branchIds: string[];
   qualified: string[];
   maxPeriods: number;
-  /** Give them an Edutrack account (sends an invitation). */
+  /** Give them an Ashlar account (sends an invitation). */
   access: boolean;
   role: string;
 }

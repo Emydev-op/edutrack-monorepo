@@ -16,7 +16,7 @@ void load();
       {{ state.message }}
     </p>
     <p class="text-xs text-pretty text-faint">
-      School addresses look like <span class="font-medium text-body">yourschool.edutrack.ng</span>.
+      School addresses look like <span class="font-medium text-body">yourschool.ashlar.ng</span>.
     </p>
   </StatusPage>
 

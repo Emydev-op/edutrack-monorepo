@@ -32,7 +32,7 @@ import type { FileRef, SchoolProfile } from '@/types';
 import { paletteName } from './brand';
 
 const STEPS = ['Identity & logo', 'Contact & address', 'Registration', 'Branding', 'Review'];
-const LOCK = 'Set by Edutrack. Contact support to change it.';
+const LOCK = 'Set by Ashlar. Contact support to change it.';
 
 const route = useRoute();
 const router = useRouter();
@@ -195,7 +195,7 @@ const review = computed(() => {
         row(
           'Certificate',
           v.certificate?.name,
-          v.certificate ? '' : 'No certificate · Edutrack can’t mark your school as verified yet',
+          v.certificate ? '' : 'No certificate · Ashlar can’t mark your school as verified yet',
         ),
       ],
     },
@@ -409,7 +409,7 @@ const cancel = back;
           type-label="PDF, JPG or PNG"
           :max-bytes="5242880"
           read
-          status="Awaiting verification by Edutrack"
+          status="Awaiting verification by Ashlar"
         />
       </template>
 

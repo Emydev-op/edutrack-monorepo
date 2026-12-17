@@ -16,8 +16,8 @@ describe('Platform account, settings, notifications, history and search (e2e)', 
   beforeAll(async () => {
     t = await createTestApp();
     await t.reseed();
-    api = authed(t, (await signIn(t, 'tolu@edutrack.ng', { portal: 'platform' })).token);
-    ngozi = authed(t, (await signIn(t, 'ngozi@edutrack.ng', { portal: 'platform' })).token);
+    api = authed(t, (await signIn(t, 'tolu@ashlar.ng', { portal: 'platform' })).token);
+    ngozi = authed(t, (await signIn(t, 'ngozi@ashlar.ng', { portal: 'platform' })).token);
   });
 
   afterAll(async () => {
@@ -30,7 +30,7 @@ describe('Platform account, settings, notifications, history and search (e2e)', 
       expect(res.status).toBe(200);
       expect(res.body.data).toMatchObject({
         firstName: 'Tolu',
-        email: 'tolu@edutrack.ng',
+        email: 'tolu@ashlar.ng',
         roleName: 'Platform Administrator',
         status: 'Active',
         phone: '0803 412 7781',
@@ -169,7 +169,7 @@ describe('Platform account, settings, notifications, history and search (e2e)', 
     it('alerts once about renewals, overdue invoices and lapsed invitations', async () => {
       const checks = t.app.get(DailyChecksService);
       const ngoziId = (
-        await t.prisma.user.findUniqueOrThrow({ where: { email: 'ngozi@edutrack.ng' } })
+        await t.prisma.user.findUniqueOrThrow({ where: { email: 'ngozi@ashlar.ng' } })
       ).id;
       const count = (category: string) =>
         t.prisma.notification.count({ where: { userId: ngoziId, category } });
@@ -181,7 +181,7 @@ describe('Platform account, settings, notifications, history and search (e2e)', 
       const overdue = await count('subscription.overdue');
       expect(expiring).toBeGreaterThanOrEqual(1);
       expect(overdue).toBeGreaterThanOrEqual(2);
-      expect(t.notifications.find('ngozi@edutrack.ng', 'platform-alert')).toBeDefined();
+      expect(t.notifications.find('ngozi@ashlar.ng', 'platform-alert')).toBeDefined();
 
       await checks.run();
       expect(await count('subscription.expiring')).toBe(expiring);
@@ -193,7 +193,7 @@ describe('Platform account, settings, notifications, history and search (e2e)', 
       // Plus any invitations other test files left pending.
       expect(later.invitationsExpired).toBeGreaterThanOrEqual(1);
       const dayo = await t.prisma.invitation.findFirstOrThrow({
-        where: { email: 'dayo@edutrack.ng', kind: 'PLATFORM_STAFF' },
+        where: { email: 'dayo@ashlar.ng', kind: 'PLATFORM_STAFF' },
         orderBy: { createdAt: 'desc' },
       });
       expect(dayo.status).toBe('EXPIRED');
@@ -203,7 +203,7 @@ describe('Platform account, settings, notifications, history and search (e2e)', 
         }),
       ).toBe(1);
       t.clock.set(Date.now());
-      api = authed(t, (await signIn(t, 'tolu@edutrack.ng', { portal: 'platform' })).token);
+      api = authed(t, (await signIn(t, 'tolu@ashlar.ng', { portal: 'platform' })).token);
     });
   });
 
@@ -234,7 +234,7 @@ describe('Platform account, settings, notifications, history and search (e2e)', 
       ).toBe(404);
 
       const actors = await api.get('/api/v1/platform/audit/actors');
-      expect(actors.body.data).toEqual(expect.arrayContaining(['Tolu Bamidele', 'EduTrack']));
+      expect(actors.body.data).toEqual(expect.arrayContaining(['Tolu Bamidele', 'Ashlar']));
     });
   });
 

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 usePageSeo({
-  title: 'Features — EduTrack school management software',
+  title: 'Features — Ashlar school management software',
   description:
     'Admissions, academics, results and report cards, attendance, fees, parent communication, boarding, multiple campuses and reports. Everything a Nigerian school runs on, in one login.',
   path: '/features',
@@ -18,7 +18,7 @@ usePageSeo({
           </h1>
           <p class="lead" style="margin-top: 22px; max-width: 560px">
             From the day a parent picks up an admission form to the day their child graduates,
-            EduTrack keeps every record, every naira and every result in one place.
+            Ashlar keeps every record, every naira and every result in one place.
           </p>
           <div style="display: flex; gap: 14px; flex-wrap: wrap; margin-top: 30px">
             <a class="btn btn-brick" href="/contact">Book a free demo</a
@@ -340,7 +340,7 @@ usePageSeo({
           <div class="card">
             <div class="h4">Clash-free timetable</div>
             <p class="body" style="margin-top: 10px">
-              Build the timetable with lessons per week for each level. EduTrack warns you before a
+              Build the timetable with lessons per week for each level. Ashlar warns you before a
               teacher or room is double-booked.
             </p>
           </div>
@@ -371,8 +371,8 @@ usePageSeo({
           </div>
           <h2 class="h2" style="margin-top: 14px">The end of result-computation week.</h2>
           <p class="lead" style="margin-top: 18px">
-            Teachers enter scores once. EduTrack totals, grades, ranks and builds the report card,
-            and parents get it the same day you approve it.
+            Teachers enter scores once. Ashlar totals, grades, ranks and builds the report card, and
+            parents get it the same day you approve it.
           </p>
           <NuxtImg
             class="arch"
@@ -423,7 +423,7 @@ usePageSeo({
           <div class="card" style="padding: 24px">
             <div class="h4">Cumulative third term and promotion</div>
             <p class="body" style="margin-top: 8px">
-              Third-term report cards show the annual average. EduTrack suggests promote or repeat
+              Third-term report cards show the annual average. Ashlar suggests promote or repeat
               from your rule (minimum average plus must-pass subjects), and you can override it with
               a reason.
             </p>
@@ -618,7 +618,7 @@ usePageSeo({
               for every child
             </li>
             <li>
-              <strong>One login across schools:</strong> a parent with children in two EduTrack
+              <strong>One login across schools:</strong> a parent with children in two Ashlar
               schools uses one phone number
             </li>
             <li>
@@ -735,7 +735,7 @@ usePageSeo({
             One campus or twelve. One group or one school.
           </h2>
           <p class="lead" style="margin-top: 18px">
-            EduTrack is built as Group → School → Campus, so a proprietor with several schools sees
+            Ashlar is built as Group → School → Campus, so a proprietor with several schools sees
             everything, and each head sees only theirs.
           </p>
           <ul class="ticks" style="margin-top: 26px">

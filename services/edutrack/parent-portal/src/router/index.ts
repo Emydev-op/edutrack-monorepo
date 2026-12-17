@@ -190,7 +190,7 @@ router.beforeEach(async (to) => {
 });
 
 router.afterEach((to) => {
-  document.title = to.meta.title ? `${to.meta.title} · Parent Portal` : 'EduTrack · Parent Portal';
+  document.title = to.meta.title ? `${to.meta.title} · Parent Portal` : 'Ashlar · Parent Portal';
 });
 
 export default router;

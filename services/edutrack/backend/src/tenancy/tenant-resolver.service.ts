@@ -32,6 +32,7 @@ export const RESERVED_SUBDOMAINS: ReadonlySet<string> = new Set([
   'help',
   'support',
   'edutrack',
+  'ashlar',
   'school',
   'schools',
   'teacher',
@@ -62,7 +63,7 @@ export type HostHint = { kind: 'slug'; value: string } | { kind: 'domain'; value
 
 /**
  * Works out which school a request is for, from (in order):
- * 1. the Host subdomain under APP_BASE_DOMAIN (`greenfield.edutrack.ng` → slug `greenfield`);
+ * 1. the Host subdomain under APP_BASE_DOMAIN (`greenfield.ashlar.ng` → slug `greenfield`);
  * 2. a verified custom domain;
  * 3. outside production only, the `x-tenant-id` / `x-school-slug` header (slug or school id).
  */

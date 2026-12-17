@@ -55,9 +55,13 @@ export const discountOf = (inv: { discounts: Amounts }) => sum(inv.discounts.map
 export const totalOf = (inv: { lines: Amounts; discounts: Amounts }) =>
   Math.max(0, subtotalOf(inv) - discountOf(inv));
 
-/** Installment schedule: the plan split from the term start, filled by money paid in order. */
+/**
+ * Installment schedule: the plan split from the term start, filled by money paid in order. A part
+ * that would fall due before the invoice was issued (billed mid-term) is due with the invoice
+ * instead, so a new bill is never overdue the day it's sent.
+ */
 export function installmentsFor(
-  inv: Pick<InvoiceRec, 'dueOn'>,
+  inv: Pick<InvoiceRec, 'dueOn' | 'issuedOn'>,
   plan: PlanRec | undefined,
   termStart: string,
   total: number,
@@ -65,10 +69,11 @@ export function installmentsFor(
   today: string,
 ): Installment[] {
   const parts = plan && plan.split.length > 1 ? plan : null;
+  const notBeforeIssue = (due: string) => (inv.issuedOn && due < inv.issuedOn ? inv.dueOn : due);
   const rows = parts
     ? parts.split.map((pct, i) => ({
         amount: i === parts.split.length - 1 ? 0 : Math.round((total * pct) / 100 / 500) * 500,
-        due: addDays(termStart, parts.offsets[i] ?? 0),
+        due: notBeforeIssue(addDays(termStart, parts.offsets[i] ?? 0)),
       }))
     : [{ amount: total, due: inv.dueOn }];
   if (parts) rows[rows.length - 1]!.amount = total - sum(rows.slice(0, -1).map((r) => r.amount));

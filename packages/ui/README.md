@@ -1,6 +1,6 @@
 # @edutrack/ui
 
-The EduTrack design system: [shadcn-vue](https://www.shadcn-vue.com/) components (Reka UI + Tailwind CSS v4), theme tokens and the shared stylesheet. Every portal consumes it from source; there is no build step.
+The Ashlar design system: [shadcn-vue](https://www.shadcn-vue.com/) components (Reka UI + Tailwind CSS v4), theme tokens and the shared stylesheet. Every portal consumes it from source; there is no build step.
 
 ## Use in a portal
 

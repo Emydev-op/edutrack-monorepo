@@ -12,7 +12,7 @@ describe('Platform schools and subscriptions (e2e)', () => {
   beforeAll(async () => {
     t = await createTestApp();
     await t.reseed();
-    const { token } = await signIn(t, 'tolu@edutrack.ng', { portal: 'platform' });
+    const { token } = await signIn(t, 'tolu@ashlar.ng', { portal: 'platform' });
     api = authed(t, token);
     for (const s of await t.prisma.school.findMany({ select: { id: true, slug: true } }))
       ids[s.slug] = s.id;
@@ -33,7 +33,7 @@ describe('Platform schools and subscriptions (e2e)', () => {
 
     it('checks each area’s permission', async () => {
       // Ngozi is Platform Support: can view schools, can't suspend them.
-      const { token } = await signIn(t, 'ngozi@edutrack.ng', { portal: 'platform' });
+      const { token } = await signIn(t, 'ngozi@ashlar.ng', { portal: 'platform' });
       const support = authed(t, token);
       expect((await support.get('/api/v1/platform/schools')).status).toBe(200);
       const res = await support
@@ -474,11 +474,11 @@ describe('Platform schools and subscriptions (e2e)', () => {
         include: { user: { select: { email: true } } },
       });
       const told = alerts.map((a) => a.user.email);
-      expect(told).toContain('ngozi@edutrack.ng');
-      expect(told).not.toContain('tolu@edutrack.ng');
-      expect(told).not.toContain('kemi@edutrack.ng'); // suspended
+      expect(told).toContain('ngozi@ashlar.ng');
+      expect(told).not.toContain('tolu@ashlar.ng');
+      expect(told).not.toContain('kemi@ashlar.ng'); // suspended
       expect(alerts[0]).toMatchObject({ title: `${name} was provisioned`, link: `/schools/${id}` });
-      expect(t.notifications.find('ngozi@edutrack.ng', 'platform-alert')).toBeDefined();
+      expect(t.notifications.find('ngozi@ashlar.ng', 'platform-alert')).toBeDefined();
 
       const funmi = t.notifications.find(`funmi.${suffix}@school.ng`, 'invitation');
       expect(funmi?.data).toMatchObject({ organisation: name, position: 'Proprietress' });
@@ -664,14 +664,14 @@ describe('Platform schools and subscriptions (e2e)', () => {
       // Make Ngozi Finance for this test: Finance can extend but not restrict.
       const finance = await t.prisma.platformRole.findUniqueOrThrow({ where: { key: 'finance' } });
       const ngozi = await t.prisma.user.findUniqueOrThrow({
-        where: { email: 'ngozi@edutrack.ng' },
+        where: { email: 'ngozi@ashlar.ng' },
       });
       await t.prisma.platformStaff.update({
         where: { userId: ngozi.id },
         data: { roleId: finance.id },
       });
       try {
-        const { token } = await signIn(t, 'ngozi@edutrack.ng', { portal: 'platform' });
+        const { token } = await signIn(t, 'ngozi@ashlar.ng', { portal: 'platform' });
         const fin = authed(t, token);
         const restrict = await fin
           .post(`/api/v1/platform/schools/${ids.hillcrest}/subscription/actions`)

@@ -255,9 +255,9 @@ export const schoolName = (schoolId: string) =>
   schools.find((s) => s.id === schoolId)?.name ??
   'Your school';
 
-/** What SMS goes out as: the school's approved sender ID, otherwise EduTrack's. */
+/** What SMS goes out as: the school's approved sender ID, otherwise Ashlar's. */
 export const smsSender = (c: CommsData) =>
-  c.senderId.status === 'Approved' ? c.senderId.name : 'EDUTRACK';
+  c.senderId.status === 'Approved' ? c.senderId.name : 'ASHLAR';
 
 export function unitsUsedThisTerm(schoolId: string) {
   const c = comms[schoolId];
@@ -695,7 +695,7 @@ function afterSend(c: CommsData, msg: MessageRec) {
       title: c.credit
         ? `SMS credit is low: ${c.credit.toLocaleString('en-NG')} units left`
         : 'SMS credit has run out',
-      detail: 'Communication · ask EduTrack support to top up',
+      detail: 'Communication · ask Ashlar support to top up',
       to: { name: r.settings.name, query: { tab: 'notifications' } },
     });
   }
@@ -1183,7 +1183,7 @@ function seedGreenfield(c: CommsData) {
           audience: g.name,
           by: 'Adaeze Okonkwo',
           at: at(day, `gi${g.id}`),
-          recipients: [guardianRecipient(g, { invite_link: 'https://parents.edutrack.ng/i/…' })],
+          recipients: [guardianRecipient(g, { invite_link: 'https://parents.ashlar.ng/i/…' })],
           source: { label: g.name, to: { name: r.students.parent.name, params: { id: g.id } } },
         }),
     });
@@ -1205,7 +1205,7 @@ function seedGreenfield(c: CommsData) {
           recipients: [
             staffRecipient(
               { id: s?.id ?? u.id, name: u.name, email: u.email, phone: s?.phone ?? '' },
-              { role: u.roles.join(', '), invite_link: 'https://app.edutrack.ng/i/…' },
+              { role: u.roles.join(', '), invite_link: 'https://app.ashlar.ng/i/…' },
             ),
           ],
           source: { label: u.name, to: { name: r.school.user.name, params: { id: u.id } } },

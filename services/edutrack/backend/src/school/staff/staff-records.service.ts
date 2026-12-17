@@ -338,7 +338,7 @@ export class StaffRecordsService {
             select: { id: true, name: true },
           })
         : null;
-      if (!role) throw unprocessable('Choose what they can do in Edutrack.', 'VALIDATION', 'role');
+      if (!role) throw unprocessable('Choose what they can do in Ashlar.', 'VALIDATION', 'role');
       roleId = role.id;
       roleName = role.name;
     }

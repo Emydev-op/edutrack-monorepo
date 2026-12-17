@@ -29,7 +29,7 @@ export interface SchoolSms {
   allowancePerTerm: number;
   balance: number;
   usedThisTerm: number;
-  /** What SMS goes out as now ("EDUTRACK" until a sender ID is approved). */
+  /** What SMS goes out as now ("ASHLAR" until a sender ID is approved). */
   sender: string;
   senderId: { name: string; status: SenderIdStatus };
   requests: SenderIdRequest[];

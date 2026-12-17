@@ -1,4 +1,4 @@
-// EduTrack database schema (multi-file). See docs/backend/data-model.md for the design.
+// Ashlar database schema (multi-file). See docs/backend/data-model.md for the design.
 //
 // Conventions
 // - Models PascalCase singular, fields camelCase; tables and columns snake_case via @@map/@map.

@@ -189,7 +189,7 @@ export interface AcademicsData {
   arms?: CurriculumArms;
   groups: ElectiveGroup[];
   /**
-   * When the school started on EduTrack (mock only; the real API uses the subscription's start).
+   * When the school started on Ashlar (mock only; the real API uses the subscription's start).
    * Terms that ended before it take a past-results upload. Unset: none do.
    */
   startedOn?: string;

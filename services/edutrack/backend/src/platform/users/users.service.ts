@@ -247,7 +247,7 @@ export class UsersService {
     const taken = await this.prisma.user.findUnique({ where: { phone }, select: { id: true } });
     if (taken && taken.id !== userId)
       throw AppException.validation({
-        phone: 'This phone number is already used by another EduTrack account.',
+        phone: 'This phone number is already used by another Ashlar account.',
       });
     return phone;
   }
@@ -340,7 +340,7 @@ export class UsersService {
         select: { id: true },
       });
       if (taken && taken.id !== userId)
-        throw AppException.validation({ email: 'Another EduTrack account uses this email.' });
+        throw AppException.validation({ email: 'Another Ashlar account uses this email.' });
     }
     const phone = await this.parsePhone(dto.phone, userId);
     const user = staff.user;
@@ -646,7 +646,7 @@ export class UsersService {
         detail:
           e.actorUserId === userId
             ? (e.school?.name ?? e.entityType)
-            : `by ${e.actorName ?? 'EduTrack'}`,
+            : `by ${e.actorName ?? 'Ashlar'}`,
         tone: toneOf(e.action),
       })),
       ...signIns.map((s) => ({

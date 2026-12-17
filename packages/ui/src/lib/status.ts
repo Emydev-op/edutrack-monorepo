@@ -1,7 +1,7 @@
 export type StatusTone = 'success' | 'warning' | 'error' | 'info' | 'neutral' | 'brand';
 
 /**
- * Default tone for every status label used across EduTrack. Pass an explicit tone to
+ * Default tone for every status label used across Ashlar. Pass an explicit tone to
  * `StatusBadge` when the same word means something different in context.
  */
 const STATUS_TONES: Record<string, StatusTone> = {

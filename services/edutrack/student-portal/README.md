@@ -14,7 +14,7 @@ npm run dev -w @edutrack/student-portal
 Runs on http://greenfield.localhost:5176/student/ (built for the path `/student/`; open it on the
 school's address so the API knows the school). Through the local router (`npm run infra:up`) it is
 http://greenfield.localhost/student, the same shape as the deployed address
-`<school>.edutrack.ng/student`; the school's entry page (`@edutrack/school-home`) links here.
+`<school>.ashlar.ng/student`; the school's entry page (`@edutrack/school-home`) links here.
 
 Sign in with an admission number and password. The seed gives Emmanuel Adeyemi (JSS 2B,
 Greenfield Academy) a login: admission number `STU-2025-0042`, the demo password. Other students

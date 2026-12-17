@@ -15,7 +15,7 @@ type Operation = {
 };
 
 const DESCRIPTION = `
-Every EduTrack portal talks to this API. All JSON answers use one envelope.
+Every Ashlar portal talks to this API. All JSON answers use one envelope.
 
 **Success** (the HTTP status is 200 or 201):
 
@@ -47,9 +47,9 @@ Branch on \`error.code\` (stable), show \`message\` (human). \`fields\` only app
 
 | Portal | Address | How the school is chosen |
 |---|---|---|
-| Back office | \`console.edutrack.ng\` | No school (platform-wide) |
-| School Admin | \`admin.edutrack.ng\` | The school picked at sign-in (it's in the access token) |
-| Teacher, Parent, Student | \`greenfield.edutrack.ng/teacher\` … | The school in the address (\`Host\` header) |
+| Back office | \`console.ashlar.ng\` | No school (platform-wide) |
+| School Admin | \`admin.ashlar.ng\` | The school picked at sign-in (it's in the access token) |
+| Teacher, Parent, Student | \`greenfield.ashlar.ng/teacher\` … | The school in the address (\`Host\` header) |
 
 Locally the base domain is \`localhost\`, so \`greenfield.localhost\` is Greenfield. From curl or
 Postman, set the \`Host\` header (\`curl -H "Host: greenfield.localhost" http://localhost:8000/api/v1/public/school\`).
@@ -184,7 +184,7 @@ export function applyEnvelope(document: OpenAPIObject): OpenAPIObject {
 
 export function buildOpenApi(app: INestApplication): OpenAPIObject {
   const config = new DocumentBuilder()
-    .setTitle('EduTrack API')
+    .setTitle('Ashlar API')
     .setDescription(DESCRIPTION)
     .setVersion('1.0')
     .addBearerAuth()

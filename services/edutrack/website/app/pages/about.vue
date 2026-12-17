@@ -1,8 +1,8 @@
 <script setup lang="ts">
 usePageSeo({
-  title: 'About us — EduTrack',
+  title: 'About us — Ashlar',
   description:
-    'EduTrack is a Nigerian company building school management software for the way Nigerian schools actually run: three terms, many campuses, transfers and tellers, and parents on their phones.',
+    'Ashlar is a Nigerian company building school management software for the way Nigerian schools actually run: three terms, many campuses, transfers and tellers, and parents on their phones.',
   path: '/about',
 });
 </script>
@@ -12,12 +12,12 @@ usePageSeo({
     <section style="padding: 70px 24px 80px">
       <div class="split" style="max-width: 1240px; margin: 0 auto">
         <div>
-          <div class="eyebrow">About EduTrack</div>
+          <div class="eyebrow">About Ashlar</div>
           <h1 class="h1" style="margin-top: 20px">
             We're building the school office <span class="brick">Nigeria deserves.</span>
           </h1>
           <p class="lead" style="margin-top: 22px; max-width: 560px">
-            EduTrack is a Nigerian company making school management software for the way Nigerian
+            Ashlar is a Nigerian company making school management software for the way Nigerian
             schools actually run: three terms, many campuses, transfers and tellers, and parents who
             want answers on their phones.
           </p>
@@ -83,7 +83,7 @@ usePageSeo({
           cities.
         </p>
         <p class="lead" style="margin-top: 18px">
-          So we built EduTrack from the ground up for Nigerian schools: nursery to SS 3, day and
+          So we built Ashlar from the ground up for Nigerian schools: nursery to SS 3, day and
           boarding, one campus or many. We sat with proprietors, principals, bursars, teachers and
           parents, and built what they asked for.
         </p>
@@ -122,7 +122,7 @@ usePageSeo({
           <div class="card" style="background: #f19e3f">
             <div class="h4">Honest by default</div>
             <p class="body" style="margin-top: 8px; color: #252321">
-              We tell you what EduTrack does today and what it doesn't. No surprises after you sign.
+              We tell you what Ashlar does today and what it doesn't. No surprises after you sign.
             </p>
           </div>
           <div class="card" style="background: #b9dfc8">
@@ -184,8 +184,8 @@ usePageSeo({
             couldn't find a single file when it mattered.
           </p>
           <p style="margin: 20px 0 0">
-            EduTrack is our answer. Not another foreign tool with a Nigerian flag on it, but a
-            system that understands how your school really works, from the morning register to the
+            Ashlar is our answer. Not another foreign tool with a Nigerian flag on it, but a system
+            that understands how your school really works, from the morning register to the
             third-term promotion list.
           </p>
           <p style="margin: 20px 0 0">
@@ -270,9 +270,7 @@ usePageSeo({
           </div>
           <div style="background: rgba(0, 0, 0, 0.2); border-radius: 22px; padding: 22px">
             <div style="font-weight: 800; color: #f3e3cb">Email</div>
-            <div style="margin-top: 8px; font-size: 18px; font-weight: 700">
-              support@edutrack.com
-            </div>
+            <div style="margin-top: 8px; font-size: 18px; font-weight: 700">support@ashlar.ng</div>
           </div>
         </div>
       </div>

@@ -481,6 +481,28 @@ describe('School Admin students (e2e)', () => {
     it('records a withdrawal and withdraws a pending student invitation', async () => {
       const kelechi = id('Kelechi Obi');
       const login = await studentLogin(kelechi, STUDENT_LOGINS[1]!, 'INVITED');
+      // A bill not sent yet (like the admission invoice), for a term the child won't finish.
+      const place = await t.prisma.enrollment.findFirstOrThrow({
+        where: { studentId: kelechi, status: 'ACTIVE' },
+        include: { session: { include: { terms: true } } },
+      });
+      const draft = (n: string) =>
+        t.prisma.invoice.create({
+          data: {
+            schoolId: gfSchool,
+            number: `E2E-DRAFT-${n}`,
+            studentId: kelechi,
+            termId: place.session.terms[0]!.id,
+            branchId: place.branchId,
+            levelId: place.levelId,
+            armId: place.armId,
+            kind: 'AD_HOC',
+            title: 'Excursion',
+            status: 'DRAFT',
+            dueOn: new Date('2026-12-01'),
+          },
+        });
+      const before = await draft('1');
       const res = await admin
         .post(`/api/v1/students/${kelechi}/transfer`)
         .send({ kind: 'Withdrawal', date: '2026-11-18', reason: 'Family relocation' });
@@ -491,6 +513,18 @@ describe('School Admin students (e2e)', () => {
         where: { id: login.membership.id },
       });
       expect(membership.status).toBe('REVOKED');
+      // The unsent bill is cancelled, and one that turns up later can't be issued to the family.
+      expect(await t.prisma.invoice.findUniqueOrThrow({ where: { id: before.id } })).toMatchObject({
+        status: 'CANCELLED',
+        cancelReason: 'Withdrawn on 18 Nov 2026, before it was issued',
+      });
+      const later = await draft('2');
+      const issue = await admin.post('/api/v1/finance/invoices/issue').send({ ids: [later.id] });
+      expect(issue.status).toBe(422);
+      expect(issue.body.message).toMatch(/have left the school/);
+      expect((await t.prisma.invoice.findUniqueOrThrow({ where: { id: later.id } })).status).toBe(
+        'DRAFT',
+      );
       const exits = await all(admin, '&status=Withdrawn');
       expect(exits.data.map((r) => r.name).sort()).toEqual(['Ahmed Sani', 'Kelechi Obi']);
     });

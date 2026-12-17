@@ -821,7 +821,7 @@ export async function seedPlatformData(
       await seedAudit(prisma, `${s.slug}:restrict`, {
         schoolId: school.id,
         actorKind: 'SYSTEM',
-        actorName: 'EduTrack',
+        actorName: 'Ashlar',
         action: 'subscription.restrict',
         area: 'Platform',
         entityType: 'Subscription',
@@ -857,7 +857,7 @@ export async function seedPlatformAccount(prisma: PrismaClient, ctx: SeedContext
   const bySlug = new Map(schools.map((s) => [s.slug, s]));
   const unity = bySlug.get('unity')!;
   const hillcrest = bySlug.get('hillcrest')!;
-  const chika = await prisma.user.findUniqueOrThrow({ where: { email: 'chika@edutrack.ng' } });
+  const chika = await prisma.user.findUniqueOrThrow({ where: { email: 'chika@ashlar.ng' } });
   const ago = (hours: number) => new Date(now.getTime() - hours * 3_600_000);
   const rows = [
     {

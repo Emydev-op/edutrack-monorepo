@@ -43,7 +43,7 @@ export class ActivityController {
     return events.map((e) => ({
       id: e.id,
       when: formatAgo(e.createdAt, now),
-      actor: e.actorName ?? 'EduTrack',
+      actor: e.actorName ?? 'Ashlar',
       summary: e.summary,
       schoolName: e.school?.name ?? '—',
       entity: e.entityType,

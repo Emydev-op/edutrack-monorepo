@@ -211,12 +211,12 @@ describe('Sessions, refresh and sign-out (e2e)', () => {
     });
 
     it('returns the AuthUser shape plus permissions for platform staff', async () => {
-      const { token } = await signIn(t, 'ngozi@edutrack.ng', { portal: 'platform' });
+      const { token } = await signIn(t, 'ngozi@ashlar.ng', { portal: 'platform' });
       const res = await authed(t, token).get('/api/v1/auth/me');
       expect(res.body.data).toMatchObject({
         portal: 'platform',
         roleId: 'support',
-        email: 'ngozi@edutrack.ng',
+        email: 'ngozi@ashlar.ng',
       });
       expect(res.body.data.permissions).toContain('Support.Manage');
       expect(res.body.data.permissions).not.toContain('Settings.View');

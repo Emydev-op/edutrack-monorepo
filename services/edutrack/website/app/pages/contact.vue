@@ -1,9 +1,9 @@
 <script setup lang="ts">
 definePageMeta({ footerCta: false });
 usePageSeo({
-  title: 'Book a demo — EduTrack',
+  title: 'Book a demo — Ashlar',
   description:
-    'Book a free EduTrack demo for your school. Tell us about your school and we will call you, or reach us on WhatsApp, phone or email.',
+    'Book a free Ashlar demo for your school. Tell us about your school and we will call you, or reach us on WhatsApp, phone or email.',
   path: '/contact',
 });
 
@@ -27,7 +27,7 @@ const form = computed(() => !sent.value);
         <div style="flex: 1 1 400px; min-width: 0">
           <div class="eyebrow">Contact sales</div>
           <h1 class="h1" style="margin-top: 20px; font-size: clamp(42px, 5vw, 72px)">
-            See EduTrack with <span class="brick">your own school</span> in it.
+            See Ashlar with <span class="brick">your own school</span> in it.
           </h1>
           <p class="lead" style="margin-top: 20px">
             Tell us a little about your school. We'll call you to arrange a free 30-minute demo on
@@ -116,7 +116,7 @@ const form = computed(() => !sent.value);
             </a>
             <a
               class="pop-sm lift"
-              href="mailto:support@edutrack.com"
+              href="mailto:support@ashlar.ng"
               style="
                 display: flex;
                 align-items: center;
@@ -154,7 +154,7 @@ const form = computed(() => !sent.value);
               ></span>
               <span
                 ><span style="display: block; font-weight: 800; font-size: 18px">Email</span
-                ><span class="small">support@edutrack.com</span></span
+                ><span class="small">support@ashlar.ng</span></span
               >
             </a>
           </div>
@@ -417,7 +417,7 @@ const form = computed(() => !sent.value);
                 {{ sending ? 'Sending…' : 'Book my free demo' }}
               </button>
               <p class="small" style="margin: 0; text-align: center">
-                We'll only use these details to contact you about EduTrack. See our
+                We'll only use these details to contact you about Ashlar. See our
                 <a href="/privacy" style="font-weight: 700">privacy policy</a>.
               </p>
             </form>

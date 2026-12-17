@@ -72,7 +72,7 @@ describe('Forgot, reset and expired passwords (e2e)', () => {
   });
 
   it('expires links, and only the newest link works', async () => {
-    const email = 'ngozi@edutrack.ng';
+    const email = 'ngozi@ashlar.ng';
     await forgot(email, { portal: 'platform' });
     const first = await t.notifications.waitFor(email, 'password-reset');
     t.notifications.clear();

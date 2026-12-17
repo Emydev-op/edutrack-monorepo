@@ -265,7 +265,7 @@ export class CommunicationController {
   @Post('templates/:event/reset')
   @HttpCode(200)
   @RequirePermission('comms.school')
-  @ApiOperation({ summary: 'Go back to EduTrack’s default wording' })
+  @ApiOperation({ summary: 'Go back to Ashlar’s default wording' })
   @ApiConflictResponse({ description: 'TEMPLATE_IS_DEFAULT' })
   resetTemplate(@Param('event') event: string) {
     return this.settings.resetTemplate(event);
@@ -312,13 +312,13 @@ export class CommunicationController {
     return this.settings.quietHours(dto);
   }
 
-  @ResponseMessage('Sender ID requested. EduTrack will let you know once it’s approved.')
+  @ResponseMessage('Sender ID requested. Ashlar will let you know once it’s approved.')
   @Post('settings/sender-id')
   @HttpCode(200)
   @RequirePermission('comms.school')
   @ApiOperation({
-    summary: 'Ask EduTrack to register an SMS sender ID',
-    description: 'SMS goes out as "EDUTRACK" until EduTrack approves it in the back office.',
+    summary: 'Ask Ashlar to register an SMS sender ID',
+    description: 'SMS goes out as "ASHLAR" until Ashlar approves it in the back office.',
   })
   @ApiConflictResponse({ description: 'SENDER_ID_PENDING, SENDER_ID_APPROVED' })
   senderId(@CurrentUser() auth: AuthUserContext, @Body() dto: SenderIdDto) {

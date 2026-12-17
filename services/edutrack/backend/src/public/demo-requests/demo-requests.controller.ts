@@ -44,9 +44,9 @@ export class DemoRequestsController {
   @ApiOperation({
     summary: 'Book a demo (the marketing website’s form)',
     description:
-      'No sign-in. Called from edutrack.ng (allowed by `MARKETING_SITE_ORIGINS`, without ' +
+      'No sign-in. Called from ashlar.ng (allowed by `MARKETING_SITE_ORIGINS`, without ' +
       'credentials). Stores the request as a lead (status NEW) and emails every field to ' +
-      'EduTrack support (`SUPPORT_EMAIL`); the person who asked gets no email. The choices ' +
+      'Ashlar support (`SUPPORT_EMAIL`); the person who asked gets no email. The choices ' +
       '(role, students, campuses, sections) must be the form’s exact labels, ranges with an en ' +
       'dash (`200 – 500`). `phone` is a Nigerian mobile number in any common format. `website` ' +
       'is a honeypot: when filled, the answer is the same 201 but nothing is stored or sent. ' +

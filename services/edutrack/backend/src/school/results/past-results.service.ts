@@ -28,10 +28,10 @@ export interface PastUploadRow {
 }
 
 /**
- * Past results: a school that starts on EduTrack partway through a session (most join in
+ * Past results: a school that starts on Ashlar partway through a session (most join in
  * January, after First Term) uploads the terms it kept on paper — each subject's term total out
  * of 100, one class at a time — so report-card cumulatives and promotion use them. Only terms
- * that ended before the school's EduTrack start date take an upload; later terms are entered by
+ * that ended before the school's Ashlar start date take an upload; later terms are entered by
  * teachers and go through review as usual. Uploaded subjects count as published (they were
  * issued on paper); the upload can be repeated to fix a mistake.
  */
@@ -47,19 +47,19 @@ export class PastResultsService {
     return this.core.db;
   }
 
-  /** The day the school started on EduTrack (its subscription's start), or null if unknown. */
+  /** The day the school started on Ashlar (its subscription's start), or null if unknown. */
   async startedOn(): Promise<string | null> {
     const sub = await this.db.subscription.findFirst({ select: { startedOn: true } });
     return sub ? iso(sub.startedOn) : null;
   }
 
-  /** Whether a term is from before the school used EduTrack (it ended before the start date). */
-  static beforeEduTrack(term: { endsOn: Date }, startedOn: string | null) {
+  /** Whether a term is from before the school used Ashlar (it ended before the start date). */
+  static beforeAshlar(term: { endsOn: Date }, startedOn: string | null) {
     return !!startedOn && iso(term.endsOn) < startedOn;
   }
 
   /**
-   * The terms that take an upload (ended before the school started on EduTrack, in the current
+   * The terms that take an upload (ended before the school started on Ashlar, in the current
    * or an earlier session) and, for each graded class, how many of its subjects are in.
    */
   async overview() {
@@ -74,7 +74,7 @@ export class PastResultsService {
       (t) =>
         ['ACTIVE', 'CLOSING'].includes(t.session.status) &&
         iso(t.startsOn) <= today &&
-        PastResultsService.beforeEduTrack(t, startedOn),
+        PastResultsService.beforeAshlar(t, startedOn),
     );
     const scope = this.branches.scope();
     const arms = (await this.core.catalog.arms()).filter(
@@ -122,9 +122,9 @@ export class PastResultsService {
         HttpStatus.CONFLICT,
       );
     const startedOn = await this.startedOn();
-    if (!PastResultsService.beforeEduTrack(term, startedOn))
+    if (!PastResultsService.beforeAshlar(term, startedOn))
       throw fail(
-        `${label} isn’t from before your school started on EduTrack${startedOn ? ` (${fmtDate(startedOn)})` : ''}. Its results are entered by teachers and approved in Results.`,
+        `${label} isn’t from before your school started on Ashlar${startedOn ? ` (${fmtDate(startedOn)})` : ''}. Its results are entered by teachers and approved in Results.`,
         'NOT_A_PAST_TERM',
         HttpStatus.CONFLICT,
       );
@@ -297,13 +297,13 @@ export class PastResultsService {
         const code = c.sheet.subject.code;
         const values = rows.filter((r) => code in r.totals);
         if (!values.length) continue;
-        // A sheet teachers already worked on in EduTrack isn't overwritten by an upload.
+        // A sheet teachers already worked on in Ashlar isn't overwritten by an upload.
         const worked = await tx.resultSheetEvent.count({
           where: { sheetId: c.sheet.id, action: { notIn: ['UPLOADED'] } },
         });
         if (worked)
           throw fail(
-            `${c.sheet.subject.name} for ${t.arm.label} was entered in EduTrack. Correct it there instead.`,
+            `${c.sheet.subject.name} for ${t.arm.label} was entered in Ashlar. Correct it there instead.`,
             'SHEET_ENTERED',
             HttpStatus.CONFLICT,
           );

@@ -359,7 +359,7 @@ mock.post('/v1/academics/sessions', (req) => {
       from && p.copy?.length
         ? `Configuration copied from ${from.name}`
         : first
-          ? 'First session on Edutrack'
+          ? 'First session on Ashlar'
           : 'Started blank',
     closedOn: null,
     terms: evenTerms(p.start, p.end, names).map((t, i) => ({

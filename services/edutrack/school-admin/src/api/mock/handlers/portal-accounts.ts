@@ -179,7 +179,7 @@ mock.post('/v1/students/logins', (req) => {
       className: className(s) || s.level,
       admissionNo: s.admissionNo,
       schoolName: school.name,
-      signInAddress: `https://${school.id}.edutrack.ng/student`,
+      signInAddress: `https://${school.id}.ashlar.ng/student`,
       oneTimePassword: `${pick()}${pick()}${pick()}${pick()}-${String(Math.floor(2000 + Math.random() * 7000))}`,
     });
   }

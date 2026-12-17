@@ -1,4 +1,4 @@
-# EduTrack
+# Ashlar
 
 Multi-tenant school management platform. One repo holds the API, the five web portals, each school's entry page and the shared packages they build on.
 
@@ -16,7 +16,7 @@ Multi-tenant school management platform. One repo holds the API, the five web po
 │   └── web-core/               # @edutrack/web-core  — HTTP client, TanStack Query defaults
 └── services/edutrack/
     ├── backend/                # @edutrack/backend             — NestJS API            :8000
-    ├── platform-backoffice/    # @edutrack/platform-backoffice — EduTrack staff        :5170
+    ├── platform-backoffice/    # @edutrack/platform-backoffice — Ashlar staff        :5170
     ├── school-admin/           # @edutrack/school-admin        — school administrators :5171
     ├── teacher-portal/         # @edutrack/teacher-portal      — teachers              :5172
     ├── student-portal/         # @edutrack/student-portal      — students              :5176
@@ -53,18 +53,18 @@ npm run dev:all                   # API + every portal + the school entry page, 
 ### Addresses
 
 `npm run infra:up` also starts the **local router** (nginx on port 80), which gives every app its
-deployed address with `.localhost` in place of `.edutrack.ng`. Browsers send `*.localhost` to your
+deployed address with `.localhost` in place of `.ashlar.ng`. Browsers send `*.localhost` to your
 machine, so no DNS or hosts-file changes are needed:
 
-| Deployed                        | Local                               | App               | Dev server |
-| ------------------------------- | ----------------------------------- | ----------------- | ---------- |
-| `console.edutrack.ng`           | http://console.localhost            | Back office       | :5170      |
-| `admin.edutrack.ng`             | http://admin.localhost              | School Admin      | :5171      |
-| `<school>.edutrack.ng`          | http://greenfield.localhost         | School entry page | :5175      |
-| `<school>.edutrack.ng/teacher/` | http://greenfield.localhost/teacher | Teacher Workspace | :5172      |
-| `<school>.edutrack.ng/student/` | http://greenfield.localhost/student | Student portal    | :5176      |
-| `<school>.edutrack.ng/parent/`  | http://greenfield.localhost/parent  | Parent portal     | :5174      |
-| `*/api`                         | any of the above + `/api`           | API               | :8000      |
+| Deployed                      | Local                               | App               | Dev server |
+| ----------------------------- | ----------------------------------- | ----------------- | ---------- |
+| `console.ashlar.ng`           | http://console.localhost            | Back office       | :5170      |
+| `admin.ashlar.ng`             | http://admin.localhost              | School Admin      | :5171      |
+| `<school>.ashlar.ng`          | http://greenfield.localhost         | School entry page | :5175      |
+| `<school>.ashlar.ng/teacher/` | http://greenfield.localhost/teacher | Teacher Workspace | :5172      |
+| `<school>.ashlar.ng/student/` | http://greenfield.localhost/student | Student portal    | :5176      |
+| `<school>.ashlar.ng/parent/`  | http://greenfield.localhost/parent  | Parent portal     | :5174      |
+| `*/api`                       | any of the above + `/api`           | API               | :8000      |
 
 The school comes from the address, so school pages need the router. If port 80 is taken, start it
 with `GATEWAY_PORT=8080 npm run infra:up` and add `:8080` (http://greenfield.localhost:8080/teacher).

@@ -65,7 +65,7 @@ enum ScoreRounding {
 
 model School {
   id                     String          @id @default(uuid(7)) @db.Uuid
-  /// URL-safe tenant handle for <slug>.edutrack.ng (teacher, parent, student portals). Reserved
+  /// URL-safe tenant handle for <slug>.ashlar.ng (teacher, parent, student portals). Reserved
   /// words are blocked in app code.
   slug                   String          @unique @db.Citext
   /// Optional custom domain for the school portals, verified later.
@@ -75,7 +75,7 @@ model School {
   groupId                String?         @map("group_id") @db.Uuid
   group                  SchoolGroup?    @relation(fields: [groupId], references: [id], onDelete: SetNull)
   name                   String
-  /// Set by EduTrack at provisioning; changed through support.
+  /// Set by Ashlar at provisioning; changed through support.
   legalName              String          @map("legal_name")
   /// Free text shown in the back office, e.g. "Secondary", "Nursery & Primary".
   schoolType             String?         @map("school_type")
@@ -189,6 +189,7 @@ model School {
   students                 Student[]
   studentGuardians         StudentGuardian[]
   studentDocuments         StudentDocument[]
+  studentFields            StudentField[]
   admissionApplications    AdmissionApplication[]
   enrollments              Enrollment[]
   armMoves                 ArmMove[]

@@ -33,8 +33,8 @@ import { ResultsModule } from './results/results.module.js';
 import { StudentsModule } from './students/students.module.js';
 
 /**
- * The school side of the API: what School Admin (admin.edutrack.ng) and the school portals
- * (<slug>.edutrack.ng/teacher, /parent, /student) call. Every route except `public/*` runs with
+ * The school side of the API: what School Admin (admin.ashlar.ng) and the school portals
+ * (<slug>.ashlar.ng/teacher, /parent, /student) call. Every route except `public/*` runs with
  * the signed-in school as the tenant, so `TenantPrismaService` only ever sees that school's rows.
  */
 @Module({
@@ -72,7 +72,7 @@ import { StudentsModule } from './students/students.module.js';
     LessonNotesModule,
     // End-of-session promotion: /v1/academics/promotion.
     PromotionModule,
-    // School Admin › Support: /v1/support/tickets (the school’s side of the EduTrack desk).
+    // School Admin › Support: /v1/support/tickets (the school’s side of the Ashlar desk).
     SchoolSupportModule,
     // School Admin › Settings: /v1/settings/*.
     SchoolSettingsModule,

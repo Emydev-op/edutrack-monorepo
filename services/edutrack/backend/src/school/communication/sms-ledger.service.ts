@@ -7,7 +7,7 @@ import { PrismaService } from '../../prisma/prisma.service.js';
 export type Db = Prisma.TransactionClient;
 
 /** What SMS goes out as until a school's own sender ID is approved. */
-export const DEFAULT_SENDER = 'EDUTRACK';
+export const DEFAULT_SENDER = 'ASHLAR';
 export const SENDER_STATUS: Record<SenderIdStatus, string> = {
   NOT_REQUESTED: 'Not requested',
   PENDING_APPROVAL: 'Pending approval',
@@ -31,7 +31,7 @@ export interface LedgerEntry {
 
 /**
  * A school's prepaid SMS units. Every change is a row in the append-only ledger
- * (`SmsCreditTransaction`): the plan's allowance each term, top-ups EduTrack records, units each
+ * (`SmsCreditTransaction`): the plan's allowance each term, top-ups Ashlar records, units each
  * SMS page uses and units given back when a send fails. `CommunicationSettings.smsBalanceUnits`
  * is the running balance, updated in the same transaction under a row lock so two sends can't
  * spend the same units. Works for both sides of the API: callers pass the client (the school's
@@ -166,7 +166,7 @@ export class SmsLedgerService {
     return Math.max(0, -(sum._sum.units ?? 0));
   }
 
-  /** What SMS goes out as: the school's approved sender ID, else EduTrack's. */
+  /** What SMS goes out as: the school's approved sender ID, else Ashlar's. */
   async sender(db: Db, schoolId: string) {
     const s = await this.read(db, schoolId);
     if (s.senderIdStatus === 'APPROVED' && s.senderId) return s.senderId;

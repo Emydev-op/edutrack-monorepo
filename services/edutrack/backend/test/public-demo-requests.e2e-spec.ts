@@ -50,7 +50,7 @@ describe('Public demo requests (e2e)', () => {
       status: 'NEW',
       userAgent: 'e2e-browser',
     });
-    const email = t.notifications.find('support@edutrack.com', 'demo-request');
+    const email = t.notifications.find('support@ashlar.ng', 'demo-request');
     expect(email?.data).toMatchObject({ id: stored.id, schoolName: 'Bright Future Schools' });
   });
 
@@ -109,17 +109,14 @@ describe('Public demo requests (e2e)', () => {
     const preflight = await t
       .http()
       .options('/api/public/demo-requests')
-      .set('Origin', 'https://www.edutrack.ng')
+      .set('Origin', 'https://www.ashlar.ng')
       .set('Access-Control-Request-Method', 'POST')
       .set('Access-Control-Request-Headers', 'content-type');
     expect(preflight.status).toBe(204);
-    expect(preflight.headers['access-control-allow-origin']).toBe('https://www.edutrack.ng');
+    expect(preflight.headers['access-control-allow-origin']).toBe('https://www.ashlar.ng');
     expect(preflight.headers['access-control-allow-credentials']).toBeUndefined();
 
-    const elsewhere = await t
-      .http()
-      .get('/api/v1/auth/me')
-      .set('Origin', 'https://www.edutrack.ng');
+    const elsewhere = await t.http().get('/api/v1/auth/me').set('Origin', 'https://www.ashlar.ng');
     expect(elsewhere.headers['access-control-allow-origin']).toBeUndefined();
   });
 });

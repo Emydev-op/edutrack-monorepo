@@ -32,6 +32,12 @@ import {
 import { isoToday, siblingPositions, totalOf } from '../finance-ledger';
 import { schoolData } from '../school-db';
 import { nextNumberFor } from '../settings-db';
+import {
+  fieldValuesOf,
+  readFieldValues,
+  saveFieldValues,
+  studentFields,
+} from '../student-fields-db';
 import { financeSnapshot, invoiceRowFor, naira } from './finance-shared';
 import { currentUser, EMAIL, isPhone, requireText } from './shared';
 
@@ -272,7 +278,34 @@ mock.get('/v1/students/:id', (req): StudentDetail => {
           destination: s.exit.destination,
         }
       : null,
+    extraFields: fieldValuesOf(currentUser(req).schoolId, s.id),
   };
+});
+
+/** Changes the values given for the school's student fields; an empty value clears one. */
+mock.put('/v1/students/:id/fields', (req) => {
+  const { data } = dataFor(req);
+  const schoolId = currentUser(req).schoolId;
+  const s = findStudent(data, req.params.id!);
+  const input = ((req.body ?? {}) as { values?: Record<string, unknown> }).values ?? {};
+  const fields = studentFields(schoolId);
+  const unknown = Object.keys(input).find(
+    (k) => !fields.some((f) => f.key === k && !f.subjectChoice),
+  );
+  if (unknown) {
+    const message = 'That field isn’t captured for students.';
+    throw new MockHttpError(422, message, 'VALIDATION', { [`values.${unknown}`]: message });
+  }
+  const { values, errors } = readFieldValues(fields, input, { partial: true });
+  if (Object.keys(errors).length)
+    throw new MockHttpError(
+      422,
+      Object.values(errors)[0]!,
+      'VALIDATION',
+      Object.fromEntries(Object.entries(errors).map(([k, v]) => [`values.${k}`, v])),
+    );
+  saveFieldValues(schoolId, s.id, values);
+  return { fields: fieldValuesOf(schoolId, s.id), name: displayName(s) };
 });
 
 mock.post('/v1/students/:id/transfer', (req) => {
@@ -467,6 +500,14 @@ mock.post('/v1/admissions', (req) => {
     throw new MockHttpError(422, 'Birth certificate is required by your school settings.');
   if (p.admissionType === 'Transfer in' && !p.documents?.report)
     throw new MockHttpError(422, 'Transfer-in students need their previous school report.');
+  const extra = readFieldValues(studentFields(schoolId), p.extraFields);
+  if (Object.keys(extra.errors).length)
+    throw new MockHttpError(
+      422,
+      Object.values(extra.errors)[0]!,
+      'VALIDATION',
+      Object.fromEntries(Object.entries(extra.errors).map(([k, v]) => [`extraFields.${k}`, v])),
+    );
 
   let guardian: GuardianRecord | null = null;
   if (p.guardian.mode === 'link') {
@@ -538,6 +579,7 @@ mock.post('/v1/admissions', (req) => {
     ],
   };
   data.students.unshift(record);
+  saveFieldValues(schoolId, id, extra.values);
   const inviteNow = !!guardian && !!p.invite && guardian.portal !== 'Active';
   if (guardian) {
     guardian.children[id] = { relationship: p.relationship, paysFees: p.paysFees, primary: true };

@@ -24,9 +24,9 @@ RUN npm run build-only \
   -w @edutrack/student-portal
 # The marketing website, prerendered to static pages (nuxt generate). Its own address and the
 # school domain are baked into the pages, so another environment passes its own, e.g.
-#   --build-arg NUXT_PUBLIC_SITE_URL=https://uat.edutrack.ng --build-arg NUXT_PUBLIC_SCHOOL_DOMAIN=uat.edutrack.ng
-ARG NUXT_PUBLIC_SITE_URL=https://edutrack.ng
-ARG NUXT_PUBLIC_SCHOOL_DOMAIN=edutrack.ng
+#   --build-arg NUXT_PUBLIC_SITE_URL=https://uat.ashlar.ng --build-arg NUXT_PUBLIC_SCHOOL_DOMAIN=uat.ashlar.ng
+ARG NUXT_PUBLIC_SITE_URL=https://ashlar.ng
+ARG NUXT_PUBLIC_SCHOOL_DOMAIN=ashlar.ng
 RUN NUXT_PUBLIC_SITE_URL=$NUXT_PUBLIC_SITE_URL NUXT_PUBLIC_SCHOOL_DOMAIN=$NUXT_PUBLIC_SCHOOL_DOMAIN \
   npm run build -w @edutrack/website
 
@@ -34,7 +34,7 @@ FROM nginx:1.31-alpine AS runtime
 # Where /api/ goes, and the domain the sites answer on. Rendered into the config when the
 # container starts.
 ENV API_UPSTREAM=http://api:8000
-ENV BASE_DOMAIN=edutrack.ng
+ENV BASE_DOMAIN=ashlar.ng
 # Replaces the image's default site.
 COPY infrastructure/docker/nginx/gateway.conf /etc/nginx/templates/default.conf.template
 COPY infrastructure/docker/nginx/snippets/ /etc/nginx/snippets/

@@ -280,7 +280,7 @@ export class DeliveriesService {
       title: m.title,
       event: key,
       eventLabel: eventDef(key)?.label ?? key,
-      by: names.get(m.createdById ?? '') ?? 'EduTrack',
+      by: names.get(m.createdById ?? '') ?? 'Ashlar',
       at: localStamp(m.createdAt),
       atLabel: atLabel(m.createdAt, this.clock.now()),
       audience: m.audienceLabel,

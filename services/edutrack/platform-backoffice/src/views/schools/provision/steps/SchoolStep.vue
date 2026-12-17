@@ -59,6 +59,6 @@ watch(state, () => {
   </div>
   <BrandColorPicker
     :school-name="schoolName"
-    description="Themes the school’s workspace, its sign-in pages and the teacher, parent and student portals. The school’s admins and EduTrack can change it later."
+    description="Themes the school’s workspace, its sign-in pages and the teacher, parent and student portals. The school’s admins and Ashlar can change it later."
   />
 </template>

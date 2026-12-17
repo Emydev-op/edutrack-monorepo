@@ -9,7 +9,7 @@ const ADAEZE = 'adaeze.okonkwo@greenfield.edu.ng';
 
 /**
  * School Admin › Support against the platform desk: Greenfield's admin raises and follows tickets,
- * EduTrack support answers from the back office, and each side hears about the other's moves.
+ * Ashlar support answers from the back office, and each side hears about the other's moves.
  */
 describe('School support tickets (e2e)', () => {
   let t: TestApp;
@@ -30,9 +30,9 @@ describe('School support tickets (e2e)', () => {
     await t.reseed();
     admin = authed(t, (await signIn(t, ADAEZE)).token);
     kingsway = authed(t, (await signIn(t, 'ifeoma.briggs@kingsway.edu.ng')).token);
-    ngozi = authed(t, (await signIn(t, 'ngozi@edutrack.ng', { portal: 'platform' })).token);
+    ngozi = authed(t, (await signIn(t, 'ngozi@ashlar.ng', { portal: 'platform' })).token);
     adaezeId = (await t.prisma.user.findUniqueOrThrow({ where: { email: ADAEZE } })).id;
-    ngoziId = (await t.prisma.user.findUniqueOrThrow({ where: { email: 'ngozi@edutrack.ng' } })).id;
+    ngoziId = (await t.prisma.user.findUniqueOrThrow({ where: { email: 'ngozi@ashlar.ng' } })).id;
   });
 
   afterAll(async () => {

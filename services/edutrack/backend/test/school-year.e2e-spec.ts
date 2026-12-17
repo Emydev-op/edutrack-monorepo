@@ -279,7 +279,7 @@ interface SchoolState {
 
 describe('A school year, from provisioning into the next session (e2e)', () => {
   let t: TestApp;
-  const platform: Person = { id: 'tolu@edutrack.ng', password: PASSWORD, portal: 'platform' };
+  const platform: Person = { id: 'tolu@ashlar.ng', password: PASSWORD, portal: 'platform' };
   const sessions = new Map<Person, { at: number; api: Api }>();
   let rotations = 0;
   let phones = 0;

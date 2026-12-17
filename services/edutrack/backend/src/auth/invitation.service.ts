@@ -106,13 +106,19 @@ export class InvitationService {
       kind: inv.kind.toLowerCase(),
       status: inv.status === 'ACCEPTED' ? ('accepted' as const) : ('pending' as const),
       email: inv.email ?? inv.user.email ?? '',
+      /**
+       * The person already has an Ashlar password (invited to another school, or a parent of
+       * children in two schools): accepting confirms that password instead of creating one, and
+       * keeps their name.
+       */
+      hasAccount: Boolean(inv.user.passwordHash),
       firstName: inv.user.firstName,
       lastName: inv.user.lastName,
       title: staff?.title ?? inv.user.title ?? '',
       position: position ?? '',
       roleName: roleNames.join(', '),
       department: staff?.department?.name ?? null,
-      schoolName: inv.school?.name ?? 'EduTrack',
+      schoolName: inv.school?.name ?? 'Ashlar',
       invitedBy: await this.inviterLabel(inv),
       expiresAt: inv.expiresAt.toISOString(),
       expiresOn: DATE.format(inv.expiresAt),
@@ -163,7 +169,7 @@ export class InvitationService {
   }
 
   private async inviterLabel(inv: InvitationRow): Promise<string> {
-    if (!inv.invitedById) return inv.school?.name ?? 'EduTrack';
+    if (!inv.invitedById) return inv.school?.name ?? 'Ashlar';
     const inviter = await this.prisma.user.findUnique({
       where: { id: inv.invitedById },
       include: {
@@ -174,7 +180,7 @@ export class InvitationService {
         platformStaff: { include: { role: true } },
       },
     });
-    if (!inviter) return inv.school?.name ?? 'EduTrack';
+    if (!inviter) return inv.school?.name ?? 'Ashlar';
     const staff = inviter.memberships[0]?.staff;
     const name = [staff?.title ?? inviter.title, inviter.firstName, inviter.lastName]
       .filter(Boolean)
@@ -195,17 +201,17 @@ export class InvitationService {
       const taken = await this.prisma.user.findUnique({ where: { phone } });
       if (taken && taken.id !== inv.userId)
         throw AppException.validation({
-          phone: 'This phone number is already used by another EduTrack account.',
+          phone: 'This phone number is already used by another Ashlar account.',
         });
     }
 
-    // Someone who already has an EduTrack password (invited to a second school) confirms it
+    // Someone who already has an Ashlar password (invited to a second school) confirms it
     // instead of replacing it: an invitation link never silently changes an existing password.
     let passwordHash: string | undefined;
     if (inv.user.passwordHash) {
       if (!(await verifyPassword(inv.user.passwordHash, dto.password)))
         throw AppException.validation({
-          password: 'You already have an EduTrack account. Enter its password to accept.',
+          password: 'You already have an Ashlar account. Enter its password to accept.',
         });
     } else {
       if (!meetsPasswordPolicy(dto.password))
@@ -308,7 +314,7 @@ export class InvitationService {
     const data = {
       firstName: inv.user.firstName,
       invitedBy: await this.inviterLabel(inv),
-      organisation: inv.school?.name ?? 'EduTrack',
+      organisation: inv.school?.name ?? 'Ashlar',
       position: inv.position,
       link,
       expiresOn: DATE.format(expiresAt),

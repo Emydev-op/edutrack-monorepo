@@ -71,7 +71,7 @@ async function sendInvite() {
         },
         { label: 'Position (not a role)', value: staff.position },
       ]"
-      footer="Position is the job title. Roles decide what they can do in Edutrack."
+      footer="Position is the job title. Roles decide what they can do in Ashlar."
     >
       <template v-if="can('settings.users')" #action>
         <RouterLink
@@ -85,17 +85,17 @@ async function sendInvite() {
 
   <EmptyState
     v-else
-    title="No Edutrack account"
+    title="No Ashlar account"
     :description="
       staff.email
-        ? `${staff.name} is a staff record only. Drivers, cleaners and security don’t need an account; invite them only if they’ll use Edutrack.`
+        ? `${staff.name} is a staff record only. Drivers, cleaners and security don’t need an account; invite them only if they’ll use Ashlar.`
         : `Add an email for ${staff.name} before inviting them. Drivers, cleaners and security don’t need an account.`
     "
   >
     <template v-if="can('settings.users')">
       <Button v-if="!active" disabled>Reactivate to invite</Button>
       <Button v-else-if="staff.email" :disabled="invite.isPending.value" @click="sendInvite"
-        >Invite to Edutrack</Button
+        >Invite to Ashlar</Button
       >
       <Button v-else as-child variant="outline"
         ><RouterLink :to="{ name: routesPath.staff.edit.name, params: { id: staff.id } }"

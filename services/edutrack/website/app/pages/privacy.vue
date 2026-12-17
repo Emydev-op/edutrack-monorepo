@@ -2,8 +2,8 @@
 definePageMeta({ footerCta: false });
 // Draft: kept out of search until it has had a legal review.
 usePageSeo({
-  title: 'Privacy policy — EduTrack',
-  description: 'How EduTrack collects, uses and protects personal information.',
+  title: 'Privacy policy — Ashlar',
+  description: 'How Ashlar collects, uses and protects personal information.',
   path: '/privacy',
   noindex: true,
 });
@@ -34,17 +34,17 @@ usePageSeo({
         <p class="small" style="margin-top: 14px">Last updated: [date]</p>
         <div class="legal">
           <p>
-            EduTrack ("we", "us") provides school management software to schools in Nigeria. This
+            Ashlar ("we", "us") provides school management software to schools in Nigeria. This
             policy explains what personal information we handle, why, and the choices you have. It
-            applies to our website and to the EduTrack portals used by schools, staff, parents and
+            applies to our website and to the Ashlar portals used by schools, staff, parents and
             students.
           </p>
           <h2>1. Who is responsible for your information</h2>
           <p>
-            When a school uses EduTrack, the <strong>school</strong> decides what information about
-            its students, parents and staff is collected and how it is used. EduTrack processes that
+            When a school uses Ashlar, the <strong>school</strong> decides what information about
+            its students, parents and staff is collected and how it is used. Ashlar processes that
             information on the school's behalf and on its instructions. For information we collect
-            directly, such as a demo request on this website, EduTrack is responsible. [Registered
+            directly, such as a demo request on this website, Ashlar is responsible. [Registered
             company name, RC number and address]
           </p>
           <h2>2. Information we handle</h2>
@@ -77,7 +77,7 @@ usePageSeo({
           <h2>3. How we use it</h2>
           <ul>
             <li>
-              To provide EduTrack to the school, including results, invoices, receipts, messages and
+              To provide Ashlar to the school, including results, invoices, receipts, messages and
               reports.
             </li>
             <li>To send messages the school asks us to send, by SMS, email or in the portals.</li>
@@ -89,20 +89,20 @@ usePageSeo({
           </p>
           <h2>4. Who we share it with</h2>
           <p>
-            Only with service providers that help us run EduTrack, such as hosting, email and SMS
+            Only with service providers that help us run Ashlar, such as hosting, email and SMS
             delivery providers, under contracts that require them to protect it; and where the law
             requires it. [List of key sub-processors and where data is hosted]
           </p>
           <h2>5. How long we keep it</h2>
           <p>
-            We keep school records for as long as the school uses EduTrack, and as the school
+            We keep school records for as long as the school uses Ashlar, and as the school
             instructs after that. Parents of students who have left keep read-only access to past
             results for two years. Audit logs are kept for longer for security and dispute
             resolution. [Confirm retention periods]
           </p>
           <h2>6. Children's information</h2>
           <p>
-            Most students on EduTrack are children. Their information is entered and controlled by
+            Most students on Ashlar are children. Their information is entered and controlled by
             their school, and only the school, the child's linked parents and guardians, and the
             child (where the school allows a student login) can see it.
           </p>
@@ -111,7 +111,7 @@ usePageSeo({
             Under the Nigeria Data Protection Act 2023, you may have the right to access, correct or
             delete your personal information, and to object to certain uses. Parents, students and
             staff should first contact their school, which controls their records. You can also
-            contact us at <a href="mailto:support@edutrack.com">support@edutrack.com</a>.
+            contact us at <a href="mailto:support@ashlar.ng">support@ashlar.ng</a>.
           </p>
           <h2>8. Security</h2>
           <p>
@@ -125,7 +125,7 @@ usePageSeo({
           </p>
           <h2>10. Contact us</h2>
           <p>
-            Email <a href="mailto:support@edutrack.com">support@edutrack.com</a>, call or WhatsApp
+            Email <a href="mailto:support@ashlar.ng">support@ashlar.ng</a>, call or WhatsApp
             <a href="https://wa.me/2348158364325">0815 836 4325</a>.
           </p>
         </div>

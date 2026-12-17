@@ -27,7 +27,7 @@ export async function lookUpSchool(
       credentials: 'same-origin',
     });
   } catch {
-    throw new SchoolLookupError('We couldn’t reach Edutrack. Check your connection and try again.');
+    throw new SchoolLookupError('We couldn’t reach Ashlar. Check your connection and try again.');
   }
 
   const body = (await response.json().catch(() => null)) as

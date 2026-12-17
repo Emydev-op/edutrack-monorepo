@@ -10,7 +10,7 @@ export default defineConfig(({ command, mode }) => {
   // The app folder, not the working directory: the dev server may be started from the repo root.
   const env = loadEnv(mode, fileURLToPath(new URL('.', import.meta.url)), '');
   return {
-    // The root of the school's address: <school>.edutrack.ng/ (greenfield.localhost through the
+    // The root of the school's address: <school>.ashlar.ng/ (greenfield.localhost through the
     // local router). The portals live beside it under /teacher/, /parent/ and /student/.
     base: '/',
     plugins: [vue(), tailwindcss(), command === 'serve' && vueDevTools()],

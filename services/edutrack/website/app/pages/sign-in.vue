@@ -1,9 +1,9 @@
 <script setup lang="ts">
 definePageMeta({ footerCta: false });
 usePageSeo({
-  title: 'Sign in — EduTrack',
+  title: 'Sign in — Ashlar',
   description:
-    'Sign in to EduTrack. School administrators sign in at admin.edutrack.ng; teachers, parents and students sign in at their school’s own address.',
+    'Sign in to Ashlar. School administrators sign in at admin.ashlar.ng; teachers, parents and students sign in at their school’s own address.',
   path: '/sign-in',
 });
 
@@ -29,7 +29,7 @@ const studentLabel = computed(() => `${host.value}/student`);
           Who's signing in today?
         </h1>
         <p class="lead" style="margin: 20px auto 0; max-width: 620px">
-          School admins sign in at <strong style="color: #252321">admin.edutrack.ng</strong>.
+          School admins sign in at <strong style="color: #252321">admin.ashlar.ng</strong>.
           Teachers, parents and students sign in at their school's own address.
         </p>
         <div
@@ -64,7 +64,7 @@ const studentLabel = computed(() => `${host.value}/student`);
             "
             @input="type"
           />
-          <span style="font-size: 18px; font-weight: 700; color: #68635d">.edutrack.ng</span>
+          <span style="font-size: 18px; font-weight: 700; color: #68635d">.ashlar.ng</span>
         </div>
         <p class="small" style="margin-top: 12px">
           Type your school's short name to get the right links. Not sure what it is? Ask your school
@@ -77,7 +77,7 @@ const studentLabel = computed(() => `${host.value}/student`);
       <div class="grid4" style="max-width: 1240px; margin: 0 auto">
         <a
           class="portal pop lift"
-          href="https://admin.edutrack.ng"
+          href="https://admin.ashlar.ng"
           style="background: #9b403c; color: #fff"
         >
           <img src="/images/art/chalkboard.svg" alt="" style="width: 110px" loading="lazy" />
@@ -85,7 +85,7 @@ const studentLabel = computed(() => `${host.value}/student`);
           <p style="margin: 8px 0 0; line-height: 1.55; opacity: 0.92">
             Proprietors, principals, bursars and admin staff.
           </p>
-          <div class="go">admin.edutrack.ng →</div>
+          <div class="go">admin.ashlar.ng →</div>
         </a>
         <a class="portal pop lift" :href="teacherUrl" style="background: #f19e3f; color: #252321">
           <img src="/images/art/clipboard.svg" alt="" style="width: 80px" loading="lazy" />

@@ -354,7 +354,7 @@ export class SupportService {
         title: e.title,
         detail:
           e.detail ??
-          `${e.actorUserId ? (actorName.get(e.actorUserId) ?? 'Staff') : 'EduTrack'} · ${
+          `${e.actorUserId ? (actorName.get(e.actorUserId) ?? 'Staff') : 'Ashlar'} · ${
             e.visibleToSchool ? 'school can see' : 'internal'
           }`,
         when: formatShortStamp(e.createdAt, now),
@@ -573,7 +573,7 @@ export class SupportService {
       where: { id: userId },
       select: { firstName: true, lastName: true },
     });
-    return u ? fullName(u) : 'EduTrack';
+    return u ? fullName(u) : 'Ashlar';
   }
 
   /** Saves a step: the ticket change, its history entry, an optional reply, and the audit. */
@@ -584,7 +584,7 @@ export class SupportService {
   ) {
     const me = RequestContext.get()?.userId ?? null;
     const now = this.clock.now();
-    const authorName = me ? await this.nameOf(me) : 'EduTrack';
+    const authorName = me ? await this.nameOf(me) : 'Ashlar';
     await this.prisma.$transaction(async (tx) => {
       const changed = await tx.supportTicket.updateMany({
         where: { id: t.id, updatedAt: t.updatedAt },

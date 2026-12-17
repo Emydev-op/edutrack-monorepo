@@ -45,7 +45,7 @@ const fmtDate = (isoDay: string) =>
   });
 
 /**
- * Finance › Payments and refunds (as the School Admin mock's `finance-payments.ts`). EduTrack
+ * Finance › Payments and refunds (as the School Admin mock's `finance-payments.ts`). Ashlar
  * never holds money: the bursar records what the school received (cash, POS, cheque, transfer),
  * or verifies a transfer a parent says they made (with proof) against the bank statement. Only
  * confirmed payments reduce balances; a payment is allocated to open invoices oldest first and

@@ -75,7 +75,7 @@ const PROBLEMS = {
     <template v-else>
       <AuthHeading
         title="Create a new password"
-        description="Choose a password you haven't used on EduTrack before."
+        description="Choose a password you haven't used on Ashlar before."
       />
       <form class="flex flex-col gap-4.5" novalidate @submit="onSubmit">
         <FormInput

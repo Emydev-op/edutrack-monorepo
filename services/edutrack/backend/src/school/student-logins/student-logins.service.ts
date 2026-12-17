@@ -41,7 +41,7 @@ const DATE = new Intl.DateTimeFormat('en-GB', {
 const nameOf = (s: { firstName: string; surname: string }) => `${s.firstName} ${s.surname}`;
 
 /**
- * Student Portal logins (`<slug>.edutrack.ng/student`): students sign in with their admission
+ * Student Portal logins (`<slug>.ashlar.ng/student`): students sign in with their admission
  * number and a password. The school turns logins on per section and creates them here; each new
  * login gets a one-time password printed on a slip (shown once, never stored in plain text) that
  * must be changed at the first sign-in (`User.mustChangePassword`).

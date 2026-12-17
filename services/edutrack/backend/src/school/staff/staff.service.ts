@@ -55,7 +55,7 @@ export interface StaffStepState {
   current: number;
   /** Of those, teaching staff. */
   teachers: number;
-  /** Staff with an Edutrack account that still counts (active, invited or suspended). */
+  /** Staff with an Ashlar account that still counts (active, invited or suspended). */
   accounts: number;
   /** The school confirmed the step (`SetupStepState` "staff"). */
   confirmed: boolean;
@@ -65,7 +65,7 @@ export interface StaffStepState {
  * The staff directory and records: list with filters, profile, add and edit, deactivate and
  * reactivate. Follows the School Admin mock (`handlers/staff.ts`): teaching changes ripple into
  * Academics (assignments in live terms are cleared, class-teacher posts ended), and deactivating
- * someone ends their Edutrack access.
+ * someone ends their Ashlar access.
  */
 @Injectable()
 export class StaffService {

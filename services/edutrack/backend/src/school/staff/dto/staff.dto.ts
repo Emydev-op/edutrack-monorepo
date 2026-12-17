@@ -176,7 +176,7 @@ export class StaffPayloadDto {
   @IsInt({ message: 'Maximum periods per week is between 1 and 40.' })
   maxPeriods: number = 0;
 
-  @ApiPropertyOptional({ description: 'Give them an Edutrack account (sends an invitation)' })
+  @ApiPropertyOptional({ description: 'Give them an Ashlar account (sends an invitation)' })
   @IsOptional()
   @IsBoolean()
   access: boolean = false;

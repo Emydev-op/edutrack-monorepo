@@ -167,7 +167,7 @@ const cards = computed(() => {
       v-if="!profile.certificate"
       tone="warning"
       title="Approval certificate missing"
-      description="Upload your approval certificate so Edutrack can verify the school."
+      description="Upload your approval certificate so Ashlar can verify the school."
     >
       <template #action>
         <Button as-child variant="outline" size="sm"

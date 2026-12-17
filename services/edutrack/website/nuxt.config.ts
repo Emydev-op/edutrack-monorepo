@@ -1,6 +1,6 @@
-// EduTrack marketing website. Every page is prerendered at build time (`nuxt generate`) and
+// Ashlar marketing website. Every page is prerendered at build time (`nuxt generate`) and
 // served as static HTML by nginx — see Dockerfile and DEPLOYMENT.md.
-const siteUrl = process.env.NUXT_PUBLIC_SITE_URL ?? 'https://edutrack.ng';
+const siteUrl = process.env.NUXT_PUBLIC_SITE_URL ?? 'https://ashlar.ng';
 
 export default defineNuxtConfig({
   compatibilityDate: '2026-12-01',
@@ -20,7 +20,7 @@ export default defineNuxtConfig({
       meta: [
         { name: 'theme-color', content: '#9B403C' },
         { name: 'format-detection', content: 'telephone=no' },
-        { property: 'og:site_name', content: 'EduTrack' },
+        { property: 'og:site_name', content: 'Ashlar' },
         { property: 'og:locale', content: 'en_NG' },
         { name: 'twitter:card', content: 'summary_large_image' },
       ],
@@ -30,7 +30,7 @@ export default defineNuxtConfig({
 
   site: {
     url: siteUrl,
-    name: 'EduTrack',
+    name: 'Ashlar',
   },
 
   runtimeConfig: {
@@ -39,7 +39,7 @@ export default defineNuxtConfig({
       // The API the demo form posts to. Same-site by default: the router in front forwards /api.
       apiUrl: process.env.NUXT_PUBLIC_API_URL ?? '/api',
       // Where schools' own addresses live: <slug>.<schoolDomain>
-      schoolDomain: process.env.NUXT_PUBLIC_SCHOOL_DOMAIN ?? 'edutrack.ng',
+      schoolDomain: process.env.NUXT_PUBLIC_SCHOOL_DOMAIN ?? 'ashlar.ng',
     },
   },
 

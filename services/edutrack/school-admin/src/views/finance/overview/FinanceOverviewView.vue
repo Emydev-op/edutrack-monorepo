@@ -125,7 +125,7 @@ const STEPS = [
     v-else-if="nothingBilled"
     illustrated
     title="Nothing billed yet"
-    description="EduTrack doesn’t collect money. Parents pay into your bank account and you record or verify each payment here. Three steps get you started:"
+    description="Ashlar doesn’t collect money. Parents pay into your bank account and you record or verify each payment here. Three steps get you started:"
   >
     <ol class="mx-auto flex w-full max-w-xl flex-col gap-2 text-left">
       <li v-for="(s, i) in STEPS" :key="s.title">

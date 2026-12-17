@@ -319,7 +319,7 @@ export interface CommsSettings {
   senderId: SenderIdState;
   /** What SMS goes out as right now. */
   sender: string;
-  /** Prepaid SMS units: the plan's allowance each term plus top-ups EduTrack records. */
+  /** Prepaid SMS units: the plan's allowance each term plus top-ups Ashlar records. */
   credit: { units: number; usedThisTerm: number; low: boolean };
   quietHours: { enabled: boolean; start: string; end: string };
   history: { id: string; at: string; atLabel: string; by: string; what: string; detail: string }[];

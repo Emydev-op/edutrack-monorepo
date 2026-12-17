@@ -58,7 +58,7 @@ export class PlatformAuditService {
         schoolId: entry.schoolId ?? null,
         actorKind: ctx?.userId ? 'PLATFORM_STAFF' : 'SYSTEM',
         actorUserId: ctx?.userId ?? null,
-        actorName: actor ? `${actor.firstName} ${actor.lastName}` : 'EduTrack',
+        actorName: actor ? `${actor.firstName} ${actor.lastName}` : 'Ashlar',
         action: entry.action,
         area: PLATFORM_AREA,
         entityType: entry.entity,

@@ -46,7 +46,7 @@ async function mountApp() {
 beforeEach(() => {
   vi.stubGlobal('fetch', fetchMock);
   localStorage.clear();
-  document.title = 'Edutrack';
+  document.title = 'Ashlar';
   document.documentElement.removeAttribute('style');
 });
 
@@ -102,7 +102,7 @@ describe('school entry page', () => {
     expect(wrapper.find('h1').text()).toBe('School not found');
     expect(wrapper.text()).toContain('Check the link your school sent you');
     expect(wrapper.findAll('a')).toHaveLength(0);
-    expect(document.title).toBe('School not found · Edutrack');
+    expect(document.title).toBe('School not found · Ashlar');
     expect(recallBrandColor()).toBeNull();
   });
 

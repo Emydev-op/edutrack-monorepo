@@ -271,7 +271,7 @@ model Message {
   title          String
   /// "JSS 2B parents", "Mrs. Funke Adeyemi".
   audienceLabel  String     @map("audience_label")
-  /// SMS sender used, e.g. GREENFIELD or EduTrack.
+  /// SMS sender used, e.g. GREENFIELD or Ashlar.
   sender         String
   channels       Channel[]
   /// Rendered content per channel for the first recipient: {"EMAIL": {"subject", "body"}, …}.

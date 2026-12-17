@@ -2,7 +2,7 @@ const key = (host: string) => `edutrack:brand-color:${host}`;
 
 /**
  * The school colour this address showed last time, so a page can paint in it straight away
- * instead of flashing Edutrack's default colour while the school loads. A school's entry page and
+ * instead of flashing Ashlar's default colour while the school loads. A school's entry page and
  * its Teacher, Parent and Student portals share one address, so they share what's remembered.
  * Storage can be unavailable (private browsing, blocked site data), so every access is guarded.
  */

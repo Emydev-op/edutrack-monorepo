@@ -49,7 +49,7 @@ export class SchoolSettingsController {
   @ApiOperation({
     summary: 'Localisation, numbering formats, billing prefixes and setup progress',
     description:
-      'Localisation is set by EduTrack at provisioning. `numbering[].next` is the number the next ' +
+      'Localisation is set by Ashlar at provisioning. `numbering[].next` is the number the next ' +
       'record gets; `nextSeq` its running number, for previewing an edited format.',
   })
   school() {
@@ -123,9 +123,9 @@ export class SchoolSettingsController {
   @ApiOperation({
     summary: 'The school’s plan, renewal, usage and SMS credit (read-only)',
     description:
-      'Set by EduTrack. `status`: Active, Renewal due (30 days or less), Overdue (grace ' +
+      'Set by Ashlar. `status`: Active, Renewal due (30 days or less), Overdue (grace ' +
       'period) or Restricted (restricted, expired or cancelled: School Admin is view-only). ' +
-      'Renewing, changing plan and buying SMS credit are requests to EduTrack through Support.',
+      'Renewing, changing plan and buying SMS credit are requests to Ashlar through Support.',
   })
   @ApiNotFoundResponse({ description: 'NO_SUBSCRIPTION' })
   subscription() {

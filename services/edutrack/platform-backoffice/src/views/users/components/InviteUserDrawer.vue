@@ -116,8 +116,8 @@ async function send() {
         label="Email"
         type="email"
         required
-        hint="Use an @edutrack.ng address."
-        placeholder="osegbo.emeka@edutrack.ng"
+        hint="Use an @ashlar.ng address."
+        placeholder="osegbo.emeka@ashlar.ng"
       />
       <FormInput name="phone" label="Phone (optional)" type="tel" placeholder="0803 555 0123" />
       <FormSelect

@@ -41,7 +41,7 @@ export class DailyChecksService {
    * Moves subscriptions along by date: Active → Expiring inside the renewal window, then a
    * 14-day grace period once the renewal date passes (still fully open), then Expired, which
    * makes School Admin view-only and closes the school's other portals. Restricted and Cancelled
-   * are only set by EduTrack staff; Extend and Reactivate bring a school back. The school's
+   * are only set by Ashlar staff; Extend and Reactivate bring a school back. The school's
    * admins hear about the grace period and the expiry.
    */
   private async moveSubscriptions() {
@@ -77,7 +77,7 @@ export class DailyChecksService {
         await this.tellSchool(
           s.schoolId,
           'Subscription renewal is overdue',
-          `Renew by ${formatDay(graceEnds, { calendar: true })} to keep EduTrack open. After that, School Admin becomes view-only and teachers, parents and students can’t sign in.`,
+          `Renew by ${formatDay(graceEnds, { calendar: true })} to keep Ashlar open. After that, School Admin becomes view-only and teachers, parents and students can’t sign in.`,
         );
       }
       if (next === 'EXPIRED') {

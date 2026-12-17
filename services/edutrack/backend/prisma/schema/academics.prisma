@@ -169,7 +169,7 @@ model AcademicSession {
   endsOn       DateTime         @map("ends_on") @db.Date
   status       SessionStatus    @default(UPCOMING)
   structure    SessionStructure @default(THREE_TERMS)
-  /// "Configuration copied from 2025/2026", "First session on Edutrack".
+  /// "Configuration copied from 2025/2026", "First session on Ashlar".
   note         String?
   copiedFromId String?          @map("copied_from_id") @db.Uuid
   closedAt     DateTime?        @map("closed_at") @db.Timestamptz(3)

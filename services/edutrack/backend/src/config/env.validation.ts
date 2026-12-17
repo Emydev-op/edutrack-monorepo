@@ -66,7 +66,7 @@ export class Env {
       : value,
   )
   @IsString({ each: true })
-  MARKETING_SITE_ORIGINS: string[] = ['https://edutrack.ng', 'https://www.edutrack.ng'];
+  MARKETING_SITE_ORIGINS: string[] = ['https://ashlar.ng', 'https://www.ashlar.ng'];
 
   /**
    * Express `trust proxy`: which hops may set X-Forwarded-For. `loopback` locally; the load
@@ -120,7 +120,7 @@ export class Env {
   /* ---------- Tenancy ---------- */
 
   /**
-   * School portals live on `<slug>.<APP_BASE_DOMAIN>` (greenfield.edutrack.ng). Locally
+   * School portals live on `<slug>.<APP_BASE_DOMAIN>` (greenfield.ashlar.ng). Locally
    * `localhost`, so greenfield.localhost works in the browser without DNS changes.
    */
   @IsString()
@@ -212,19 +212,19 @@ export class Env {
 
   /** Teacher Workspace base URL; `{slug}` is replaced with the school's slug. */
   @Matches(/^https?:\/\/[^/]*\{slug\}[^/]*\/teacher\/?$/, {
-    message: `TEACHER_PORTAL_URL_TEMPLATE must put {slug} in the host and end with /teacher, e.g. http://{slug}.localhost:5172/teacher (or https://{slug}.edutrack.ng/teacher when deployed)`,
+    message: `TEACHER_PORTAL_URL_TEMPLATE must put {slug} in the host and end with /teacher, e.g. http://{slug}.localhost:5172/teacher (or https://{slug}.ashlar.ng/teacher when deployed)`,
   })
   TEACHER_PORTAL_URL_TEMPLATE = 'http://{slug}.localhost/teacher';
 
   /** Parent Portal base URL; `{slug}` is replaced with the school's slug. */
   @Matches(/^https?:\/\/[^/]*\{slug\}[^/]*\/parent\/?$/, {
-    message: `PARENT_PORTAL_URL_TEMPLATE must put {slug} in the host and end with /parent, e.g. http://{slug}.localhost:5174/parent (or https://{slug}.edutrack.ng/parent when deployed)`,
+    message: `PARENT_PORTAL_URL_TEMPLATE must put {slug} in the host and end with /parent, e.g. http://{slug}.localhost:5174/parent (or https://{slug}.ashlar.ng/parent when deployed)`,
   })
   PARENT_PORTAL_URL_TEMPLATE = 'http://{slug}.localhost/parent';
 
   /** Student Portal base URL (also printed on login slips); `{slug}` is the school's slug. */
   @Matches(/^https?:\/\/[^/]*\{slug\}[^/]*\/student\/?$/, {
-    message: `STUDENT_PORTAL_URL_TEMPLATE must put {slug} in the host and end with /student, e.g. http://{slug}.localhost:5176/student (or https://{slug}.edutrack.ng/student when deployed)`,
+    message: `STUDENT_PORTAL_URL_TEMPLATE must put {slug} in the host and end with /student, e.g. http://{slug}.localhost:5176/student (or https://{slug}.ashlar.ng/student when deployed)`,
   })
   STUDENT_PORTAL_URL_TEMPLATE = 'http://{slug}.localhost/student';
 
@@ -255,11 +255,11 @@ export class Env {
   SMTP_PASSWORD?: string;
 
   @IsString()
-  MAIL_FROM = 'EduTrack <no-reply@edutrack.ng>';
+  MAIL_FROM = 'Ashlar <no-reply@ashlar.ng>';
 
-  /** Where EduTrack's own notices go: demo requests from the marketing website. */
+  /** Where Ashlar's own notices go: demo requests from the marketing website. */
   @IsEmail()
-  SUPPORT_EMAIL = 'support@edutrack.com';
+  SUPPORT_EMAIL = 'support@ashlar.ng';
 
   @IsOptional()
   @IsEmail()
@@ -270,7 +270,7 @@ export class Env {
   SMS_DRIVER = 'log' as const;
 
   @IsString()
-  SMS_SENDER_ID = 'EduTrack';
+  SMS_SENDER_ID = 'Ashlar';
 }
 
 /** Settings that are safe locally but must be set explicitly in a deployed environment. */
@@ -282,7 +282,7 @@ function productionProblems(env: Env): string[] {
   if (env.COOKIE_SECURE === false)
     problems.push('COOKIE_SECURE: must not be false in production (refresh cookies need HTTPS)');
   if (env.APP_BASE_DOMAIN === 'localhost')
-    problems.push('APP_BASE_DOMAIN: set the real base domain (e.g. edutrack.ng)');
+    problems.push('APP_BASE_DOMAIN: set the real base domain (e.g. ashlar.ng)');
   if (env.TRUST_PROXY === 'loopback')
     problems.push(
       'TRUST_PROXY: set the load balancer and gateway hops (e.g. 2) or their ranges; otherwise every user shares one IP for sign-in limits',

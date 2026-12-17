@@ -15,21 +15,21 @@ import {
 } from './support/school-year.js';
 
 /**
- * Setup 5: a school that starts on EduTrack in January, halfway through its session (the first
- * schools go live in January 2027). First Term happened before EduTrack, on paper:
+ * Setup 5: a school that starts on Ashlar in January, halfway through its session (the first
+ * schools go live in January 2027). First Term happened before Ashlar, on paper:
  * - the 2026/2027 session is set up with First Term already over; teachers are hired and look at
  *   their score sheets before First Term is closed;
  * - First Term closes even though a teacher opened (empty) First Term sheets, and Second Term
  *   becomes the active term;
  * - the school uploads JSS 1's First Term results from its records (term totals per subject):
- *   only terms that ended before it started on EduTrack take an upload, a check catches mistakes,
+ *   only terms that ended before it started on Ashlar take an upload, a check catches mistakes,
  *   and uploading again fixes a typo;
- * - Second and Third Term results are kept in EduTrack; the cumulative average uses all three
+ * - Second and Third Term results are kept in Ashlar; the cumulative average uses all three
  *   terms where First Term was uploaded, and the two there are where it wasn't (no zeros);
  * - Primary 6 moves up to JSS 1 at the same campus, and the school rolls into 2027/2028.
  */
 
-const PLATFORM: Person = { id: 'tolu@edutrack.ng', password: PASSWORD, portal: 'platform' };
+const PLATFORM: Person = { id: 'tolu@ashlar.ng', password: PASSWORD, portal: 'platform' };
 const CAMPUS = 'Main Campus';
 
 const JANUARY: Calendar = {
@@ -133,12 +133,12 @@ describe('Setup 5: onboarding in January, halfway through the session (e2e)', ()
   );
 
   it(
-    'takes past results only for terms that ended before the school started on EduTrack',
+    'takes past results only for terms that ended before the school started on Ashlar',
     async () => {
       const api = await s.api();
       const past = await ok(api.get(`${R}/past`));
       expect(past.startedOn).toBe(s.cal.start);
-      // Only First Term ended before the school started on EduTrack.
+      // Only First Term ended before the school started on Ashlar.
       expect((past.terms as Json[]).map((x) => x.name)).toEqual(['First Term']);
       const classes = past.terms[0].classes as Json[];
       for (const l of ['Primary 6', 'JSS 1'])
