@@ -120,6 +120,33 @@ describe('Plan modules and limits (e2e)', () => {
       expect((await teacher.get('/api/v1/me')).body.error.code).toBe('MODULE_NOT_IN_PLAN');
       expect((await teacher.post('/api/v1/auth/logout')).status).toBeLessThan(400);
     });
+
+    it('keeps discounts and payment plans to plans with that module, on top of fees', async () => {
+      const full = await t.prisma.plan.findUniqueOrThrow({ where: { id: originalPlanId } });
+      await usePlan({ modules: full.modules.filter((m) => m !== 'discounts') });
+      const invoice = await t.prisma.invoice.findFirstOrThrow({
+        where: { schoolId, status: { not: 'CANCELLED' } },
+      });
+      const locked = [
+        admin.post('/api/v1/finance/discounts').send({ name: 'Staff child', kind: 'Percent' }),
+        admin.put('/api/v1/finance/discounts/any').send({ name: 'Staff child' }),
+        admin.post('/api/v1/finance/plans').send({ name: 'Three parts', split: [40, 30, 30] }),
+        admin.put('/api/v1/finance/plans/any').send({ name: 'Three parts' }),
+        admin.post('/api/v1/finance/plans/any/default'),
+        admin.post('/api/v1/finance/plans/any/toggle'),
+        admin.post(`/api/v1/finance/invoices/${invoice.id}/discounts`).send({ amount: 1000 }),
+        admin.put(`/api/v1/finance/invoices/${invoice.id}/plan`).send({ planId: 'any' }),
+      ];
+      for (const res of await Promise.all(locked)) {
+        expect(res.status).toBe(403);
+        expect(res.body.error.code).toBe('MODULE_NOT_IN_PLAN');
+        expect(res.body.message).toMatch(/^Discounts & payment plans isn’t included/);
+      }
+      // Fees themselves, and reading what is already there, stay open.
+      expect((await admin.get('/api/v1/finance/invoices')).status).toBe(200);
+      expect((await admin.get('/api/v1/finance/discounts')).status).toBe(200);
+      expect((await admin.get('/api/v1/finance/plans')).status).toBe(200);
+    });
   });
 
   describe('limits', () => {

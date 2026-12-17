@@ -672,8 +672,16 @@ export class InvoicesService {
     let flush = NO_FLUSH;
     const result = await this.core.write(async (tx) => {
       const v = await this.core.load(tx);
-      const drafts = v.fin.invoices.filter((i) => ids.includes(i.id) && i.status === 'Draft');
-      if (!drafts.length) throw finFail('Select draft invoices to issue.', 'NOTHING_TO_ISSUE');
+      const selected = v.fin.invoices.filter((i) => ids.includes(i.id) && i.status === 'Draft');
+      // A student who has left (withdrawn, transferred, graduated) isn't billed for a new term.
+      const drafts = selected.filter((i) => v.students.get(i.studentKey)?.active !== false);
+      if (!drafts.length)
+        throw finFail(
+          selected.length
+            ? 'These students have left the school, so their draft invoices can’t be issued. Cancel them instead.'
+            : 'Select draft invoices to issue.',
+          'NOTHING_TO_ISSUE',
+        );
       const today = v.today;
       const now = this.core.now();
       const logs: FinLog[] = [];
@@ -708,7 +716,7 @@ export class InvoicesService {
       await this.core.syncInvoices(tx, issuedIds);
       await this.core.log(tx, logs);
       flush = await this.sendIssued(tx, issuedIds);
-      return { issued: drafts.length, notified };
+      return { issued: drafts.length, notified, skipped: selected.length - drafts.length };
     });
     await flush();
     return result;
