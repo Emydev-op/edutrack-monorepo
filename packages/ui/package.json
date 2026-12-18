@@ -18,7 +18,7 @@
   "dependencies": {
     "@fontsource-variable/lexend": "^5.3.1",
     "@lucide/vue": "^1.89.0",
-    "@vueuse/core": "^15.0.0",
+    "@vueuse/core": "^15.1.0",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "reka-ui": "^2.11.0",
