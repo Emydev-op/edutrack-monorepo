@@ -19,7 +19,7 @@
     "@edutrack/shared": "*",
     "@edutrack/ui": "*",
     "@lucide/vue": "^1.89.0",
-    "@vueuse/core": "^15.0.0",
+    "@vueuse/core": "^15.1.0",
     "chroma-js": "^3.3.0",
     "vee-validate": "^4.15.1",
     "vue-sonner": "^2.1.0"
