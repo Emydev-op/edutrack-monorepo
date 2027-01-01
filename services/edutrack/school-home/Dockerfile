@@ -6,7 +6,7 @@
 # Build from the repo root:
 #   docker build -f services/edutrack/school-home/Dockerfile -t edutrack/school-home .
 
-FROM node:24-alpine AS build
+FROM node:26-alpine AS build
 WORKDIR /repo
 COPY . .
 RUN npm ci
